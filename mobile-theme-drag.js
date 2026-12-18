@@ -119,6 +119,7 @@
       const rect = button.getBoundingClientRect();
       setPosition(rect.left, rect.top, true);
       suppressClick = true;
+      window.setTimeout(function () { suppressClick = false; }, 500);
     }
 
     button.classList.remove('is-dragging');
