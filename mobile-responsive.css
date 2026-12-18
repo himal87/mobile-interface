@@ -1,4 +1,5 @@
-
+/* Mobile layout layer for mobile-interface.
+   Geometry and touch sizing only: existing colors, typefaces and game logic remain unchanged. */
 @media (max-width: 760px) {
   html { scroll-padding-top: 76px; }
   body { min-width: 320px; max-width: 100%; overflow-x: hidden; }
@@ -21,7 +22,7 @@
   .modal, .overlay { padding: 12px; }
   .modal-card, .overlay-panel { width: min(100%, 560px); max-width: 100%; max-height: 88svh; overflow: auto; }
 
-  
+  /* Main games homepage */
   body:has(#gameGrid) .site-header { min-height: 62px; height: auto; }
   body:has(#gameGrid) .header-inner { gap: 8px; }
   body:has(#gameGrid) .brand { flex: 0 1 auto; min-width: 0; }
@@ -67,7 +68,7 @@
   body:has(#gameGrid) .contact-card { min-width: 0; }
   body:has(#gameGrid) .footer-links { flex-wrap: wrap; }
 
-  
+  /* Game launch window: playable area first, controls below it. */
   body:has(#gameModal) .game-modal { padding: 0; align-items: stretch; }
   body:has(#gameModal) .game-window {
     display: flex;
@@ -140,7 +141,7 @@
   body:has(#gameGrid) .game-help > select { min-height: 40px; }
 }
 
-
+/* Stand-alone community, guide, policy and comparison pages */
 @media (max-width: 760px) {
   body:has(.activity-card) .wrap,
   body:has(.built-in-guides) .wrap,
@@ -208,7 +209,8 @@
   body:has(.cup-wrap) .cup-wrap { width: 76px; }
 }
 
-
+/* On phones, keep the existing theme switch out of the header flow.
+   It starts near the lower-right edge and can be dragged anywhere. */
 @media (max-width: 760px) {
   #themeToggle {
     position: fixed !important;
@@ -241,7 +243,7 @@
 }
 
 
-
+/* Refined phone header: hamburger at the left, account and advertising actions at the right. */
 @media (max-width: 760px) {
   .site-header .header-inner {
     position: relative;
@@ -377,7 +379,7 @@
 }
 
 
-
+/* Mobile game playfields: give each game a tall, usable touch-first viewport. */
 @media (max-width: 760px) {
   body:has(#gameModal) .game-modal { padding: 0 !important; align-items: stretch !important; }
   body:has(#gameModal) .game-window {
@@ -475,7 +477,7 @@
     display: none !important;
   }
 
-  
+  /* Word Scramble and reaction-based quiz screens need a portrait play area. */
   body:has(#gameModal) .game-content:has(.word-box) {
     min-height: min(68svh, 620px) !important;
     height: min(68svh, 620px) !important;
@@ -491,7 +493,7 @@
   }
   body:has(#gameModal) .reaction-zone { min-height: min(52svh, 460px) !important; }
 
-  
+  /* Chess: one large board, one Undo control, no oversized move-history column. */
   body:has(#gameModal) .game-content:has(#chessBoard) {
     min-height: 0 !important;
     height: auto !important;
@@ -523,7 +525,7 @@
   body:has(#gameModal) .chess-controls { width: 100%; justify-content: center; }
   body:has(#gameModal) .chess-controls button { min-width: 150px !important; }
 
-  
+  /* Stickman and Rift Runner fill the area above their essential controls. */
   body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]),
   body:has(#gameModal) .game-content:has(iframe[title^="Rift Runner"]) {
     height: calc(100svh - 190px) !important;
@@ -543,7 +545,7 @@
   }
 }
 
-
+/* Fullscreen game shell: retain only title actions, score and controls. */
 @media (max-width: 760px) {
   .game-window:fullscreen,
   .game-modal.fullscreen-fallback .game-window {
@@ -668,7 +670,7 @@
   }
 }
 
-
+/* Ludo fullscreen is a landscape-only play surface: board + die + roll button. */
 @media (max-width: 760px) {
   .game-window:fullscreen:has(#ludoBoard) .game-window-head,
   .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-head { flex: 0 0 30px !important; }
@@ -760,7 +762,7 @@
   .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .mobile-fullscreen-hint { display: none !important; }
 }
 
-
+/* The 3–4 second prompt is non-blocking; its button launches the existing fullscreen action. */
 @media (max-width: 760px) {
 .mobile-fullscreen-hint {
   position: absolute;
@@ -797,7 +799,7 @@
 }
 
 
-
+/* Fix narrow room-code wrapping and give the cup game more vertical breathing room. */
 @media (max-width: 760px) {
   #roomCodeWrap, .room-code {
     display: inline-flex !important;
@@ -828,7 +830,7 @@
   body:has(.cup-wrap) .ball { bottom: clamp(26px, 4vh, 32px) !important; }
 }
 
-
+/* Embed pages receive the parent's fullscreen state through a same-origin message. */
 @media (max-width: 760px) {
 body:has(#arena) { min-height: 100svh; }
 }
@@ -853,7 +855,7 @@ body:has(#arena) { min-height: 100svh; }
   body:has(#arena).immersive-game .force-icon-button { left: 23% !important; top: 78% !important; width: 54px !important; height: 54px !important; }
 }
 
-
+/* Rift Runner and other embedded games use the full parent viewport when maximized. */
 @media (max-width: 760px) {
   body:has(#riftCanvas).immersive-game {
     height: 100svh !important;
@@ -887,7 +889,7 @@ body:has(#arena) { min-height: 100svh; }
   body:has(#riftCanvas).immersive-game .touch-btn { min-height: 42px; }
 }
 
-
+/* Three-Cup Shuffle keeps its cup/ball play area centred and removes non-play UI in fullscreen. */
 @media (max-width: 760px) {
   body:has(.cup-wrap).immersive-game {
     padding: 0 !important;
@@ -933,7 +935,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 
-
+/* Final phone refinements: maximize the non-fullscreen arena and suppress navigation-only controls in fullscreen. */
 @media (max-width: 760px) {
   body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]),
   body:has(#gameModal) .game-content:has(iframe[title^="Rift Runner"]) {
@@ -959,7 +961,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 
-
+/* Taller Snake field; fill the available width while preserving the portrait board ratio. */
 @media (max-width: 760px) {
   body:has(#gameModal) .game-content:has(.snake-canvas) {
     display: flex !important;
@@ -979,7 +981,7 @@ body:has(#arena) { min-height: 100svh; }
     object-fit: contain !important;
   }
 
-  
+  /* Chess uses the whole play column. Coordinate letters/numbers are removed. */
   body:has(#gameModal) .game-content:has(#chessBoard) {
     display: flex !important;
     flex: 1 1 auto !important;
@@ -1005,7 +1007,7 @@ body:has(#arena) { min-height: 100svh; }
   }
   body:has(#gameModal) .chess-square .coord { display: none !important; }
 
-  
+  /* Full-width, larger Tic-Tac-Toe squares, including landscape fullscreen. */
   body:has(#gameModal) .game-content:has(#ticGrid) {
     display: flex !important;
     flex: 1 1 auto !important;
@@ -1026,7 +1028,7 @@ body:has(#arena) { min-height: 100svh; }
     font-size: clamp(42px, 12vw, 86px) !important;
   }
 
-  
+  /* Minefield cells should fill a large square grid, not remain tiny fixed columns. */
   body:has(#gameModal) .game-content:has(#mineGrid) {
     display: flex !important;
     flex: 1 1 auto !important;
@@ -1049,7 +1051,7 @@ body:has(#arena) { min-height: 100svh; }
   }
 }
 
-
+/* Fullscreen board fit: square games use the largest size the viewport can display. */
 @media (max-width: 760px) {
   .game-window:fullscreen #chessBoard,
   .game-modal.fullscreen-fallback #chessBoard {
@@ -1068,7 +1070,7 @@ body:has(#arena) { min-height: 100svh; }
   }
 }
 
-
+/* Ludo: no close/minimise strip over the board until a downward swipe reveals it. */
 @media (max-width: 760px) {
 .game-window:fullscreen .game-window-head,
 .game-modal.fullscreen-fallback .game-window-head {
@@ -1141,7 +1143,7 @@ body:has(#arena) { min-height: 100svh; }
   }
 }
 
-
+/* Three-Cup Shuffle: keep its lift, soften and swap animation while enlarging all three cups. */
 @media (max-width: 760px) {
   body:has(.cup-wrap) .stage {
     width: 100% !important;
@@ -1166,7 +1168,7 @@ body:has(#arena) { min-height: 100svh; }
   }
 }
 
-
+/* Hide the old Drift/Rift touch-button row; swipe gestures remain live on the canvas. */
 @media (max-width: 760px) {
   body:has(#riftCanvas) .touch-controls { display: none !important; }
   body:has(#riftCanvas) .page {
@@ -1225,7 +1227,7 @@ body:has(#arena) { min-height: 100svh; }
   body:has(#riftCanvas).immersive-game .game-frame { padding-top: 31px !important; }
 }
 
-
+/* Icon-only sound toggles for embedded fighters and platform games. */
 @media (max-width: 760px) {
   body:has(#arena) .top #sound {
     width: 34px !important;
@@ -1242,14 +1244,14 @@ body:has(#arena) { min-height: 100svh; }
   body:has(#arena) .top #sound svg { width: 19px; height: 19px; display: block; }
 }
 
-
+/* Larger hit targets and a broader playfield for Target Tap and Minefield. */
 @media (max-width: 760px) {
   body:has(#gameModal) .game-content:has(#targetTapArena) { width: 100% !important; }
   body:has(#gameModal) .game-help:has(+ .game-reviews) { min-width: 0 !important; }
   body:has(#gameModal) .mine-grid { width: min(100%, 520px) !important; }
 }
 
-
+/* Rich, reflective gold treatment for verified-admin labels and stars. */
 @media (max-width: 760px) {
 .community-admin-badge,
 .community-admin-label {
@@ -1274,7 +1276,7 @@ body:has(#arena) { min-height: 100svh; }
 
 
 
-
+/* Ensure admin labels and stars use high-luminance metallic gold in either theme. */
 @media (max-width: 760px) {
 :root:not([data-theme="dark"]) .community-admin-badge,
 :root:not([data-theme="dark"]) .community-admin-label {
