@@ -5,7 +5,7 @@
   const button = document.getElementById('themeToggle');
   if (!button || !window.matchMedia) return;
 
-  const mobileQuery = window.matchMedia('(max-width: 760px)');
+  const mobileQuery = window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)');
   const storageKey = 'himalArcadeThemeTogglePositionV2';
   let activePointer = null;
   let startX = 0;
