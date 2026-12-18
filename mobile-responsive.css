@@ -196,3 +196,36 @@
   body:has(.activity-card) .top-right { align-items: flex-start; }
   body:has(.cup-wrap) .cup-wrap { width: 76px; }
 }
+
+/* On phones, keep the existing theme switch out of the header flow.
+   It starts near the lower-right edge and can be dragged anywhere. */
+@media (max-width: 760px) {
+  #themeToggle {
+    position: fixed !important;
+    left: auto !important;
+    top: auto !important;
+    right: 16px !important;
+    bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 1000 !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  }
+  #themeToggle.is-dragging {
+    cursor: grabbing;
+    opacity: .86;
+    transition: none !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
+  }
+}
