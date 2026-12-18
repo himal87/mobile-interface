@@ -229,3 +229,139 @@
     box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
   }
 }
+
+
+/* Refined phone header: hamburger at the left, account and advertising actions at the right. */
+@media (max-width: 760px) {
+  .site-header .header-inner {
+    position: relative;
+    width: calc(100% - 20px);
+    min-height: 64px;
+    padding-left: 40px;
+    gap: 6px;
+  }
+
+  .site-header .brand {
+    min-width: 0;
+    flex: 0 1 auto;
+    margin-right: auto;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .site-header .brand-mark {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .site-header .header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 7px;
+    margin: 0 0 0 auto !important;
+    padding: 0;
+  }
+
+  .site-header #memberAuthBtn.member-auth-trigger {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 10px !important;
+    white-space: nowrap;
+  }
+
+  .site-header #advertiseBtn.advertise-trigger {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 10px !important;
+    white-space: nowrap;
+    border: 1px solid #c77b4c !important;
+    border-bottom: 1px solid #c77b4c !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .site-header #advertiseBtn.advertise-trigger:hover,
+  .site-header #advertiseBtn.advertise-trigger:active {
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .site-header #menuToggle.menu-toggle {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 38px;
+    min-width: 34px;
+    min-height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0;
+    outline-offset: 2px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ink);
+    transform: translateY(-50%);
+  }
+
+  .site-header #menuToggle .hamburger-lines {
+    display: grid;
+    width: 21px;
+    gap: 5px;
+  }
+
+  .site-header #menuToggle .hamburger-lines i {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+
+  :root[data-theme="dark"] .site-header #menuToggle .hamburger-lines i {
+    background: var(--ink);
+  }
+
+  #themeToggle {
+    top: calc(148px + env(safe-area-inset-top, 0px)) !important;
+    right: 16px !important;
+    bottom: auto !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .site-header .header-inner {
+    width: calc(100% - 16px);
+    padding-left: 36px;
+    gap: 4px;
+  }
+
+  .site-header .brand {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .site-header .brand-mark {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .site-header .header-right {
+    gap: 5px;
+  }
+
+  .site-header #memberAuthBtn.member-auth-trigger,
+  .site-header #advertiseBtn.advertise-trigger {
+    min-height: 34px;
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 9px !important;
+  }
+}
