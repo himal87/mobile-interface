@@ -377,3 +377,529 @@
     font-size: 9px !important;
   }
 }
+
+
+/* Mobile game playfields: give each game a tall, usable touch-first viewport. */
+@media (max-width: 760px) {
+  body:has(#gameModal) .game-modal { padding: 0 !important; align-items: stretch !important; }
+  body:has(#gameModal) .game-window {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100svh !important;
+    max-height: 100svh !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  body:has(#gameModal) .game-window-head {
+    flex: 0 0 42px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 4px 8px !important;
+  }
+  body:has(#gameModal) .game-window-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    gap: 5px !important;
+    padding: 5px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  body:has(#gameModal) .play-area {
+    display: flex !important;
+    flex: 1 0 auto !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    gap: 4px !important;
+  }
+  body:has(#gameModal) .game-hud {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    gap: 4px !important;
+    margin: 0 !important;
+  }
+  body:has(#gameModal) .hud-box {
+    min-height: 38px !important;
+    padding: 4px 6px !important;
+  }
+  body:has(#gameModal) .game-content {
+    flex: 1 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: clamp(330px, 55svh, 560px) !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 6px !important;
+    overflow: auto !important;
+  }
+  body:has(#gameModal) .game-content:has(.game-canvas) {
+    min-height: clamp(290px, 50svh, 520px) !important;
+    height: min(62svh, 560px) !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body:has(#gameModal) .game-canvas {
+    max-width: 100% !important;
+    max-height: 58svh !important;
+    object-fit: contain !important;
+  }
+  body:has(#gameModal) .game-help {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 5px !important;
+    margin: 0 !important;
+  }
+  body:has(#gameModal) .game-help > button,
+  body:has(#gameModal) .game-help .restart-btn,
+  body:has(#gameModal) #snakeControls:not([hidden]) button {
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 7px 8px !important;
+    font-size: 9px !important;
+  }
+  body:has(#gameModal) .game-help h3,
+  body:has(#gameModal) .game-help p,
+  body:has(#gameModal) .game-help .key-list,
+  body:has(#gameModal) .game-help .game-message,
+  body:has(#gameModal) .game-reviews {
+    display: none !important;
+  }
+
+  /* Word Scramble and reaction-based quiz screens need a portrait play area. */
+  body:has(#gameModal) .game-content:has(.word-box) {
+    min-height: min(68svh, 620px) !important;
+    height: min(68svh, 620px) !important;
+  }
+  body:has(#gameModal) .word-box {
+    min-height: 100% !important;
+    justify-content: center !important;
+    gap: 12px !important;
+  }
+  body:has(#gameModal) .game-content:has(.reaction-zone) {
+    min-height: min(65svh, 560px) !important;
+    height: min(65svh, 560px) !important;
+  }
+  body:has(#gameModal) .reaction-zone { min-height: min(52svh, 460px) !important; }
+
+  /* Chess: one large board, one Undo control, no oversized move-history column. */
+  body:has(#gameModal) .game-content:has(#chessBoard) {
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 3px !important;
+  }
+  body:has(#gameModal) .game-content:has(#chessBoard) > div {
+    gap: 5px !important;
+  }
+  body:has(#gameModal) #chessBoard {
+    width: min(100%, min(88vw, calc(100svh - 160px))) !important;
+    max-width: min(100%, 520px) !important;
+    border-width: 5px !important;
+    transform: none !important;
+  }
+  body:has(#gameModal) #chessStatus {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+  body:has(#gameModal) #chessMoves { display: none !important; }
+  body:has(#gameModal) #snakeControls:not([hidden]):has(.chess-controls) {
+    display: flex !important;
+    justify-content: center !important;
+    padding: 3px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  body:has(#gameModal) .chess-controls { width: 100%; justify-content: center; }
+  body:has(#gameModal) .chess-controls button { min-width: 150px !important; }
+
+  /* Stickman and Rift Runner fill the area above their essential controls. */
+  body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]),
+  body:has(#gameModal) .game-content:has(iframe[title^="Rift Runner"]) {
+    height: calc(100svh - 190px) !important;
+    min-height: 360px !important;
+    max-height: 760px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    flex: 1 0 auto !important;
+  }
+  body:has(#gameModal) .game-content iframe[title="Stickman Battle"],
+  body:has(#gameModal) .game-content iframe[title^="Rift Runner"] {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    border: 0 !important;
+  }
+}
+
+/* Fullscreen game shell: retain only title actions, score and controls. */
+@media (max-width: 760px) {
+  .game-window:fullscreen,
+  .game-modal.fullscreen-fallback .game-window {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100svh !important;
+    max-width: 100vw !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  .game-window:fullscreen .game-window-head,
+  .game-modal.fullscreen-fallback .game-window-head {
+    display: flex !important;
+    flex: 0 0 34px !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 2px 7px !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .game-window:fullscreen .game-window-title,
+  .game-modal.fullscreen-fallback .game-window-title { display: none !important; }
+  .game-window:fullscreen .game-window-actions,
+  .game-modal.fullscreen-fallback .game-window-actions { margin-left: auto !important; }
+  .game-window:fullscreen .fullscreen-game,
+  .game-window:fullscreen .close-game,
+  .game-modal.fullscreen-fallback .fullscreen-game,
+  .game-modal.fullscreen-fallback .close-game {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+  }
+  .game-window:fullscreen .game-window-body,
+  .game-modal.fullscreen-fallback .game-window-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    overflow: hidden !important;
+  }
+  .game-window:fullscreen .play-area,
+  .game-modal.fullscreen-fallback .play-area {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    width: 100% !important;
+  }
+  .game-window:fullscreen .game-hud,
+  .game-modal.fullscreen-fallback .game-hud {
+    display: flex !important;
+    flex: 0 0 30px !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+  }
+  .game-window:fullscreen .hud-box,
+  .game-modal.fullscreen-fallback .hud-box {
+    min-height: 28px !important;
+    padding: 2px 5px !important;
+  }
+  .game-window:fullscreen .hud-box:nth-child(2),
+  .game-modal.fullscreen-fallback .hud-box:nth-child(2) { display: none !important; }
+  .game-window:fullscreen .hud-label,
+  .game-modal.fullscreen-fallback .hud-label { font-size: 6px !important; }
+  .game-window:fullscreen .hud-value,
+  .game-modal.fullscreen-fallback .hud-value { font-size: 10px !important; margin-top: 1px !important; }
+  .game-window:fullscreen .hud-difficulty,
+  .game-modal.fullscreen-fallback .hud-difficulty { display: none !important; }
+  .game-window:fullscreen .game-content,
+  .game-modal.fullscreen-fallback .game-content {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 3px !important;
+    overflow: hidden !important;
+  }
+  .game-window:fullscreen .game-content:has(.game-canvas),
+  .game-modal.fullscreen-fallback .game-content:has(.game-canvas) { min-height: 0 !important; height: auto !important; }
+  .game-window:fullscreen .game-canvas,
+  .game-modal.fullscreen-fallback .game-canvas { width: 100% !important; max-height: 100% !important; object-fit: contain !important; }
+  .game-window:fullscreen .game-help,
+  .game-modal.fullscreen-fallback .game-help {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding: 2px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .game-window:fullscreen .game-help h3,
+  .game-window:fullscreen .game-help p,
+  .game-window:fullscreen .game-help .key-list,
+  .game-window:fullscreen .game-help .game-message,
+  .game-window:fullscreen .game-reviews,
+  .game-modal.fullscreen-fallback .game-help h3,
+  .game-modal.fullscreen-fallback .game-help p,
+  .game-modal.fullscreen-fallback .game-help .key-list,
+  .game-modal.fullscreen-fallback .game-help .game-message,
+  .game-modal.fullscreen-fallback .game-reviews { display: none !important; }
+  .game-window:fullscreen .game-help button:not([hidden]),
+  .game-window:fullscreen .game-help #snakeControls:not([hidden]) button,
+  .game-modal.fullscreen-fallback .game-help button:not([hidden]),
+  .game-modal.fullscreen-fallback .game-help #snakeControls:not([hidden]) button {
+    min-height: 32px !important;
+    padding: 5px 9px !important;
+    font-size: 8px !important;
+  }
+}
+
+/* Ludo fullscreen is a landscape-only play surface: board + die + roll button. */
+@media (max-width: 760px) {
+  .game-window:fullscreen:has(#ludoBoard) .game-window-head,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-head { flex: 0 0 30px !important; }
+  .game-window:fullscreen:has(#ludoBoard) .game-window-body,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) .play-area,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .play-area {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) .game-hud,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-hud,
+  .game-window:fullscreen:has(#ludoBoard) .game-help,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-help { display: none !important; }
+  .game-window:fullscreen:has(#ludoBoard) #gameContent,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #gameContent {
+    display: block !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 2px !important;
+    overflow: hidden !important;
+    background: #101a18 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) .ludo-board-stage,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .ludo-board-stage {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 18vw) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoBoard,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoBoard {
+    display: block !important;
+    width: min(calc(100svh - 12px), calc(100vw - 132px)) !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: calc(100svh - 12px) !important;
+    aspect-ratio: 1 !important;
+    margin: 0 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel {
+    order: 0 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    height: min(100%, 270px) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 5px !important;
+    overflow: hidden !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel .ludo-overline,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel .ludo-overline { display: none !important; }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene {
+    width: 82px !important;
+    height: 82px !important;
+    transform: scale(.72) !important;
+    margin: -5px 0 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel #ludoRoll,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel #ludoRoll {
+    width: 100% !important;
+    min-height: 38px !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #snakeControls,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #snakeControls { display: none !important; }
+  .game-window:fullscreen:has(#ludoBoard) .mobile-fullscreen-hint,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .mobile-fullscreen-hint { display: none !important; }
+}
+
+/* The 3–4 second prompt is non-blocking; its button launches the existing fullscreen action. */
+.mobile-fullscreen-hint {
+  position: absolute;
+  z-index: 140;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 410px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(224, 211, 167, .65);
+  border-radius: 8px;
+  background: rgba(17, 31, 24, .96);
+  color: #f4f1e7;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  font: 10px/1.4 'IBM Plex Mono', monospace;
+}
+.mobile-fullscreen-hint button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #d5bd79;
+  border-radius: 4px;
+  background: #d8bd79;
+  color: #1b271f;
+  font: 800 8px 'IBM Plex Mono', monospace;
+}
+
+/* Fix narrow room-code wrapping and give the cup game more vertical breathing room. */
+@media (max-width: 760px) {
+  #roomCodeWrap, .room-code {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+  }
+  #roomCodeDisplay, .room-code strong {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    letter-spacing: .12em !important;
+  }
+  body:has(.cup-wrap) .stage {
+    min-height: clamp(112px, 19vh, 150px) !important;
+    max-height: 225px !important;
+    padding-top: 5px !important;
+    padding-bottom: 14px !important;
+    gap: 5px !important;
+  }
+  body:has(.cup-wrap) .cup-wrap { transform: translateY(-13px); }
+  body:has(.cup-wrap) .table { bottom: 9px !important; }
+  body:has(.cup-wrap) .cup { bottom: clamp(35px, 5vh, 42px) !important; }
+  body:has(.cup-wrap) .ball { bottom: clamp(26px, 4vh, 32px) !important; }
+}
+
+/* Embed pages receive the parent's fullscreen state through a same-origin message. */
+body:has(#arena) { min-height: 100svh; }
+@media (max-width: 760px) {
+  body:has(#arena) .top {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 3px 7px !important;
+    gap: 5px !important;
+  }
+  body:has(#arena) .top .brand,
+  body:has(#arena) .top .status { display: none !important; }
+  body:has(#arena) .top > div:last-child { margin-left: auto; gap: 5px !important; }
+  body:has(#arena) .top select { min-height: 30px; padding: 4px 6px; font-size: 10px; }
+  body:has(#arena) .top button { min-height: 30px; height: 30px; padding: 4px 7px; }
+  body:has(#arena) .stage { min-height: 0; }
+  body:has(#arena).immersive-game .top { display: none !important; }
+  body:has(#arena).immersive-game .stage { height: 100svh !important; min-height: 0 !important; }
+  body:has(#arena).immersive-game .hud { padding: 8px !important; }
+  body:has(#arena).immersive-game .centerHud { margin-top: 3px; }
+  body:has(#arena).immersive-game .force-icon-button { left: 23% !important; top: 78% !important; width: 54px !important; height: 54px !important; }
+}
+
+/* Rift Runner and other embedded games use the full parent viewport when maximized. */
+@media (max-width: 760px) {
+  body:has(#riftCanvas).immersive-game {
+    height: 100svh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body:has(#riftCanvas).immersive-game .page {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  body:has(#riftCanvas).immersive-game .toolbar,
+  body:has(#riftCanvas).immersive-game .instructions,
+  body:has(#riftCanvas).immersive-game .statusline { display: none !important; }
+  body:has(#riftCanvas).immersive-game .game-frame {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  body:has(#riftCanvas).immersive-game #riftCanvas { width: 100% !important; height: 100% !important; max-height: none !important; }
+  body:has(#riftCanvas).immersive-game .touch-controls { flex: 0 0 auto; margin: 0; padding: 4px 6px; gap: 4px; }
+  body:has(#riftCanvas).immersive-game .touch-btn { min-height: 42px; }
+}
+
+/* Three-Cup Shuffle keeps its cup/ball play area centred and removes non-play UI in fullscreen. */
+@media (max-width: 760px) {
+  body:has(.cup-wrap).immersive-game {
+    padding: 0 !important;
+    height: 100svh !important;
+    min-height: 0 !important;
+  }
+  body:has(.cup-wrap).immersive-game .game {
+    width: 100vw !important;
+    height: 100svh !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  body:has(.cup-wrap).immersive-game header,
+  body:has(.cup-wrap).immersive-game .intro,
+  body:has(.cup-wrap).immersive-game .mode-picker,
+  body:has(.cup-wrap).immersive-game .settings,
+  body:has(.cup-wrap).immersive-game .stats,
+  body:has(.cup-wrap).immersive-game .foot { display: none !important; }
+  body:has(.cup-wrap).immersive-game .game>main { padding: 4px !important; gap: 4px !important; }
+  body:has(.cup-wrap).immersive-game .stage { min-height: 0 !important; max-height: none !important; padding: 6px 4px 18px !important; }
+  body:has(.cup-wrap).immersive-game .controls { margin: 0 !important; }
+}
