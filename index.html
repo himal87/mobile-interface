@@ -2835,7 +2835,7 @@ function renderSpace(){
   }
   draw();
  }
- const loop=setInterval(update,phoneLayout?16:25);
+ const loop=setInterval(update,25);
  window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);draw();
  cleanupGame=function(){
   clearInterval(loop);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);
