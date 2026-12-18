@@ -41,6 +41,12 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 (function(){
 'use strict';
 const canvas=document.getElementById('riftCanvas'),ctx=canvas.getContext('2d');
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;
+ document.body.classList.toggle('immersive-game',!!data.active);
+ requestAnimationFrame(resize);
+});
 const overlay=document.getElementById('gameOverlay'),overlayLabel=document.getElementById('overlayLabel'),overlayTitle=document.getElementById('overlayTitle'),overlayText=document.getElementById('overlayText'),overlayAction=document.getElementById('overlayAction'),overlaySecondary=document.getElementById('overlaySecondary');
 const worldValue=document.getElementById('worldValue'),shardValue=document.getElementById('shardValue'),heartValue=document.getElementById('heartValue'),scoreValue=document.getElementById('scoreValue'),statusLine=document.getElementById('statusLine'),soundButton=document.getElementById('soundButton');
 const W=960,H=540,params=new URLSearchParams(location.search),requested=(params.get('level')||'medium').toLowerCase(),difficulty=['easy','medium','hard'].includes(requested)?requested:'medium';
