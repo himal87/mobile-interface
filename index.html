@@ -523,7 +523,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #changeGameDifficulty{margin-top:-4px}
 .game-reviews{width:100%;max-height:44vh;overflow:auto;margin-top:8px;padding-top:12px}
 .game-reviews[hidden]{display:none!important}
-@media(max-width:760px){.game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:10px!important}.game-content{min-height:360px!important}.game-help{display:flex!important}.game-reviews{max-height:none}}
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){.game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:10px!important}.game-content{min-height:360px!important}.game-help{display:flex!important}.game-reviews{max-height:none}}
 </style>
 <style>
 /* Ludo dice: straight-on final face, conventional pip layouts, and a dimensional body. */
@@ -570,7 +570,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #snakeControls .chess-controls button:disabled{opacity:.4;cursor:not-allowed}
 .promotion-choices[hidden]{display:none!important}
 .promotion-choices:not([hidden]){display:grid!important}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  .game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;gap:8px!important}
  .game-content,.game-content:has(.game-canvas){height:auto;min-height:min(58vh,620px)!important}
  .game-canvas{max-height:58vh!important}
@@ -593,7 +593,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .hud-value{font-size:13px;line-height:1.15;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud-difficulty{font:6px "IBM Plex Mono",monospace;color:#7c7e73;letter-spacing:.035em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game-content{min-height:min(80vh,820px)!important}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  .game-window-head{padding:7px 9px!important;min-height:42px}
  .game-window-title .mini-icon{width:25px;height:24px}
  .game-window-title h2{font-size:11px}
@@ -625,7 +625,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .ludo-side-controls .ludo-state-text{color:#344238;font-size:7px;line-height:1.35;min-height:0}
 .ludo-side-controls .ludo-local-controls{display:flex;flex-direction:column;gap:5px}
 .ludo-side-controls .ludo-local-controls .small-control{width:100%;min-height:30px;font-size:7px;padding:6px 3px}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  .game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr)!important}
  .game-content:has(.ludo-wrap){height:auto!important;min-height:0!important}
  .ludo-board-canvas{width:min(100%,calc(100vw - 34px),calc(100vh - 235px))!important;max-height:calc(100vh - 235px)!important}
@@ -651,7 +651,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .ludo-side-actions .ludo-local-controls .small-control{width:100%;min-height:34px;font-size:8px;padding:7px 4px;border-radius:4px}
 .ludo-side-actions .ludo-local-controls .small-control[hidden]{display:none!important}
 .ludo-turn-toast{display:none!important}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  .game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr)!important}
  .game-content:has(.ludo-wrap){height:auto!important;min-height:0!important;overflow:visible!important}
  .ludo-wrap{height:auto;grid-template-columns:minmax(0,1fr) clamp(100px,20vw,132px);gap:8px}
@@ -687,7 +687,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #gameModal #snakeControls.ludo-side-actions .small-control{display:block!important;width:100%!important;min-height:32px!important;margin:0!important;padding:7px 4px!important;font-size:8px!important}
 #gameModal #snakeControls.ludo-side-actions .small-control[hidden]{display:none!important}
 #gameModal #ludoTurn,#gameModal #ludoPlayers,#gameModal #ludoStateText,#gameModal #ludoTurnToast{display:none!important}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  #gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr)!important}
  #gameModal #gameContent:has(#ludoBoard){height:auto!important;min-height:0!important;overflow:visible!important}
  #gameModal .ludo-board-stage{height:auto!important}
@@ -713,7 +713,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
 #gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
 #gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
  #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 112px!important;gap:0!important}
  #gameModal #ludoBoard{width:100%!important;max-width:none!important;max-height:calc(100vh - 230px)!important}
  #gameModal #ludoDicePanel{min-height:0!important;gap:7px!important;padding:8px 5px!important}
@@ -1791,7 +1791,7 @@ function syncHudDifficulty(id){const el=$('#hudDifficulty');if(!el)return;const 
 function say(s){message.textContent=s||''}
 let mobileFullscreenHintTimer=null;
 let fullscreenChromeTimer=null,fullscreenSwipeStart=null;
-function isPhoneViewport(){return window.matchMedia?window.matchMedia('(max-width: 760px)').matches:window.innerWidth<=760}
+function isPhoneViewport(){return window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)))}
 function showMobileFullscreenHint(copy){
  if(!isPhoneViewport())return;
  const old=gameWindow.querySelector('.mobile-fullscreen-hint');if(old)old.remove();
@@ -1908,7 +1908,7 @@ function renderDifficultyPicker(id){
   const bars=Array.from({length:item.bars},()=>'<i></i>').join('');
   return '<button class="difficulty-option" data-level="'+item.level+'" aria-label="'+item.label+' difficulty"><span class="difficulty-copy"><strong>'+item.label+'</strong>'+(item.detail?'<small>'+item.detail+'</small>':'')+'</span><span class="difficulty-bars">'+bars+'</span></button>';
  }).join('');
- content.innerHTML='<style>.targettap-difficulty-options{grid-template-columns:repeat(4,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:150px}.targettap-difficulty-options .difficulty-option small{display:block;max-width:125px;text-align:center}.targettap-difficulty-options .difficulty-option .difficulty-bars i:nth-child(4){height:12px}@media(max-width:760px){.targettap-difficulty-options{grid-template-columns:repeat(2,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:118px;flex-direction:column;align-items:center}.targettap-difficulty-options .difficulty-copy{text-align:center}}</style><div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="'+gridClass+'">'+options+'</div>'+(isTargetTap?'<p class="unlimited-mode-note">Unlimited has no hit quota or time limit. It starts at Medium intensity, rises quickly to twice Hard speed, then keeps rising gradually. Use CANCEL RUN or exit the game to stop.</p>':'')+'</div>';
+ content.innerHTML='<style>.targettap-difficulty-options{grid-template-columns:repeat(4,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:150px}.targettap-difficulty-options .difficulty-option small{display:block;max-width:125px;text-align:center}.targettap-difficulty-options .difficulty-option .difficulty-bars i:nth-child(4){height:12px}@media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){.targettap-difficulty-options{grid-template-columns:repeat(2,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:118px;flex-direction:column;align-items:center}.targettap-difficulty-options .difficulty-copy{text-align:center}}</style><div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="'+gridClass+'">'+options+'</div>'+(isTargetTap?'<p class="unlimited-mode-note">Unlimited has no hit quota or time limit. It starts at Medium intensity, rises quickly to twice Hard speed, then keeps rising gradually. Use CANCEL RUN or exit the game to stop.</p>':'')+'</div>';
  syncHudDifficulty(id);setStatus('SELECT LEVEL');setHelp(['EASY','MEDIUM','HARD'].concat(isTargetTap?['UNLIMITED']:[]),isTargetTap?'Timed challenges have hit goals. Unlimited has no hit goal or countdown; it ends when you cancel/exit or hit danger twice.':'Choose a level to begin. You can change it at any time from the game screen.');
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;if(id==='ludo'){ludoStartLocal('bots');return;}openGame(id,true)}));
  cleanupGame=function(){};
@@ -3014,7 +3014,7 @@ function renderTargetTap(){
  #targetTapHits{white-space:nowrap;font-size:clamp(19px,2.2vw,27px)!important}
  #targetTapGoalPrompt{color:#f5d27c;font:800 10px IBM Plex Mono,monospace;letter-spacing:.08em;text-transform:uppercase}
  #targetTapStart.is-cancel{background:#a9252c;box-shadow:0 3px 0 #64141a}
- @media(max-width:760px){
+ @media(max-width:760px),(max-height:500px)and(hover:none)and(pointer:coarse){
   #gameModal .game-window-body:has(#targetTapArena){grid-template-columns:minmax(0,1fr)!important;gap:6px!important;padding:6px!important}
   #gameModal .game-content:has(#targetTapArena){height:min(70svh,720px)!important;min-height:360px!important}
   #targetTapShell{min-height:min(70svh,720px)!important;gap:6px!important}
