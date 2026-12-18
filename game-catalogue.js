@@ -8,7 +8,7 @@
 (function(root){
  'use strict';
  const catalogue = {
- snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'On a phone, swipe the board up, down, left or right to turn in that same direction. On desktop, use the arrow keys or W/A/S/D, or click the board to steer. Eat the glowing food and avoid walls and your own tail.',keys:['SWIPE','ARROWS','W A S D','MOUSE CLICK'],score:'SCORE'},
+ snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Steer with the arrow keys or W/A/S/D. Move the mouse in the direction you want to turn, or click the board in the direction of the snake head. Eat the glowing food and avoid walls and your own tail.',keys:['ARROWS','W A S D','MOUSE'],score:'SCORE'},
  ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll a six to bring a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
  breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
  space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move the ship by moving your mouse or dragging a finger across the play area. Click or hold either mouse button to fire; on mobile, touch and hold while dragging. Keyboard alternatives: ← / → or A / D to move, Space to fire. Easy starts with 5 lives, Medium with 3 and Hard with 2. Survive and clear all 6 waves to win. Enemy movement speed increases gradually with each wave; Wave 6 is the final wave.',keys:['MOUSE / DRAG','CLICK / HOLD','← → / A D','SPACE','6 WAVES'],score:'SCORE'},
@@ -23,7 +23,7 @@
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
  targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'},
- rift:{title:'Rift Runner',icon:'RR',sub:'ADVENTURE / PLATFORMER',help:'Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. On a phone, swipe left or right to run, swipe up to jump and swipe down to dash. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen or tap NEXT WORLD. Sound is controlled with the compact speaker icon.',keys:['SWIPE LEFT / RIGHT: MOVE','SWIPE UP: JUMP','SWIPE DOWN: DASH','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','ENTER: NEXT WORLD','3 WORLDS / 5 SHARDS EACH'],score:'SCORE'}
+ rift:{title:'Rift Runner',icon:'RR',sub:'ADVENTURE / PLATFORMER',help:'Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. The original canvas-drawn character is the only player renderer. A short left-click gives a small step left; hold the left mouse button to keep moving left. A short right-click gives a small step right; hold the right mouse button to keep moving right. While one direction is being held, clicking the opposite mouse button triggers an immediate jump without cancelling the held movement. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen to enter the next stage; clicking NEXT WORLD also works. Keyboard and mobile touch controls remain available. The Sound On/Off toggle sits at the top and starts enabled.',keys:['LEFT-CLICK: STEP LEFT / HOLD: MOVE LEFT','RIGHT-CLICK: STEP RIGHT / HOLD: MOVE RIGHT','OPPOSITE CLICK WHILE MOVING: JUMP','ENTER: NEXT WORLD AFTER CLEAR','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','TOUCH CONTROLS','3 WORLDS / 5 SHARDS EACH'],score:'SCORE'}
 };
  const guideData = {
   "2048": {
@@ -47,8 +47,7 @@
     "objective": "steer the snake to the food, collect it and grow for as long as possible. Each bite increases the snake's length and makes the available space tighter. The round ends when the snake collides with a wall or runs into its own body.",
     "howToPlay": [
       "Start moving in an open direction and guide the snake toward the food.",
-      "On a phone, swipe the board in the direction you want the snake to turn. A downward finger swipe turns down; an upward swipe turns up.",
-      "On a keyboard, use the arrow keys or W, A, S and D. Plan turns before the head reaches a corner.",
+      "Use the arrow keys or W, A, S and D to change direction. Plan turns before the head reaches a corner.",
       "Keep enough room to turn around the growing tail. Avoid trapping the head inside a loop."
     ],
     "tips": "Make wide routes around the board rather than repeated tight turns near the centre. As the snake grows, keep a predictable path and avoid crossing the route you need for your next turn. Do not reverse directly into the body. Short, deliberate turns are safer than last-second corrections."
@@ -233,22 +232,46 @@
     "order": 10,
     "anchor": "rift-runner",
     "category": "ADVENTURE PLATFORMER",
-    "tag": "SWIPE · KEYBOARD",
+    "tag": "LEFT / RIGHT CLICK · HOLD TO MOVE",
     "objective": "Complete the three-stage Rift Runner adventure. Each world contains more than five glowing rift shards; collect at least five in the current stage to unlock its portal. Reach the portal in all three worlds while keeping at least one heart. The score is built from collected shards, defeated creatures and stage-clear bonuses.",
     "howToPlay": [
       "Choose Easy, Medium or Hard before entering the game. The selected difficulty sets the hearts available for the entire three-world run and adjusts enemy speed.",
-      "On a phone, swipe left or right across the playfield to move. Swipe up to jump and swipe down to dash. These gestures replace the visible touch buttons.",
-      "On a keyboard, move with A and D or the arrow keys, jump with W, Up or Space, and use Shift to dash.",
-      "With a mouse, hold the left button to move left or the right button to move right. The swipe controls are reserved for touch screens.",
-      "Keep each swipe deliberate and finish it before starting another direction. Use jumps for raised platforms and dashes for longer gaps or hazards.",
+      "Move with A and D or the arrow keys. Jump with W, Up or Space. Use Shift to dash through difficult sections; the dash has a short cooldown.",
+      "With the mouse, a short left-click gives a small step left and a short right-click gives a small step right. Hold the left button to keep moving left or hold the right button to keep moving right. Movement continues for as long as the direction button is held.",
+      "While moving continuously in one direction, click the opposite mouse button to jump immediately. The held direction continues unchanged until its own button is released.",
       "After collecting at least five shards and reaching the portal, press Enter on the WORLD CLEARED / NEXT WORLD screen to enter the next stage. The NEXT WORLD button remains available as an alternative.",
       "Collect the glowing shards as you travel. Land on roaming creatures from above to defeat them and earn bonus points; touching them from the side causes damage.",
       "Avoid spike beds and open gaps. Activate the checkpoint in each world so a hit returns you to a safer position. Collect at least five shards, then touch the portal to continue.",
-      "Clear the Lumen Woods, Ember Foundry and Pale Sky to win the full adventure. On touch screens, swipe left/right to move, up to jump and down to dash."
+      "Clear the Lumen Woods, Ember Foundry and Pale Sky to win the full adventure. On touch screens, use the four on-screen movement, jump and dash controls."
     ],
-    "tips": "Use controlled horizontal swipes to adjust position and save upward swipes for jumps. Swipe down to dash through a gap or crowded hazard section. Avoid repeating dash until its short cooldown has ended. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the SOUND ON control above the game to mute or re-enable effects."
+    "tips": "Use short mouse clicks for small corrections and hold a direction button for sustained movement. An opposite-direction click is reserved for an immediate jump and does not interrupt the direction already being held. Do not use Dash immediately after every jump; keep it ready for a wide gap or a crowded hazard section. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the SOUND ON control above the game to mute or re-enable effects."
   }
 };
+ if(root.matchMedia&&root.matchMedia('(max-width: 760px)').matches){
+  catalogue.snake.help='On a phone, swipe the board up, down, left or right to turn in that same direction. On desktop, use the arrow keys or W/A/S/D, or click the board to steer. Eat the glowing food and avoid walls and your own tail.';
+  catalogue.snake.keys=['SWIPE','ARROWS','W A S D','MOUSE CLICK'];
+  guideData.snake.howToPlay=[
+   'Start moving in an open direction and guide the snake toward the food.',
+   'On a phone, swipe the board in the direction you want the snake to turn. A downward finger swipe turns down; an upward swipe turns up.',
+   'On a keyboard, use the arrow keys or W, A, S and D. Plan turns before the head reaches a corner.',
+   'Keep enough room to turn around the growing tail. Avoid trapping the head inside a loop.'
+  ];
+  catalogue.rift.help='Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. On a phone, swipe left or right to run, swipe up to jump and swipe down to dash. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen or tap NEXT WORLD. Sound is controlled with the compact speaker icon.';
+  catalogue.rift.keys=['SWIPE LEFT / RIGHT: MOVE','SWIPE UP: JUMP','SWIPE DOWN: DASH','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','ENTER: NEXT WORLD','3 WORLDS / 5 SHARDS EACH'];
+  guideData.rift.tag='SWIPE · KEYBOARD';
+  guideData.rift.howToPlay=[
+   'Choose Easy, Medium or Hard before entering the game. The selected difficulty sets the hearts available for the entire three-world run and adjusts enemy speed.',
+   'On a phone, swipe left or right across the playfield to move. Swipe up to jump and swipe down to dash. These gestures replace the visible touch buttons.',
+   'On a keyboard, move with A and D or the arrow keys, jump with W, Up or Space, and use Shift to dash.',
+   'With a mouse, hold the left button to move left or the right button to move right. The swipe controls are reserved for touch screens.',
+   'Keep each swipe deliberate and finish it before starting another direction. Use jumps for raised platforms and dashes for longer gaps or hazards.',
+   'After collecting at least five shards and reaching the portal, press Enter on the WORLD CLEARED / NEXT WORLD screen to enter the next stage. The NEXT WORLD button remains available as an alternative.',
+   'Collect the glowing shards as you travel. Land on roaming creatures from above to defeat them and earn bonus points; touching them from the side causes damage.',
+   'Avoid spike beds and open gaps. Activate the checkpoint in each world so a hit returns you to a safer position. Collect at least five shards, then touch the portal to continue.',
+   'Clear the Lumen Woods, Ember Foundry and Pale Sky to win the full adventure. On touch screens, swipe left/right to move, up to jump and down to dash.'
+  ];
+  guideData.rift.tips='Use controlled horizontal swipes to adjust position and save upward swipes for jumps. Swipe down to dash through a gap or crowded hazard section. Avoid repeating dash until its short cooldown has ended. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the speaker icon above the game to mute or re-enable effects.';
+ }
  Object.keys(guideData).forEach(function(id){
   if(catalogue[id]) catalogue[id].guide=guideData[id];
  });
