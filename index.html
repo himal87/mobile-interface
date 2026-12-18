@@ -1794,6 +1794,10 @@ function syncGameFullscreenButton(){
  const active=gameFullscreenFallback||document.fullscreenElement===gameWindow;
  if(gameFullscreenActive&&!active){gameFullscreenJustExited=true;setTimeout(()=>{gameFullscreenJustExited=false},450);}
  gameFullscreenActive=active;
+ gameWindow.classList.toggle('game-is-fullscreen',active);
+ const embeddedFrame=gameWindow.querySelector('.game-content iframe');
+ if(embeddedFrame&&embeddedFrame.contentWindow)embeddedFrame.contentWindow.postMessage({type:'himal-game-fullscreen',active,game:activeGame},location.origin);
+ if(!active&&screen.orientation&&typeof screen.orientation.unlock==='function'){try{screen.orientation.unlock()}catch(error){}}
  button.setAttribute('aria-pressed',active?'true':'false');
  button.setAttribute('aria-label',active?'Exit full screen':'Enter full screen');
  button.title=active?'Exit full screen':'Full screen';
@@ -1802,11 +1806,25 @@ function syncGameFullscreenButton(){
   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 async function toggleGameFullscreen(){
- if(gameFullscreenFallback){gameFullscreenFallback=false;modal.classList.remove('fullscreen-fallback');document.body.style.overflow='';syncGameFullscreenButton();return;}
- if(document.fullscreenElement===gameWindow){try{await document.exitFullscreen()}catch(error){say('Could not exit full screen: '+error.message)}return;}
+ if(gameFullscreenFallback){
+  gameFullscreenFallback=false;modal.classList.remove('fullscreen-fallback');document.body.style.overflow='';
+  if(screen.orientation&&typeof screen.orientation.unlock==='function'){try{screen.orientation.unlock()}catch(error){}}
+  syncGameFullscreenButton();return;
+ }
+ if(document.fullscreenElement===gameWindow){
+  try{await document.exitFullscreen()}catch(error){say('Could not exit full screen: '+error.message)}
+  if(screen.orientation&&typeof screen.orientation.unlock==='function'){try{screen.orientation.unlock()}catch(error){}}
+  return;
+ }
  if(typeof gameWindow.requestFullscreen==='function'){
-  try{await gameWindow.requestFullscreen();return}
-  catch(error){gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';syncGameFullscreenButton();say('Using expanded game view because browser full screen was blocked.');return;}
+  try{
+   const fullscreenRequest=gameWindow.requestFullscreen();
+   if(activeGame==='ludo'&&screen.orientation&&typeof screen.orientation.lock==='function'){try{await screen.orientation.lock('landscape')}catch(error){}}
+   await fullscreenRequest;return;
+  }catch(error){
+   gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';
+   syncGameFullscreenButton();say('Using expanded game view because browser full screen was blocked.');return;
+  }
  }
  gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';syncGameFullscreenButton();
 }
@@ -1869,20 +1887,23 @@ function renderMultiplayerModePicker(id){
 }
 function renderStickmanBattle(){
  const params=new URLSearchParams({mode:'cpu',difficulty:gameDifficulty||'medium'});
- const frame=document.createElement('iframe');
- frame.title='Stickman Battle';
- frame.src='./stickman-battle.html?'+params.toString();
- frame.loading='eager';
- frame.allow='autoplay; fullscreen';
- frame.setAttribute('allowfullscreen','');
+ const frame=document.createElement('iframe');frame.title='Stickman Battle';
+ frame.src='./stickman-battle.html?'+params.toString();frame.loading='eager';
+ frame.allow='autoplay; fullscreen';frame.setAttribute('allowfullscreen','');
  frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;background:#080f18';
  content.style.cssText='width:100%;height:min(74vh,700px);min-height:430px;border:0;background:#080f18;padding:0;display:block;overflow:hidden';
  content.replaceChildren(frame);
- cleanupGame=function(){
-  frame.src='about:blank';
-  content.removeAttribute('style');
- };
+ let hint=null,hintTimer=null;
+ if(window.innerWidth<=760){
+  hint=document.createElement('div');hint.className='mobile-fullscreen-hint';
+  hint.innerHTML='<span>Open full screen for a better fighting experience.</span><button type="button">OPEN FULL SCREEN</button>';
+  hint.querySelector('button').addEventListener('click',toggleGameFullscreen);gameWindow.appendChild(hint);
+  hintTimer=setTimeout(()=>{if(hint)hint.remove();hint=null},3800);
+ }
+ frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'stickman'},location.origin));
+ cleanupGame=function(){if(hintTimer)clearTimeout(hintTimer);if(hint)hint.remove();frame.src='about:blank';content.removeAttribute('style')};
 }
+
 function openGame(id,keepChessMode){
  if(!gameInfo[id])return;
  resetGameResult();
@@ -2453,6 +2474,13 @@ function ludoShowBoard(){
  const boardStage=$('#gameContent .ludo-board-stage');
  if(!boardStage)throw new Error('Ludo board stage not found');
  boardStage.appendChild(dicePanel);
+ if(window.innerWidth<=760){
+  const previousHint=gameWindow.querySelector('.mobile-fullscreen-hint');if(previousHint)previousHint.remove();
+  const hint=document.createElement('div');hint.className='mobile-fullscreen-hint';
+  hint.innerHTML='<span>Open full screen for a better play experience.</span><button type="button">OPEN FULL SCREEN</button>';
+  hint.querySelector('button').addEventListener('click',toggleGameFullscreen);gameWindow.appendChild(hint);
+  const hintTimer=setTimeout(()=>hint.remove(),3800);ludoTimers.push(hintTimer);
+ }
  const side=$('#snakeControls');
  side.hidden=false;side.className='snake-controls ludo-side-actions';
  side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
@@ -2530,38 +2558,52 @@ function renderSnake(){
  function mouseClick(e){
   if(!alive||activeGame!=='snake'||e.button!==0)return;
   e.preventDefault();
-  const rect=canvas.getBoundingClientRect();
-  if(!rect.width||!rect.height)return;
+  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
   const point={x:(e.clientX-rect.left)*boardWidth/rect.width,y:(e.clientY-rect.top)*boardHeight/rect.height};
   let requested;
   if(!lastClick){
-   // First click is interpreted relative to the snake's current head, so
-   // mouse control works immediately without requiring a calibration click.
    const head=snake[0],headX=head.x*size+size/2,headY=head.y*size+size/2;
-   if(dir.x!==0){
-    if(point.y===headY)return;
-    requested={x:0,y:point.y<headY?-1:1};
-   }else{
-    if(point.x===headX)return;
-    requested={x:point.x<headX?-1:1,y:0};
-   }
+   if(dir.x!==0){if(point.y===headY)return;requested={x:0,y:point.y<headY?-1:1};}
+   else{if(point.x===headX)return;requested={x:point.x<headX?-1:1,y:0};}
   }else{
    const dx=point.x-lastClick.x,dy=point.y-lastClick.y;
    if(dx===0&&dy===0)return;
-   requested=Math.abs(dx)>=Math.abs(dy)
-    ?{x:dx>0?1:-1,y:0}
-    :{x:0,y:dy>0?1:-1};
+   requested=Math.abs(dx)>=Math.abs(dy)?{x:dx>0?1:-1,y:0}:{x:0,y:dy>0?1:-1};
   }
-  lastClick=point;
-  // Keep a short FIFO so multiple clicks between movement ticks are retained.
-  if(clickQueue.length<20)clickQueue.push(requested);
+  lastClick=point;if(clickQueue.length<20)clickQueue.push(requested);
  }
- document.addEventListener('keydown',key);
- canvas.addEventListener('pointerdown',mouseClick,{passive:false});
+ let touchGesture=null;
+ function pointerStart(e){
+  if(!alive||activeGame!=='snake')return;
+  if(e.pointerType==='mouse'){mouseClick(e);return;}
+  e.preventDefault();touchGesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,startEvent:e};
+  try{canvas.setPointerCapture(e.pointerId)}catch(error){}
+ }
+ function pointerMove(e){
+  if(!touchGesture||touchGesture.id!==e.pointerId||!alive)return;
+  const dx=e.clientX-touchGesture.x,dy=e.clientY-touchGesture.y,rect=canvas.getBoundingClientRect();
+  const threshold=Math.max(12,Math.min(26,rect.width*.045));
+  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
+  const direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  touchGesture.moved=true;turn(direction);touchGesture=null;e.preventDefault();
+ }
+ function pointerEnd(e){
+  if(!touchGesture||touchGesture.id!==e.pointerId)return;
+  const gesture=touchGesture;touchGesture=null;if(!gesture.moved)mouseClick(gesture.startEvent);
+ }
+ function pointerCancel(e){if(touchGesture&&touchGesture.id===e.pointerId)touchGesture=null;}
+ document.addEventListener('keydown',key);canvas.style.touchAction='none';
+ canvas.addEventListener('pointerdown',pointerStart,{passive:false});
+ canvas.addEventListener('pointermove',pointerMove,{passive:false});
+ canvas.addEventListener('pointerup',pointerEnd,{passive:false});
+ canvas.addEventListener('pointercancel',pointerCancel);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
- draw();
- timer=setTimeout(step,tickRate);
- cleanupGame=function(){clearTimeout(timer);document.removeEventListener('keydown',key);canvas.removeEventListener('pointerdown',mouseClick)};
+ draw();timer=setTimeout(step,tickRate);
+ cleanupGame=function(){
+  clearTimeout(timer);touchGesture=null;document.removeEventListener('keydown',key);
+  canvas.removeEventListener('pointerdown',pointerStart);canvas.removeEventListener('pointermove',pointerMove);
+  canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerCancel);
+ }; 
 }
 function renderCupShuffle(){
  content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#101a18;padding:0;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden;';
@@ -2612,41 +2654,70 @@ function renderCupShuffle(){
   setStatus('PLAYING');
   content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#0c1512;padding:0;display:block;overflow:hidden;';
   content.innerHTML='<iframe title="Three-Cup Shuffle game" src="./three-cup-shuffle.html?balls='+selectedBalls+'&level='+selectedLevel+'&autostart=1" loading="eager" style="display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#0c1512"></iframe>';
+  const cupFrame=content.querySelector('iframe');cupFrame.addEventListener('load',()=>cupFrame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'cupshuffle'},location.origin));
  });
  cleanupGame=function(){const frame=content.querySelector('iframe');if(frame)frame.src='about:blank';content.removeAttribute('style')};
 }
 function renderBreakout(){
  content.innerHTML=canvasMarkup(640,420);
- const easy=gameDifficulty==='easy',hard=gameDifficulty==='hard',paddleWidth=easy?122:hard?82:100,ballSpeed=easy?3:hard?5.2:4,paddleStep=easy?8:hard?5.5:7;const ctx=canvasContext();let paddle={x:(640-paddleWidth)/2,y:390,w:paddleWidth,h:12},ball={x:320,y:360,dx:ballSpeed,dy:-ballSpeed,r:8},score=0,lives=easy?5:hard?2:3,active=true;
+ const easy=gameDifficulty==='easy',hard=gameDifficulty==='hard';
+ const baseBallSpeed=easy?4.3:hard?7.4:5.8,paddleWidth=easy?122:hard?82:100,paddleStep=easy?10.5:hard?7.5:9;
+ const ctx=canvasContext(),cvs=$('canvas',content);
+ let paddle={x:(640-paddleWidth)/2,y:390,w:paddleWidth,h:12};
+ let ball={x:320,y:360,dx:baseBallSpeed,dy:-baseBallSpeed,r:8};
+ let score=0,lives=easy?5:hard?2:3,active=true,left=false,right=false,raf=0,lastFrame=0;
  const bricks=[];for(let r=0;r<5;r++)for(let c=0;c<8;c++)bricks.push({x:36+c*72,y:45+r*29,w:62,h:18,on:true,row:r});
- let left=false,right=false;
- function key(e,on){if(['ArrowLeft','ArrowRight','a','d','A','D'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')left=on;else right=on}}
+ function key(e,on){
+  if(['ArrowLeft','ArrowRight','a','d','A','D'].includes(e.key)){
+   e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')left=on;else right=on;
+  }
+ }
  function down(e){key(e,true)}function up(e){key(e,false)}
- function pointer(e){const rect=$('canvas',content).getBoundingClientRect();paddle.x=(e.clientX-rect.left)/rect.width*640-paddle.w/2;paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x))}
- const cvs=$('canvas',content);cvs.addEventListener('pointermove',pointer);
+ function pointer(e){
+  const rect=cvs.getBoundingClientRect();if(!rect.width)return;
+  paddle.x=(e.clientX-rect.left)/rect.width*640-paddle.w/2;
+  paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
+ }
+ cvs.style.touchAction='none';cvs.addEventListener('pointermove',pointer);
  function draw(){
-  ctx.fillStyle='#08111f';ctx.fillRect(0,0,640,420);
-  ctx.strokeStyle='rgba(152,167,190,.08)';for(let x=0;x<640;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke()}
-  bricks.forEach(b=>{if(!b.on)return;ctx.fillStyle=['#e9a45c','#e87963','#bd79d8','#639ee4','#57c6bd'][b.row];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,4);ctx.fill()});ctx.shadowBlur=0;
-  ctx.fillStyle='#5de1e6';ctx.shadowColor='#5de1e6';ctx.shadowBlur=14;ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#08111f';ctx.fillRect(0,0,640,420);ctx.strokeStyle='rgba(152,167,190,.08)';
+  for(let x=0;x<640;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke()}
+  bricks.forEach(b=>{if(!b.on)return;ctx.fillStyle=['#e9a45c','#e87963','#bd79d8','#639ee4','#57c6bd'][b.row];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,4);ctx.fill()});
+  ctx.shadowBlur=0;ctx.fillStyle='#5de1e6';ctx.shadowColor='#5de1e6';ctx.shadowBlur=14;ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();ctx.shadowBlur=0;
   ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   ctx.fillStyle='#9babc0';ctx.font='13px DM Mono';ctx.fillText('LIVES  '+lives,520,20);
   if(!active){ctx.fillStyle='rgba(3,8,15,.7)';ctx.fillRect(0,0,640,420);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 30px Space Grotesk';ctx.fillText(lives===0?'OUT OF LIVES':'LEVEL CLEARED',320,210);ctx.textAlign='left'}
  }
- function finish(msg,outcome){active=false;if(outcome)showGameResult(outcome);clearInterval(loop);setStatus('FINISHED');say(msg+' Final score: '+score+'.');scheduleAutoRestart(msg)}
- const loop=setInterval(()=>{
+ function finish(msg,outcome){
+  active=false;if(outcome)showGameResult(outcome);if(raf)cancelAnimationFrame(raf);raf=0;
+  setStatus('FINISHED');say(msg+' Final score: '+score+'.');scheduleAutoRestart(msg);
+ }
+ function frame(timestamp){
   if(!active)return;
-  if(left)paddle.x-=paddleStep;if(right)paddle.x+=paddleStep;paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
-  ball.x+=ball.dx;ball.y+=ball.dy;
-  if(ball.x<ball.r||ball.x>640-ball.r)ball.dx*=-1;if(ball.y<ball.r)ball.dy=Math.abs(ball.dy);
-  if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.dy=-Math.abs(ball.dy);ball.dx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*ballSpeed*1.25}
+  const scale=lastFrame?Math.min(2.25,Math.max(.5,(timestamp-lastFrame)/16.6667)):1;lastFrame=timestamp;
+  if(left)paddle.x-=paddleStep*scale;if(right)paddle.x+=paddleStep*scale;paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
+  ball.x+=ball.dx*scale;ball.y+=ball.dy*scale;
+  if(ball.x<ball.r){ball.x=ball.r;ball.dx=Math.abs(ball.dx)}
+  if(ball.x>640-ball.r){ball.x=640-ball.r;ball.dx=-Math.abs(ball.dx)}
+  if(ball.y<ball.r){ball.y=ball.r;ball.dy=Math.abs(ball.dy)}
+  if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){
+   ball.y=paddle.y-ball.r;ball.dy=-Math.abs(ball.dy);
+   const impact=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.dx=impact*baseBallSpeed*1.35;
+   if(Math.abs(ball.dx)<baseBallSpeed*.22)ball.dx=(ball.dx<0?-1:1)*baseBallSpeed*.22;
+  }
   for(const b of bricks){if(!b.on)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.on=false;ball.dy*=-1;score+=10;setStats(score);saveBest('breakout',score);break}}
-  if(ball.y>430){lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.','lose');return}ball={x:320,y:350,dx:ballSpeed,dy:-ballSpeed,r:8};say('Ball lost. '+lives+' lives left.')}
+  if(ball.y>430){
+   lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.','lose');return}
+   ball={x:320,y:350,dx:baseBallSpeed,dy:-baseBallSpeed,r:8};say('Ball lost. '+lives+' lives left.');
+  }
   if(bricks.every(b=>!b.on)){draw();finish('Amazing run. You cleared every brick.','win');return}
-  draw();
- },16);
- window.addEventListener('keydown',down);window.addEventListener('keyup',up);draw();cleanupGame=function(){clearInterval(loop);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);cvs.removeEventListener('pointermove',pointer)};
+  draw();raf=requestAnimationFrame(frame);
+ }
+ window.addEventListener('keydown',down);window.addEventListener('keyup',up);
+ draw();raf=requestAnimationFrame(frame);
+ cleanupGame=function(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);cvs.removeEventListener('pointermove',pointer)};
 }
+
 function renderSpace(){
  content.innerHTML=canvasMarkup(640,420);
  const tune=gameDifficulty==='easy'?{lives:5,shipSpeed:7,enemySpeed:.72,fireDelay:150,bulletSpeed:11}:gameDifficulty==='hard'?{lives:2,shipSpeed:5,enemySpeed:1.35,fireDelay:300,bulletSpeed:8}:{lives:3,shipSpeed:6,enemySpeed:1,fireDelay:220,bulletSpeed:9};
@@ -3231,7 +3302,7 @@ function renderChess(){
  }
  const mode=chessModeChoice,game=new Chess();
  markPlay();let selected=null,legalTargets=[],pendingPromotion=null,botThinking=false,botTimer=null;
- const sideControls=$('#snakeControls');sideControls.hidden=false;sideControls.innerHTML='<div class="chess-controls"><button id="chessUndo" disabled>UNDO MOVE</button><button id="chessNew">NEW GAME</button><button id="chessMode">GAME MODE</button></div>';
+ const sideControls=$('#snakeControls');sideControls.hidden=false;sideControls.innerHTML='<div class="chess-controls"><button id="chessUndo" disabled>UNDO MOVE</button></div>';
  const botColor='b';
  const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
  setHelp(mode==='bot'?['YOU: WHITE','BOT: BLACK',chessDifficulty.toUpperCase(),'UNDO PAIR']:['WHITE / BLACK','SAME DEVICE','UNDO MOVE'],mode==='bot'?'You play White. The bot plays Black after each of your moves. Undo removes the last pair of moves.':'Two players share this board. White moves first, then Black. Undo takes back one move.');
@@ -3347,8 +3418,7 @@ function renderChess(){
   if(game.undo()&&mode==='bot'&&game.history().length)game.undo();
   selected=null;pendingPromotion=null;promoEl.hidden=true;cancelAutoRestart();draw();
  });
- $('#chessNew').addEventListener('click',()=>{resetGameResult();game.reset();selected=null;pendingPromotion=null;botThinking=false;clearTimeout(botTimer);botTimer=null;promoEl.hidden=true;cancelAutoRestart();draw()});
- $('#chessMode').addEventListener('click',()=>{clearTimeout(botTimer);botTimer=null;botThinking=false;cancelAutoRestart();chessModeChoice=null;chessDifficulty=null;renderChess()});
+
  draw();if(mode==='bot'&&game.turn()==='b')scheduleBotMove();setStats(0,'MOVES');
  cleanupGame=function(){clearTimeout(botTimer)};
 }
@@ -4359,6 +4429,7 @@ function renderRiftRunner(){
  frame.allow='autoplay';frame.loading='eager';frame.referrerPolicy='same-origin';
  frame.style.cssText='display:block;width:100%;height:100%;min-height:420px;border:0;background:#08121d';
  frame.src='rift-runner.html?level='+encodeURIComponent(gameDifficulty||'medium');
+ frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'rift'},location.origin));
  content.replaceChildren(frame);
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
