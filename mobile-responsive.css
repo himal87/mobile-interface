@@ -924,3 +924,29 @@ body:has(#arena) { min-height: 100svh; }
     overflow: hidden !important;
   }
 }
+
+
+/* Final phone refinements: maximize the non-fullscreen arena and suppress navigation-only controls in fullscreen. */
+@media (max-width: 760px) {
+  body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]),
+  body:has(#gameModal) .game-content:has(iframe[title^="Rift Runner"]) {
+    height: calc(100svh - 148px) !important;
+    min-height: 340px !important;
+  }
+  .game-window:fullscreen .game-help #changeGameDifficulty,
+  .game-window:fullscreen .game-help #changeOnlineGame,
+  .game-window:fullscreen .game-help #endOnlineRoom,
+  .game-modal.fullscreen-fallback .game-help #changeGameDifficulty,
+  .game-modal.fullscreen-fallback .game-help #changeOnlineGame,
+  .game-modal.fullscreen-fallback .game-help #endOnlineRoom {
+    display: none !important;
+  }
+  .friend-room-pane .tiny-label,
+  .room-chat-head,
+  .room-chat-head strong,
+  .room-chat-head span {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+  }
+}
