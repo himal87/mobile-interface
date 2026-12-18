@@ -1104,7 +1104,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  font-weight:900;
 }
 </style>
-  <link rel="stylesheet" href="/mobile-responsive.css?v=theme-drag-20261219">
+  <link rel="stylesheet" href="/mobile-responsive.css?v=header-layout-20261219">
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -4346,7 +4346,7 @@ advertiseForm.addEventListener('submit',async e=>{
 });
 $$('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 
-$('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#menuToggle').addEventListener('click',()=>{const nav=$('#sidebar'),button=$('#menuToggle'),open=!nav.classList.contains('open');nav.classList.toggle('open',open);button.setAttribute('aria-expanded',open?'true':'false');button.setAttribute('aria-label',open?'Close menu':'Open menu')});
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Share it with your friends.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
 // Browser Back behavior is centralized below so open site panels and games close one layer at a time.
 window.addEventListener('pagehide',function(){if(ludoPartyPeer){try{if(ludoPartyGuestConn)ludoPartyGuestConn.close();ludoPartyConnections.forEach(conn=>conn.close());ludoPartyPeer.destroy()}catch(e){}}if(roomPeer){try{if(roomConn)roomConn.close();roomPeer.destroy()}catch(e){}}});
@@ -4736,5 +4736,5 @@ syncSectionNavigationFromUrl();
 }
 </style>
 
-<script src="/mobile-theme-drag.js?v=theme-drag-20261219"></script>
+<script src="/mobile-theme-drag.js?v=header-layout-20261219"></script>
 </body></html>
