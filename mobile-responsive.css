@@ -1,6 +1,6 @@
 /* Mobile layout layer for mobile-interface.
    Geometry and touch sizing only: existing colors, typefaces and game logic remain unchanged. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   html { scroll-padding-top: 76px; }
   body { min-width: 320px; max-width: 100%; overflow-x: hidden; }
   img, svg, canvas, video, iframe { max-width: 100%; }
@@ -142,7 +142,7 @@
 }
 
 /* Stand-alone community, guide, policy and comparison pages */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(.activity-card) .wrap,
   body:has(.built-in-guides) .wrap,
   body:has(.content) .wrap { width: calc(100% - 32px); }
@@ -211,7 +211,7 @@
 
 /* On phones, keep the existing theme switch out of the header flow.
    It starts near the lower-right edge and can be dragged anywhere. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   #themeToggle {
     position: fixed !important;
     left: auto !important;
@@ -244,7 +244,7 @@
 
 
 /* Refined phone header: hamburger at the left, account and advertising actions at the right. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .site-header .header-inner {
     position: relative;
     width: calc(100% - 20px);
@@ -380,7 +380,7 @@
 
 
 /* Mobile game playfields: give each game a tall, usable touch-first viewport. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#gameModal) .game-modal { padding: 0 !important; align-items: stretch !important; }
   body:has(#gameModal) .game-window {
     display: flex !important;
@@ -546,7 +546,7 @@
 }
 
 /* Fullscreen game shell: retain only title actions, score and controls. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .game-window:fullscreen,
   .game-modal.fullscreen-fallback .game-window {
     display: flex !important;
@@ -671,7 +671,7 @@
 }
 
 /* Ludo fullscreen is a landscape-only play surface: board + die + roll button. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .game-window:fullscreen:has(#ludoBoard) .game-window-head,
   .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-head { flex: 0 0 30px !important; }
   .game-window:fullscreen:has(#ludoBoard) .game-window-body,
@@ -763,7 +763,7 @@
 }
 
 /* The 3–4 second prompt is non-blocking; its button launches the existing fullscreen action. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .mobile-fullscreen-hint {
   position: absolute;
   z-index: 140;
@@ -785,7 +785,7 @@
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .mobile-fullscreen-hint button {
   flex: 0 0 auto;
   min-height: 34px;
@@ -800,7 +800,7 @@
 
 
 /* Fix narrow room-code wrapping and give the cup game more vertical breathing room. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   #roomCodeWrap, .room-code {
     display: inline-flex !important;
     align-items: center !important;
@@ -831,11 +831,11 @@
 }
 
 /* Embed pages receive the parent's fullscreen state through a same-origin message. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 body:has(#arena) { min-height: 100svh; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#arena) .top {
     height: 40px !important;
     min-height: 40px !important;
@@ -856,7 +856,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Rift Runner and other embedded games use the full parent viewport when maximized. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#riftCanvas).immersive-game {
     height: 100svh !important;
     min-height: 0 !important;
@@ -890,7 +890,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Three-Cup Shuffle keeps its cup/ball play area centred and removes non-play UI in fullscreen. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(.cup-wrap).immersive-game {
     padding: 0 !important;
     height: 100svh !important;
@@ -913,7 +913,7 @@ body:has(#arena) { min-height: 100svh; }
   body:has(.cup-wrap).immersive-game .controls { margin: 0 !important; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#gameModal) .game-window { position: relative !important; }
   body:has(#gameModal) .game-window-title { min-width: 0 !important; flex: 1 1 auto !important; }
   body:has(#gameModal) .game-window-title h2,
@@ -936,7 +936,7 @@ body:has(#arena) { min-height: 100svh; }
 
 
 /* Final phone refinements: maximize the non-fullscreen arena and suppress navigation-only controls in fullscreen. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]),
   body:has(#gameModal) .game-content:has(iframe[title^="Rift Runner"]) {
     height: calc(100svh - 148px) !important;
@@ -962,7 +962,7 @@ body:has(#arena) { min-height: 100svh; }
 
 
 /* Taller Snake field; fill the available width while preserving the portrait board ratio. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#gameModal) .game-content:has(.snake-canvas) {
     display: flex !important;
     flex: 1 0 auto !important;
@@ -1052,7 +1052,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Fullscreen board fit: square games use the largest size the viewport can display. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .game-window:fullscreen #chessBoard,
   .game-modal.fullscreen-fallback #chessBoard {
     width: min(100%, min(96vw, calc(100svh - 68px))) !important;
@@ -1071,14 +1071,14 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Ludo: no close/minimise strip over the board until a downward swipe reveals it. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-window:fullscreen .game-window-head,
 .game-modal.fullscreen-fallback .game-window-head {
   transition: opacity .18s ease, transform .18s ease;
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-window:fullscreen:has(#ludoBoard) .game-window-head,
 .game-window:fullscreen:has(#ticGrid) .game-window-head,
 .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-head,
@@ -1094,7 +1094,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-window:fullscreen.fullscreen-chrome-hidden:has(#ludoBoard) .game-window-head,
 .game-window:fullscreen.fullscreen-chrome-hidden:has(#ticGrid) .game-window-head,
 .game-modal.fullscreen-fallback .game-window.fullscreen-chrome-hidden:has(#ludoBoard) .game-window-head,
@@ -1105,19 +1105,19 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-window:fullscreen:has(#ludoBoard) .game-window-title,
 .game-window:fullscreen:has(#ticGrid) .game-window-title,
 .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-title,
 .game-modal.fullscreen-fallback .game-window:has(#ticGrid) .game-window-title { display: none !important; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-window:fullscreen:has(#ludoBoard) .game-window-body,
 .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-body { padding: 0 !important; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .game-window:fullscreen:has(#ludoBoard) .ludo-board-stage,
   .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .ludo-board-stage {
     grid-template-columns: minmax(0,1fr) 94px !important;
@@ -1144,7 +1144,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Three-Cup Shuffle: keep its lift, soften and swap animation while enlarging all three cups. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(.cup-wrap) .stage {
     width: 100% !important;
     min-height: clamp(190px, 34svh, 300px) !important;
@@ -1169,7 +1169,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Hide the old Drift/Rift touch-button row; swipe gestures remain live on the canvas. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#riftCanvas) .touch-controls { display: none !important; }
   body:has(#riftCanvas) .page {
     width: calc(100% - 8px) !important;
@@ -1228,7 +1228,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Icon-only sound toggles for embedded fighters and platform games. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#arena) .top #sound {
     width: 34px !important;
     height: 34px !important;
@@ -1245,14 +1245,14 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 /* Larger hit targets and a broader playfield for Target Tap and Minefield. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   body:has(#gameModal) .game-content:has(#targetTapArena) { width: 100% !important; }
   body:has(#gameModal) .game-help:has(+ .game-reviews) { min-width: 0 !important; }
   body:has(#gameModal) .mine-grid { width: min(100%, 520px) !important; }
 }
 
 /* Rich, reflective gold treatment for verified-admin labels and stars. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .community-admin-badge,
 .community-admin-label {
   color: #f3c64d !important;
@@ -1261,7 +1261,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .community-admin-star {
   color: #ffd45e !important;
   font-size: 21px !important;
@@ -1270,14 +1270,14 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 .game-review-stars { color: #f5c446 !important; text-shadow: 0 0 3px rgba(255,208,76,.65); }
 }
 
 
 
 /* Ensure admin labels and stars use high-luminance metallic gold in either theme. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 :root:not([data-theme="dark"]) .community-admin-badge,
 :root:not([data-theme="dark"]) .community-admin-label {
   color: #f4b91f !important;
@@ -1285,7 +1285,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 :root:not([data-theme="dark"]) .community-admin-star {
   color: #ffd95d !important;
   text-shadow: 0 0 2px #fff4c4, 0 0 8px rgba(255,196,31,.98), 0 2px 0 #704900 !important;
@@ -1293,7 +1293,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 :root[data-theme="dark"] .community-admin-badge,
 :root[data-theme="dark"] .community-admin-label {
   color: #ffdf72 !important;
@@ -1301,7 +1301,7 @@ body:has(#arena) { min-height: 100svh; }
 }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
 :root[data-theme="dark"] .community-admin-star {
   color: #ffe17a !important;
   text-shadow: 0 0 2px #fff5c7, 0 0 9px rgba(255,202,52,1), 0 2px 0 #644100 !important;
@@ -1312,7 +1312,7 @@ body:has(#arena) { min-height: 100svh; }
 
 
 /* Phone-only behavior overrides; desktop retains the original control set. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
   .menu-toggle-label { display: none !important; }
   .menu-toggle .hamburger-lines { display: flex !important; }
   body:has(#gameModal) .chess-controls button:nth-child(n+2) { display: none !important; }
