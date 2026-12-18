@@ -1,0 +1,198 @@
+/* Mobile layout layer for mobile-interface.
+   Geometry and touch sizing only: existing colors, typefaces and game logic remain unchanged. */
+@media (max-width: 760px) {
+  html { scroll-padding-top: 76px; }
+  body { min-width: 320px; max-width: 100%; overflow-x: hidden; }
+  img, svg, canvas, video, iframe { max-width: 100%; }
+  input, select, textarea, button { max-width: 100%; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  h1, h2, h3, p, a, button, label { overflow-wrap: anywhere; }
+
+  .header-inner, .page, .wrap { width: calc(100% - 32px); max-width: 1200px; margin-left: auto; margin-right: auto; }
+  .top, .topbar { min-height: 60px; height: auto; padding: 10px 16px; gap: 10px; flex-wrap: wrap; }
+  .topbar-inner { width: calc(100% - 32px); min-width: 0; flex-wrap: wrap; gap: 10px; }
+  .top-right, .top nav, .topbar nav { max-width: 100%; flex-wrap: wrap; gap: 8px 14px; }
+  .back-link { max-width: 100%; white-space: normal; }
+  main { min-width: 0; }
+  .panel, .activity-card, .guide, .content, .notice, .game-item { min-width: 0; max-width: 100%; }
+  .activity-nav, .card-actions, .actions, .controls, .request-actions, .upload-form-actions { flex-wrap: wrap; }
+  .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { max-width: 100%; }
+  input, select, textarea { min-width: 0; }
+  .modal, .overlay { padding: 12px; }
+  .modal-card, .overlay-panel { width: min(100%, 560px); max-width: 100%; max-height: 88svh; overflow: auto; }
+
+  /* Main games homepage */
+  body:has(#gameGrid) .site-header { min-height: 62px; height: auto; }
+  body:has(#gameGrid) .header-inner { gap: 8px; }
+  body:has(#gameGrid) .brand { flex: 0 1 auto; min-width: 0; }
+  body:has(#gameGrid) .header-right { flex: 0 0 auto; min-width: 0; gap: 7px; }
+  body:has(#gameGrid) .site-nav.open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+    padding: 12px 16px 16px;
+  }
+  body:has(#gameGrid) .site-nav.open .nav-link { min-height: 42px; text-align: left; }
+  body:has(#gameGrid) .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0 32px; }
+  body:has(#gameGrid) .hero-copy, body:has(#gameGrid) .hero-board { min-width: 0; width: 100%; }
+  body:has(#gameGrid) .hero-board { min-height: 190px; overflow: hidden; }
+  body:has(#gameGrid) .hero-board .hero-controller-3d { max-width: 100%; }
+  body:has(#gameGrid) .rule-row { justify-content: flex-start; align-items: flex-start; gap: 8px 16px; }
+  body:has(#gameGrid) .featured, body:has(#gameGrid) .library { padding-top: 34px; padding-bottom: 36px; }
+  body:has(#gameGrid) .section-head { align-items: flex-start; flex-wrap: wrap; gap: 8px 14px; }
+  body:has(#gameGrid) .section-note { text-align: left; }
+  body:has(#gameGrid) .feature-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  body:has(#gameGrid) .feature-card { min-width: 0; min-height: 154px; padding: 18px; }
+  body:has(#gameGrid) .library-tools { align-items: stretch; flex-direction: column; gap: 10px; }
+  body:has(#gameGrid) .search-box { width: 100%; min-height: 44px; }
+  body:has(#gameGrid) .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body:has(#gameGrid) .game-card { min-width: 0; display: flex; flex-direction: column; }
+  body:has(#gameGrid) .game-art { height: clamp(126px, 36vw, 158px); }
+  body:has(#gameGrid) .game-art svg { width: 86%; height: 104px; }
+  body:has(#gameGrid) .game-info { min-width: 0; padding: 11px 10px 12px; }
+  body:has(#gameGrid) .about-strip { align-items: flex-start; flex-direction: column; gap: 10px; }
+  body:has(#gameGrid) .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:has(#gameGrid) .contact-card { min-width: 0; }
+  body:has(#gameGrid) .footer-links { flex-wrap: wrap; }
+
+  /* Game launch window: playable area first, controls below it. */
+  body:has(#gameModal) .game-modal { padding: 0; align-items: stretch; }
+  body:has(#gameModal) .game-window {
+    display: flex;
+    flex-direction: column;
+    width: 100vw !important;
+    height: 100svh !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+    border-left: 0;
+    border-right: 0;
+  }
+  body:has(#gameModal) .game-window-head { flex: 0 0 auto; min-height: 54px; padding: 9px 12px; }
+  body:has(#gameModal) .game-window-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px !important;
+    padding: 8px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body:has(#gameModal) .play-area { min-width: 0; width: 100%; }
+  body:has(#gameModal) .game-content {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 220px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 8px !important;
+    overflow: auto !important;
+  }
+  body:has(#gameModal) .game-content:has(.game-canvas) { min-height: 0 !important; height: min(54svh, 510px) !important; }
+  body:has(#gameModal) .game-canvas { display: block; max-width: 100%; max-height: 52svh; object-fit: contain; }
+  body:has(#gameModal) .game-content iframe { display: block; width: 100%; min-height: 48svh; border: 0; }
+  body:has(#gameModal) .game-help {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
+  }
+  body:has(#gameModal) .game-help > button,
+  body:has(#gameModal) .game-help > select,
+  body:has(#gameModal) .game-help .restart-btn { min-width: 0; min-height: 42px; }
+  body:has(#gameModal) .game-reviews { grid-column: 1 / -1; width: 100%; max-height: 24svh; }
+  body:has(#gameModal) .game-window-body:has(#ludoBoard) { grid-template-columns: minmax(0, 1fr) !important; }
+  body:has(#gameModal) #gameContent:has(#ludoBoard) { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  body:has(#gameModal) .ludo-board-stage { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px; width: 100%; height: auto; }
+  body:has(#gameModal) #ludoBoard { width: min(100%, 54svh) !important; max-width: 100% !important; max-height: 54svh !important; justify-self: center; }
+  body:has(#gameModal) #ludoDicePanel { width: 100% !important; min-height: 88px !important; margin: 0 !important; transform: none !important; flex-direction: row !important; flex-wrap: wrap; justify-content: space-around !important; }
+  body:has(#gameModal) #snakeControls .dpad { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  body:has(#gameModal) #snakeControls .dpad button { min-height: 42px !important; }
+  body:has(#gameModal) .promotion-choices:not([hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 480px) {
+  .header-inner, .page, .wrap { width: calc(100% - 24px); }
+  .topbar-inner { width: calc(100% - 24px); }
+  body:has(#gameGrid) .game-art { height: 126px; }
+  body:has(#gameGrid) .game-info { padding: 10px 9px; }
+  body:has(#gameGrid) .feature-card { padding: 15px; }
+  body:has(#gameGrid) .hero { padding-top: 28px; }
+  body:has(#gameGrid) .game-window-body { padding: 6px !important; }
+  body:has(#gameGrid) .game-help { gap: 6px; padding: 7px; }
+  body:has(#gameGrid) .game-help > button,
+  body:has(#gameGrid) .game-help > select { min-height: 40px; }
+}
+
+/* Stand-alone community, guide, policy and comparison pages */
+@media (max-width: 760px) {
+  body:has(.activity-card) .wrap,
+  body:has(.built-in-guides) .wrap,
+  body:has(.content) .wrap { width: calc(100% - 32px); }
+  body:has(.activity-card) .top { padding: 10px 16px; flex-wrap: wrap; }
+  body:has(.activity-card) .top-right { width: 100%; justify-content: space-between; }
+  body:has(.activity-card) .top-right nav { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+  body:has(.activity-card) .activity-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  body:has(.activity-card) .activity-nav a { min-height: 40px; display: inline-flex; align-items: center; }
+  body:has(.activity-card) .activity-card { padding: 13px; }
+  body:has(.activity-card) .card-top { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  body:has(.activity-card) .card-actions { gap: 8px; flex-wrap: wrap; }
+  body:has(.activity-card) .comment-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body:has(.activity-card) .comment-form input,
+  body:has(.activity-card) .comment-form button { width: 100%; min-height: 42px; }
+  body:has(.built-in-guides) .jump-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  body:has(.built-in-guides) .guide { min-width: 0; }
+  body:has(.built-in-guides) .guide-head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  body:has(.table-wrap) .topbar-inner { flex-wrap: wrap; }
+  body:has(.table-wrap) .page { width: calc(100% - 32px); }
+  body:has(.table-wrap) .game-group { min-width: 0; }
+  body:has(.table-wrap) .game-list { grid-template-columns: minmax(0, 1fr); }
+  body:has(#loginForm) header { padding: 12px 16px; flex-wrap: wrap; gap: 9px; }
+  body:has(#loginForm) main { width: calc(100% - 28px); max-width: 100%; margin: 18px auto; }
+  body:has(#loginForm) .panel { padding: 14px; }
+  body:has(#arena) { min-height: 100svh; }
+  body:has(#arena) header { min-height: 56px; padding: 8px 12px; flex-wrap: wrap; gap: 7px; }
+  body:has(#arena) header > div:last-child { flex-wrap: wrap; }
+  body:has(#arena) .stage { min-height: 0; height: calc(100svh - 72px); }
+  body:has(#arena) #arena { display: block; width: 100%; height: auto; max-height: 72svh; object-fit: contain; }
+  body:has(#arena) .hud { width: 100%; }
+  body:has(#arena) .bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body:has(#arena) .centerHud { max-width: 90%; }
+  body:has(.cup-wrap) .game { width: calc(100% - 24px); }
+  body:has(.cup-wrap) header { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  body:has(.cup-wrap) .stage { min-height: 260px; padding: 16px 4px; }
+  body:has(.cup-wrap) .cup-wrap { width: clamp(76px, 22vw, 112px); }
+  body:has(.cup-wrap) .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  body:has(.cup-wrap) .controls .btn { flex: 1 1 120px; min-height: 44px; }
+  body:has(.cup-wrap) .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body:has(#uploadForm) .page { width: calc(100% - 28px); }
+  body:has(#uploadForm) .layout { grid-template-columns: minmax(0, 1fr) !important; gap: 14px; }
+  body:has(#uploadForm) .panel { min-width: 0; padding: 15px; }
+  body:has(#uploadForm) .upload-grid { grid-template-columns: minmax(0, 1fr); }
+  body:has(#uploadForm) .dropzone { min-height: 150px; }
+  body:has(#uploadForm) .upload-form-actions { display: flex; flex-direction: column; align-items: stretch; }
+  body:has(#uploadForm) .upload-form-actions > * { width: 100%; min-height: 44px; }
+  body:has(#riftCanvas) .page { width: calc(100% - 20px); }
+  body:has(#riftCanvas) .toolbar { flex-wrap: wrap; gap: 8px; }
+  body:has(#riftCanvas) .hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  body:has(#riftCanvas) .game-frame { width: 100%; min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+  body:has(#riftCanvas) #riftCanvas { display: block; width: 100%; height: auto; max-height: 58svh; }
+  body:has(#riftCanvas) .touch-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  body:has(#riftCanvas) .touch-btn { min-width: 48px; min-height: 48px; }
+  body:has(#riftCanvas) .overlay-panel { width: min(100%, 420px); padding: 18px; }
+  body:has(#arena) .force-icon-button { min-width: 50px; min-height: 50px; }
+}
+
+@media (max-width: 390px) {
+  body:has(#gameGrid) .header-inner { gap: 6px; }
+  body:has(#gameGrid) .brand { font-size: 10px; }
+  body:has(#gameGrid) .header-right { gap: 5px; }
+  body:has(#gameGrid) .site-nav.open { grid-template-columns: minmax(0, 1fr); }
+  body:has(.activity-card) .top-right { align-items: flex-start; }
+  body:has(.cup-wrap) .cup-wrap { width: 76px; }
+}
