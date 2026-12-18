@@ -1819,11 +1819,21 @@ gameWindow.addEventListener('pointerdown',event=>{
  if(!gameFullscreenActive||(activeGame!=='ludo'&&activeGame!=='tic'))return;
  fullscreenSwipeStart={id:event.pointerId,y:event.clientY};
 },{passive:true});
+let suppressNextFullscreenSwipeClick=false;
 gameWindow.addEventListener('pointerup',event=>{
  if(!fullscreenSwipeStart||fullscreenSwipeStart.id!==event.pointerId)return;
  const start=fullscreenSwipeStart;fullscreenSwipeStart=null;
- if(event.clientY-start.y>=28&&start.y<=135)setFullscreenChromeVisible(true);
+ if(event.clientY-start.y>=28&&start.y<=135){
+  setFullscreenChromeVisible(true);
+  suppressNextFullscreenSwipeClick=true;
+  setTimeout(()=>{suppressNextFullscreenSwipeClick=false},450);
+ }
 },{passive:true});
+gameWindow.addEventListener('click',event=>{
+ if(!suppressNextFullscreenSwipeClick)return;
+ suppressNextFullscreenSwipeClick=false;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+},true);
 gameWindow.addEventListener('pointercancel',()=>{fullscreenSwipeStart=null},{passive:true});
 function syncGameFullscreenButton(){
  const button=$('#toggleGameFullscreen');if(!button)return;
