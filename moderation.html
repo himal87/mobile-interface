@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<!-- Pages deployment refresh marker: moderator password recovery -->
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f2efe6">
+<title>Community Moderation — Online Games</title>
+<style>
+:root{--paper:#f2efe6;--card:#fbfaf6;--ink:#202720;--muted:#667064;--line:#d7d2c5;--red:#c84e36;--green:#526c58;--amber:#a56b18}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif}
+header{padding:20px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;align-items:center}
+header a{color:var(--green)}main{width:min(1100px,calc(100% - 32px));margin:34px auto 80px}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
+.panel{background:var(--card);border:1px solid var(--line);padding:22px;margin:18px 0}
+input,button{font:inherit}input{width:100%;padding:12px;border:1px solid var(--line);background:#fff;margin:7px 0 12px}
+button{border:0;padding:10px 14px;cursor:pointer;font-weight:700;background:var(--ink);color:white;margin:4px}
+button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject,.remove{background:var(--red)}.secondary{background:#e9e5da;color:var(--ink)}
+.item{border-top:1px solid var(--line);padding:16px 0}.item:first-child{border-top:0}
+.item h3{margin:0 0 8px;font-size:17px}.body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;background:#f2efe6;padding:12px;margin:8px 0}
+.meta{font-size:12px;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.notice{padding:12px;background:#f5ead9;border-left:3px solid var(--amber);line-height:1.6}
+#loginPanel,#passwordPanel{max-width:440px}.hidden{display:none!important}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.panel{padding:16px}.actions button{flex:1}}
+</style></head><body>
+<header><strong>ONLINE GAMES / MODERATION</strong><a href="/">Return to website</a></header>
+<main>
+<h1>Community moderation</h1>
+<p class="muted">Only accounts explicitly added to the Supabase moderator allow-list can access this page. Posts, comments and reviews from ordinary members remain hidden until approved. Content authored by a registered moderator is published immediately; uploaded HTML games still require approval.</p>
+<div id="notice" class="notice">Checking sign-in…</div>
+<section id="loginPanel" class="panel hidden">
+<h2>Moderator sign-in</h2><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">SIGN IN</button></form>
+<button id="requestPassword" class="secondary" type="button">FORGOT / SET PASSWORD</button>
+<p class="muted">Use this to receive a secure password setup or reset link at your moderator email address.</p>
+</section>
+<section id="passwordPanel" class="panel hidden">
+<h2>Set your moderator password</h2>
+<p class="muted">Choose a password for your moderator account. This does not change your email address or moderator permissions.</p>
+<form id="passwordForm">
+<label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button type="submit">SAVE PASSWORD</button>
+<button id="cancelPassword" class="secondary" type="button">BACK TO SIGN IN</button>
+</form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><strong id="identity"></strong><button id="refresh" class="secondary">REFRESH QUEUES</button><button id="signOut" class="secondary">SIGN OUT</button></div>
+<div id="queuePosts" class="panel"><h2>Pending posts</h2></div>
+<div id="queueComments" class="panel"><h2>Pending comments</h2></div>
+<div id="queueReviews" class="panel"><h2>Pending game reviews</h2></div>
+<div id="queueGames" class="panel"><h2>Pending uploaded games</h2></div>
+<div id="queueReports" class="panel"><h2>Content reports</h2></div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),cfg=window.ONLINE_GAMES_SUPABASE,notice=$('notice');let client=null,user=null;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function say(s,bad){notice.textContent=s;notice.className=bad?'notice':'muted'}
+ function itemHtml(title,body,meta,type,id){
+  return '<article class="item"><h3>'+esc(title)+'</h3><div class="body">'+esc(body)+'</div><div class="meta">'+esc(meta||'')+'</div><div class="actions"><button class="approve" data-action="approve" data-type="'+type+'" data-id="'+id+'">APPROVE</button><button class="reject" data-action="reject" data-type="'+type+'" data-id="'+id+'">REJECT</button><button class="remove" data-action="remove" data-type="'+type+'" data-id="'+id+'">REMOVE</button></div></article>';
+ }
+ async function loadQueue(table,host,title,columns,formatter){
+  const box=$(host);box.innerHTML='<h2>'+title+'</h2><p class="muted">Loading…</p>';
+  const {data,error}=await client.from(table).select(columns).eq('moderation_status','pending').order('created_at',{ascending:true}).limit(100);
+  if(error){box.innerHTML='<h2>'+title+'</h2><p class="muted">Queue unavailable: '+esc(error.message)+'</p>';return}
+  box.innerHTML='<h2>'+title+' ('+(data||[]).length+')</h2>';
+  if(!data||!data.length){box.innerHTML+='<p class="muted">No pending items.</p>';return}
+  data.forEach(row=>box.insertAdjacentHTML('beforeend',formatter(row)));
+ }
+ async function loadReports(){
+  const box=$('queueReports');box.innerHTML='<h2>Content reports</h2><p class="muted">Loading…</p>';
+  const {data,error}=await client.from('content_reports').select('*').in('status',['pending','investigating']).order('created_at',{ascending:true}).limit(100);
+  if(error){box.innerHTML='<h2>Content reports</h2><p class="muted">'+esc(error.message)+'</p>';return}
+  box.innerHTML='<h2>Content reports ('+(data||[]).length+')</h2>';
+  if(!data||!data.length){box.innerHTML+='<p class="muted">No open reports.</p>';return}
+  data.forEach(r=>box.insertAdjacentHTML('beforeend','<article class="item"><h3>'+esc(r.content_type)+' · '+esc(r.reason)+'</h3><p>'+esc(r.content_label)+'</p><div class="body">'+esc(r.details||'No additional details')+'</div><div class="meta">'+esc(r.created_at)+' · '+esc(r.status)+'</div><div class="actions"><button data-report-action="investigating" data-id="'+r.id+'">INVESTIGATING</button><button class="approve" data-report-action="resolved" data-id="'+r.id+'">RESOLVED</button><button class="reject" data-report-action="dismissed" data-id="'+r.id+'">DISMISS</button></div></article>'));
+ }
+ async function refresh(){
+  await Promise.all([
+   loadQueue('community_posts','queuePosts','Pending posts','id,user_id,author_name,post_type,body,created_at,moderation_status',r=>itemHtml(r.post_type==='question'?'Question':'Community post',r.body,r.author_name+' · '+r.created_at,'post',r.id)),
+   loadQueue('community_comments','queueComments','Pending comments','id,post_id,user_id,author_name,body,created_at,moderation_status',r=>itemHtml('Comment on post '+r.post_id,r.body,r.author_name+' · '+r.created_at,'comment',r.id)),
+   loadQueue('game_reviews','queueReviews','Pending game reviews','id,game_id,user_id,author_name,rating,review,created_at,moderation_status',r=>itemHtml('Review for '+r.game_id,Number(r.rating)+' / 5 · '+r.review,r.author_name+' · '+r.created_at,'review',r.id)),
+   loadQueue('community_games','queueGames','Pending uploaded games','id,user_id,title,description,guide_objective,guide_controls,guide_instructions,guide_tips,storage_path,original_file_name,file_size,created_at,moderation_status',r=>itemHtml(r.title,r.description+'\n\nOBJECTIVE: '+(r.guide_objective||'Not provided for this older upload')+'\nCONTROLS: '+(r.guide_controls||'Not provided for this older upload')+'\nHOW TO PLAY: '+(r.guide_instructions||'Not provided for this older upload')+(r.guide_tips?'\nTIPS: '+r.guide_tips:'')+'\nFILE: '+r.original_file_name+' ('+r.file_size+' bytes)',r.user_id+' · '+r.created_at,'game',r.id)),
+   loadReports()
+  ]);
+ }
+ async function moderate(type,id,action,button){
+  button.disabled=true;const tables={post:'community_posts',comment:'community_comments',review:'game_reviews',game:'community_games'},table=tables[type];if(!table)return;
+  const status=action==='approve'?'approved':action==='reject'?'rejected':'removed';
+  let gamePath=null,gameWasPublished=false;
+  if(type==='game'){
+   const {data:row,error:readError}=await client.from(table).select('storage_path').eq('id',id).single();
+   if(readError){say('Could not read upload record: '+readError.message,true);button.disabled=false;return}
+   gamePath=row.storage_path;
+   if(status==='approved'){
+    const {data:file,error:downloadError}=await client.storage.from('user-games').download(gamePath);
+    if(downloadError){say('Could not retrieve private source upload: '+downloadError.message,true);button.disabled=false;return}
+    const {error:uploadError}=await client.storage.from('community-games').upload(gamePath,file,{contentType:'text/html',cacheControl:'3600',upsert:true});
+    if(uploadError){say('Could not publish approved game: '+uploadError.message,true);button.disabled=false;return}
+    gameWasPublished=true;
+   }else{
+    const {error:removeError}=await client.storage.from('community-games').remove([gamePath]);
+    if(removeError){say('Could not remove the public game file: '+removeError.message,true);button.disabled=false;return}
+   }
+  }
+  const reason=action==='approve'?'Approved after moderator review':(prompt('Reason for '+status+' (recorded for moderation):','')||'');
+  const {error}=await client.from(table).update({moderation_status:status,moderation_reason:reason,moderated_at:new Date().toISOString(),moderated_by:user.id}).eq('id',id);
+  if(error){
+   if(gameWasPublished&&gamePath)await client.storage.from('community-games').remove([gamePath]);
+   say('Moderation update failed: '+error.message,true);button.disabled=false;return
+  }
+  say(type==='game'&&status==='approved'?'Game approved and published.':'Content status updated.',false);await refresh();
+ }
+ let passwordRecovery=false;
+ function showPasswordPanel(){
+  $('loginPanel').classList.add('hidden');
+  $('dashboard').classList.add('hidden');
+  $('passwordPanel').classList.remove('hidden');
+  say('Password recovery verified. Enter and confirm your new password.',false);
+ }
+ async function check(){
+  if(passwordRecovery){showPasswordPanel();return}
+  $('passwordPanel').classList.add('hidden');
+  if(!user){$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');say('Sign in with the account added to the moderator allow-list.',false);return}
+  const {data,error}=await client.rpc('is_current_user_moderator');
+  if(error||data!==true){$('dashboard').classList.add('hidden');$('loginPanel').classList.add('hidden');say('This signed-in account is not authorised to moderate this site.',true);return}
+  $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('identity').textContent='Signed in: '+(user.email||user.id);say('Moderator access verified.',false);await refresh();
+ }
+ async function init(){
+  if(!cfg||!cfg.url||!cfg.publishableKey){say('Supabase client configuration is missing.',true);return}
+  client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+  client.auth.onAuthStateChange((event,s)=>{
+   user=s?.user||null;
+   if(event==='PASSWORD_RECOVERY'){
+    passwordRecovery=true;
+    showPasswordPanel();
+   }else if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED'){
+    window.setTimeout(()=>{check()},0);
+   }
+  });
+  const {data,error}=await client.auth.getSession();
+  if(error){say('Could not check your sign-in session: '+error.message,true);return}
+  user=data.session?.user||null;
+  if(passwordRecovery){showPasswordPanel();return}
+  await check();
+ }
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)say(error.message,true)});
+ $('requestPassword').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  if(!email){say('Enter your moderator email address above first.',true);$('email').focus();return}
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/moderation.html'});
+  if(error){say('Password email could not be sent: '+error.message,true);return}
+  say('A password setup/reset email has been requested. Check your inbox and spam folder, then open its link in this browser.',false);
+ });
+ $('passwordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=$('newPassword').value;
+  const confirmation=$('confirmPassword').value;
+  if(password.length<8){say('Use a password with at least 8 characters.',true);return}
+  if(password!==confirmation){say('The two passwords do not match.',true);return}
+  const button=$('passwordForm').querySelector('button[type="submit"]');
+  button.disabled=true;
+  const {data,error}=await client.auth.updateUser({password});
+  button.disabled=false;
+  if(error){say('Password could not be saved: '+error.message,true);return}
+  passwordRecovery=false;
+  $('passwordForm').reset();
+  user=data.user||user;
+  say('Password saved. Checking moderator permission…',false);
+  await check();
+ });
+ $('cancelPassword').addEventListener('click',async()=>{
+  passwordRecovery=false;
+  $('passwordForm').reset();
+  await client.auth.signOut();
+  user=null;
+  await check();
+ });
+ $('signOut').addEventListener('click',async()=>{await client.auth.signOut()});
+ $('refresh').addEventListener('click',refresh);
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-action]');if(b){await moderate(b.dataset.type,b.dataset.id,b.dataset.action,b);return}
+  const r=e.target.closest('[data-report-action]');if(r){r.disabled=true;const {error}=await client.from('content_reports').update({status:r.dataset.reportAction,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',r.dataset.id);if(error){say(error.message,true);r.disabled=false}else await loadReports()}
+ });
+ init();
+})();
+</script></body></html>
