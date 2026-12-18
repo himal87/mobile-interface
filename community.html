@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2efe6">
+<meta name="description" content="Read public community posts, questions, comments and player reviews for the browser games collection.">
+<link rel="canonical" href="https://himalkoirala.com.np/community.html">
+<title>Community Activity — Posts, Questions and Game Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2efe6;--white:#fbfaf6;--ink:#202720;--muted:#697166;--line:#d7d2c5;--red:#c84e36;--green:#526c58}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,Arial,sans-serif}
+.top{border-bottom:1px solid var(--line);padding:15px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font:800 13px Archivo,Arial,sans-serif;letter-spacing:.08em;text-decoration:none;color:var(--ink);white-space:nowrap}.brand span{color:var(--red)}
+.top-right{display:flex;align-items:center;gap:12px}.top nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.top nav a{color:#526c58;font:700 10px 'IBM Plex Mono',monospace;text-decoration:none}.top nav a:hover{color:var(--red)}
+.theme-toggle{width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:18px;cursor:pointer}
+.wrap{width:min(1060px,calc(100% - 36px));margin:auto;padding:45px 0 70px}
+.eyebrow{font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.15em;color:var(--red)}
+h1{font-size:clamp(34px,6vw,61px);line-height:1;letter-spacing:-.065em;margin:12px 0 14px}
+.intro{max-width:760px;color:#5d655a;font-size:13px;line-height:1.75;margin:0 0 24px}
+.activity-nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#e7e3d8;border:1px solid var(--line);margin:20px 0 26px}
+.activity-nav a{padding:9px 12px;background:#fffefa;border:1px solid #d0cbbf;color:#35483a;text-decoration:none;font:700 9px 'IBM Plex Mono',monospace}
+.activity-nav a:hover{border-color:var(--red);color:var(--red)}
+.section{margin:35px 0 0;scroll-margin-top:20px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.section-head h2{font-size:clamp(21px,3.4vw,30px);letter-spacing:-.045em;margin:5px 0 0}
+.section-count{font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
+.status{padding:16px 18px;border:1px dashed #c4bfae;background:#e9e6dc;color:#596257;font:11px/1.7 'IBM Plex Mono',monospace}
+.activity-list{display:grid;gap:13px}
+.activity-card{min-width:0;padding:19px 21px;background:var(--white);border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere;scroll-margin-top:16px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.07em;color:var(--red)}
+.date,.author{font:9px 'IBM Plex Mono',monospace;color:#71776c}
+.author{margin:5px 0 9px}.author-identity{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
+.moderator-badge{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;border-radius:0;background:transparent;color:#9a741b;font:800 11px/1.1 'IBM Plex Mono',monospace;letter-spacing:.1em}
+.moderator-star{font:700 18px/1 Arial,sans-serif}
+.post-body{font:500 14px/1.75 Archivo,Arial,sans-serif;color:#28332b;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 13px}
+.review-game{font:700 12px/1.55 Archivo,Arial,sans-serif;color:#334a38;margin:8px 0}
+.stars{color:#aa741f;letter-spacing:.12em;font-size:16px}
+.review-body{font:500 13px/1.7 Archivo,Arial,sans-serif;color:#374239;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 13px}
+.card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e3dfd4;padding-top:11px}
+.like-button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #aab3a5;border-radius:4px;background:#f1f3ed;color:#27392c;font:700 9px 'IBM Plex Mono',monospace;cursor:pointer}
+.like-button:hover,.like-button.is-liked{background:#efddd6;border-color:#be6a51;color:#873c2c}
+.like-heart{font-size:14px}.like-count{font-variant-numeric:tabular-nums}.like-button:disabled{opacity:.6;cursor:wait}
+.report-button{margin-left:auto;background:transparent;border:1px solid #bdb8aa;color:#687064;padding:7px 9px;font:700 8px 'IBM Plex Mono',monospace;cursor:pointer}
+.report-button:hover{color:var(--red);border-color:var(--red)}
+.comment-list{display:grid;gap:8px;margin:15px 0 0;padding:13px 0 0;border-top:1px solid #e2ded3}
+.comment{padding:11px 13px;background:#f1efe8;border:1px solid #d3cfc3;border-radius:5px;color:#202720;font:500 13px/1.65 Archivo,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-author{margin-bottom:7px}
+.no-comments{font:10px 'IBM Plex Mono',monospace;color:#7b8176;padding:4px 0}
+.comment-form{display:flex;align-items:flex-end;gap:8px;width:min(100%,760px);margin-top:12px}
+.comment-form textarea{flex:1 1 auto;min-width:0;width:84%;max-width:84%;min-height:44px;resize:vertical;padding:10px 12px;border:1px solid #c5c0b4;border-radius:4px;background:#fffefa;color:#202720;font:12px/1.5 Archivo,Arial,sans-serif}
+.comment-form button,.signin-link{min-height:44px;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #263c2d;background:#263c2d;color:#fff;text-decoration:none;font:700 8px 'IBM Plex Mono',monospace;cursor:pointer}
+.comment-form button:hover,.signin-link:hover{background:var(--red);border-color:var(--red)}
+.signin-note{font:9px 'IBM Plex Mono',monospace;color:var(--muted);margin-top:12px}
+.empty-count{font:10px 'IBM Plex Mono',monospace;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:17px 20px;display:flex;justify-content:center;flex-wrap:wrap;gap:9px 22px;color:#697166;font:10px 'IBM Plex Mono',monospace}
+footer a{color:var(--ink);font-weight:700;text-decoration:none}footer a:hover{color:var(--red)}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#151b18;--white:#202923;--ink:#eeeade;--muted:#a6ad9f;--line:#354139;--red:#e17a5e;--green:#87a58b}
+:root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] footer a{color:var(--ink)}
+:root[data-theme="dark"] .top nav a{color:#c9d4c7}
+:root[data-theme="dark"] .theme-toggle{background:#f4f1e8;color:#17251f;border-color:#f4f1e8}
+:root[data-theme="dark"] .intro,:root[data-theme="dark"] .section-count{color:#c1cabb}
+:root[data-theme="dark"] .activity-nav{background:#202923;border-color:#4a594c}
+:root[data-theme="dark"] .activity-nav a{background:#141d17;border-color:#556657;color:#e7ede2}
+:root[data-theme="dark"] .activity-card{background:#202923;border-color:#536454;color:#f0f3e8}
+:root[data-theme="dark"] .date,:root[data-theme="dark"] .author{color:#c0cbbb}
+:root[data-theme="dark"] .post-body,:root[data-theme="dark"] .review-body{color:#eef2e8}
+:root[data-theme="dark"] .review-game{color:#f0e5bf}
+:root[data-theme="dark"] .comment-list{border-color:#4a594c}
+:root[data-theme="dark"] .comment{background:#202d24!important;border-color:#596e5c!important;color:#f1f4e9!important}
+:root[data-theme="dark"] .comment-form textarea{background:#111a14!important;border-color:#627564!important;color:#f2f4e9!important;caret-color:#f2f4e9}
+:root[data-theme="dark"] .comment-form textarea::placeholder{color:#b7c4b5!important;opacity:1}
+:root[data-theme="dark"] .comment-form button,:root[data-theme="dark"] .signin-link{background:#d8e2d4;color:#17251b;border-color:#a9b9a6}
+:root[data-theme="dark"] .card-actions,:root[data-theme="dark"] .comment-list{border-color:#49594c}
+:root[data-theme="dark"] .like-button{background:#17231b;border-color:#657a66;color:#edf2e8}
+:root[data-theme="dark"] .like-button:hover,:root[data-theme="dark"] .like-button.is-liked{background:#58372f;border-color:#ce8069;color:#fff0e9}
+:root[data-theme="dark"] .report-button{color:#c5d0c1;border-color:#647363}
+:root[data-theme="dark"] .status{background:#202923;border-color:#526153;color:#cbd4c7}
+:root[data-theme="dark"] .moderator-badge{background:transparent;border:0;color:#f0cf73}
+:root[data-theme="dark"] footer{color:#aab3a7;border-color:var(--line)}
+@media(max-width:650px){.top{padding:14px 18px}.top nav{gap:9px}.wrap{padding-top:35px}.activity-card{padding:15px}.comment-form{flex-direction:column;align-items:stretch}.comment-form textarea{width:100%;max-width:100%;flex-basis:100%}.comment-form button{width:100%}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="/">ONLINE <span>GAMES</span></a>
+ <div class="top-right"><nav aria-label="Site navigation"><a href="/">HOME</a><a href="/game-guides.html" target="_blank" rel="noopener noreferrer">GAME GUIDES ↗</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme">☾</button></div>
+</header>
+<main class="wrap">
+ <div class="eyebrow">PLAYERS / QUESTIONS / GAME REVIEWS</div>
+ <h1>Community activity</h1>
+ <p class="intro">This page collects all publicly approved community posts, questions, comments and player reviews. New member posts, comments and reviews appear after moderator approval. Moderator-authored contributions publish immediately.</p>
+ <nav class="activity-nav" aria-label="Community activity sections"><a href="#posts">POSTS & QUESTIONS</a><a href="#reviews">GAME REVIEWS</a></nav>
+ <section class="section" id="posts" aria-labelledby="postsTitle">
+  <div class="section-head"><div><div class="eyebrow">DISCUSS / ASK / REPLY</div><h2 id="postsTitle">Posts and questions</h2></div><span class="section-count" id="postCount">Loading…</span></div>
+  <div class="activity-list" id="postList"><div class="status">Loading public posts and comments…</div></div>
+ </section>
+ <section class="section" id="reviews" aria-labelledby="reviewsTitle">
+  <div class="section-head"><div><div class="eyebrow">RATE / REVIEW / SHARE</div><h2 id="reviewsTitle">Game reviews</h2></div><span class="section-count" id="reviewCount">Loading…</span></div>
+  <div class="activity-list" id="reviewList"><div class="status">Loading public game reviews…</div></div>
+ </section>
+ <p class="signin-note" id="viewerNote">Public activity can be read without signing in. Sign in is required to like or comment.</p>
+</main>
+<footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/game-guides.html" target="_blank" rel="noopener noreferrer">GAME GUIDES</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a></footer>
+<script>
+(function(){
+ const root=document.documentElement,toggle=document.getElementById('themeToggle'),meta=document.querySelector('meta[name="theme-color"]');
+ let theme='light';try{const saved=localStorage.getItem('himalArcadeTheme');if(saved==='light'||saved==='dark')theme=saved;else if(matchMedia('(prefers-color-scheme: dark)').matches)theme='dark'}catch(e){}
+ function applyTheme(value){theme=value;root.setAttribute('data-theme',value);toggle.textContent=value==='dark'?'☀':'☾';toggle.setAttribute('aria-label',value==='dark'?'Switch to light mode':'Switch to dark mode');if(meta)meta.content=value==='dark'?'#151b18':'#f2efe6'}
+ applyTheme(theme);toggle.addEventListener('click',()=>{applyTheme(theme==='dark'?'light':'dark');try{localStorage.setItem('himalArcadeTheme',theme)}catch(e){}});
+})();
+</script>
+<script>document.write('<script src="/game-catalogue.js?v='+Date.now()+'"><\/script>');</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js?v=20261217-community-likes"></script>
+<script>
+(function(){
+ 'use strict';
+ const config=window.ONLINE_GAMES_SUPABASE||{};
+ const postsTarget=document.getElementById('postList'),reviewsTarget=document.getElementById('reviewList');
+ const status=(text)=>{document.getElementById('viewerNote').textContent=text};
+ if(!window.supabase||!config.url||!config.publishableKey){
+  postsTarget.innerHTML='<div class="status">Community data is not available because the public database configuration did not load.</div>';
+  reviewsTarget.innerHTML='<div class="status">Community data is not available because the public database configuration did not load.</div>';return;
+ }
+ const client=window.supabase.createClient(config.url,config.publishableKey);
+ let session=null,user=null;
+ const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const displayName=account=>{const meta=account&&account.user_metadata||{},name=meta.full_name||meta.name||meta.preferred_username;return name&&String(name).trim()?String(name).trim().slice(0,80):account&&account.email?account.email.split('@')[0].slice(0,80):'Member'};
+ const signedIn=()=>!!(user&&user.id&&!user.is_anonymous);
+ async function fetchAll(table,columns,filterKey){
+  const rows=[];let offset=0;
+  while(true){
+   let query=client.from(table).select(columns).eq('moderation_status','approved').order('created_at',{ascending:false}).order('id',{ascending:true}).range(offset,offset+199);
+   if(filterKey)query=query.eq(filterKey.key,filterKey.value);
+   const {data,error}=await query;if(error)throw error;
+   rows.push(...(data||[]));if(!data||data.length<200)break;offset+=200;
+  }
+  return rows;
+ }
+ async function fetchComments(postIds){
+  const rows=[];
+  for(let i=0;i<postIds.length;i+=80){
+   const group=postIds.slice(i,i+80);let offset=0;
+   while(true){
+    const {data,error}=await client.from('community_comments').select('id,post_id,user_id,author_name,body,created_at').in('post_id',group).eq('moderation_status','approved').order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+199);
+    if(error)throw error;rows.push(...(data||[]));if(!data||data.length<200)break;offset+=200;
+   }
+  }
+  return rows;
+ }
+ async function lookupModerators(ids){
+  const unique=Array.from(new Set(ids.filter(Boolean))),result=new Set();
+  for(let i=0;i<unique.length;i+=500){
+   const {data,error}=await client.rpc('get_public_moderator_ids',{target_user_ids:unique.slice(i,i+500)});
+   if(error){console.warn('Moderator badge lookup:',error.message);continue}
+   (data||[]).forEach(row=>result.add(String(row.user_id).toLowerCase()));
+  }
+  return result;
+ }
+ async function lookupLikes(type,ids){
+  const result=new Map();
+  for(let i=0;i<ids.length;i+=500){
+   const {data,error}=await client.rpc('get_public_content_like_counts',{content_type:type,target_ids:ids.slice(i,i+500)});
+   if(error){console.warn('Like count lookup:',error.message);continue}
+   (data||[]).forEach(row=>result.set(String(row.content_id),{count:Number(row.like_count)||0,liked:row.viewer_liked===true}));
+  }
+  return result;
+ }
+ function authorMarkup(name,id,moderators){
+  const isMod=moderators.has(String(id||'').toLowerCase());
+  return '<span class="author-identity">'+(isMod?'<span class="moderator-badge"><span class="moderator-star">★</span> MODERATOR</span>':'<span>'+esc(name||'Member')+'</span>')+'</span>';
+ }
+ function date(value){return value?new Date(value).toLocaleString():'Date unavailable'}
+ function likeMarkup(type,id,stats){
+  const value=stats.get(String(id))||{count:0,liked:false};
+  return '<button type="button" class="like-button'+(value.liked?' is-liked':'')+'" data-like data-type="'+type+'" data-id="'+id+'" data-liked="'+(value.liked?'true':'false')+'" aria-pressed="'+(value.liked?'true':'false')+'"><span class="like-heart">♥</span><span>'+(value.liked?'LIKED':'LIKE')+'</span><span class="like-count" data-like-count>'+value.count+'</span></button>';
+ }
+ function reportButton(type,id){return '<button type="button" class="report-button" data-report data-type="'+type+'" data-id="'+id+'">REPORT</button>'}
+ async function load(){
+  postsTarget.innerHTML='<div class="status">Loading all public posts and comments…</div>';
+  reviewsTarget.innerHTML='<div class="status">Loading all public game reviews…</div>';
+  try{
+   const [posts,reviews]=await Promise.all([
+    fetchAll('community_posts','id,user_id,author_name,post_type,body,created_at'),
+    fetchAll('game_reviews','id,user_id,author_name,game_id,rating,review,created_at')
+   ]);
+   const comments=await fetchComments(posts.map(p=>p.id));
+   const moderators=await lookupModerators([...posts.map(x=>x.user_id),...comments.map(x=>x.user_id),...reviews.map(x=>x.user_id)]);
+   const [postLikes,reviewLikes]=await Promise.all([
+    lookupLikes('post',posts.map(x=>x.id)),lookupLikes('review',reviews.map(x=>x.id))
+   ]);
+   const grouped=new Map();comments.forEach(c=>{const key=String(c.post_id);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(c)});
+   const commentMarkup=postId=>{
+    const rows=grouped.get(String(postId))||[];
+    if(!rows.length)return '<div class="no-comments">No public comments yet.</div>';
+    return rows.map(c=>'<div class="comment"><div class="comment-author">'+authorMarkup(c.author_name,c.user_id,moderators)+' <span class="date">'+esc(new Date(c.created_at).toLocaleDateString())+'</span></div>'+esc(c.body)+reportButton('comment',c.id)+'</div>').join('');
+   };
+   document.getElementById('postCount').textContent=posts.length+' PUBLIC '+(posts.length===1?'POST':'POSTS');
+   document.getElementById('reviewCount').textContent=reviews.length+' PUBLIC '+(reviews.length===1?'REVIEW':'REVIEWS');
+   postsTarget.innerHTML=posts.length?posts.map(p=>'<article class="activity-card" id="post-'+esc(p.id)+'"><div class="card-top"><span class="tag">'+(p.post_type==='question'?'QUESTION':'COMMUNITY POST')+'</span><span class="date">'+esc(date(p.created_at))+'</span></div><div class="author">'+authorMarkup(p.author_name,p.user_id,moderators)+'</div><div class="post-body">'+esc(p.body)+'</div><div class="card-actions">'+likeMarkup('post',p.id,postLikes)+reportButton('post',p.id)+'</div><div class="comment-list">'+commentMarkup(p.id)+'</div>'+(signedIn()?'<form class="comment-form" data-comment-form data-post-id="'+esc(p.id)+'"><textarea name="comment" maxlength="1000" placeholder="Write a comment…" required></textarea><button type="submit">ADD COMMENT</button></form>':'<div class="signin-note">Sign in on the <a href="/#community" target="_blank" rel="noopener noreferrer">homepage</a> to add a comment.</div>')+'</article>').join(''):'<div class="status">No public posts or questions have been published yet.</div>';
+   const catalogue=window.ONLINE_GAMES_CATALOGUE||{};
+   reviewsTarget.innerHTML=reviews.length?reviews.map(r=>{
+    const game=(catalogue[r.game_id]&&catalogue[r.game_id].title)||r.game_id||'Game review';
+    return '<article class="activity-card" id="review-'+esc(r.id)+'"><div class="card-top"><span class="tag">GAME REVIEW</span><span class="date">'+esc(date(r.created_at))+'</span></div><div class="review-game">'+esc(game)+'</div><div class="stars" aria-label="'+Number(r.rating)+' out of 5 stars">'+('★'.repeat(Number(r.rating)||0))+('☆'.repeat(5-(Number(r.rating)||0)))+'</div><div class="author">'+authorMarkup(r.author_name,r.user_id,moderators)+'</div><div class="review-body">'+esc(r.review||'Rated this game without a written review.')+'</div><div class="card-actions">'+likeMarkup('review',r.id,reviewLikes)+reportButton('review',r.id)+'</div></article>';
+   }).join(''):'<div class="status">No public game reviews have been published yet.</div>';
+   status(signedIn()?'Signed in as '+displayName(user)+'. You can like public posts and reviews and add comments.':'Public activity is open to everyone. Sign in on the homepage to like or comment.');
+   if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),100)}
+  }catch(error){
+   postsTarget.innerHTML='<div class="status">Public posts and comments could not be loaded. Refresh the page to try again.</div>';
+   reviewsTarget.innerHTML='<div class="status">Public game reviews could not be loaded. Refresh the page to try again.</div>';
+   console.error('Community activity load failed:',error);
+  }
+ }
+ document.addEventListener('click',async event=>{
+  const like=event.target.closest('[data-like]');
+  if(like){
+   event.preventDefault();if(!signedIn()){location.href='/#community';return}
+   const type=like.dataset.type,id=like.dataset.id,was=like.dataset.liked==='true';
+   const table=type==='post'?'community_post_likes':'game_review_likes',key=type==='post'?'post_id':'review_id';
+   like.disabled=true;
+   const req=was?client.from(table).delete().eq(key,id).eq('user_id',user.id):client.from(table).insert({[key]:id,user_id:user.id});
+   const {error}=await req;like.disabled=false;if(error){like.title='Like could not be updated: '+error.message;return}
+   const next=!was,span=like.querySelector('[data-like-count]');like.dataset.liked=next?'true':'false';like.setAttribute('aria-pressed',next?'true':'false');like.classList.toggle('is-liked',next);
+   like.querySelector('.like-heart').textContent=next?'♥':'♡';like.querySelector('span:nth-child(2)').textContent=next?'LIKED':'LIKE';if(span)span.textContent=String(Math.max(0,(Number(span.textContent)||0)+(next?1:-1)));
+   return;
+  }
+  const report=event.target.closest('[data-report]');
+  if(report){
+   const reason=prompt('Why are you reporting this '+report.dataset.type+'?');if(!reason||reason.trim().length<3)return;
+   const details=prompt('Additional details (optional):','')||'';
+   const payload={content_type:report.dataset.type,content_id:report.dataset.id,content_label:report.dataset.type,reason:reason.trim().slice(0,120),details:details.slice(0,1500),reporter_user_id:signedIn()?user.id:null};
+   const {error}=await client.from('content_reports').insert(payload);alert(error?'Report could not be sent: '+error.message:'Report submitted for moderator review.');
+  }
+ });
+ document.addEventListener('submit',async event=>{
+  const form=event.target.closest('[data-comment-form]');if(!form)return;event.preventDefault();
+  if(!signedIn()){location.href='/#community';return}
+  const body=form.elements.comment.value.trim();if(!body)return;
+  const button=form.querySelector('button');button.disabled=true;button.textContent='SENDING…';
+  let moderator=false;try{const result=await client.rpc('is_current_user_moderator');moderator=result.data===true;if(result.error)console.warn(result.error.message)}catch(e){}
+  const {error}=await client.from('community_comments').insert({post_id:form.dataset.postId,user_id:user.id,author_name:displayName(user),body,moderation_status:moderator?'approved':'pending'});
+  if(error){button.disabled=false;button.textContent='RETRY';button.title=error.message;return}
+  form.elements.comment.value='';button.textContent=moderator?'POSTED':'SUBMITTED FOR REVIEW';await load();
+ });
+ async function init(){
+  const result=await client.auth.getSession();session=result.data&&result.data.session||null;user=session&&session.user&&!session.user.is_anonymous?session.user:null;
+  client.auth.onAuthStateChange((event,next)=>{session=next||null;user=session&&session.user&&!session.user.is_anonymous?session.user:null;load()});
+  await load();
+ }
+ init();
+})();
+</script>
+
+<style id="community-comment-form-contrast-fix">
+/* Narrow the reply field slightly and keep the action aligned to its lower edge. */
+.comment-form{width:min(100%,680px);align-items:flex-end;gap:9px}
+.comment-form textarea{flex:0 1 76%;width:76%;max-width:76%;min-width:0;min-height:46px;align-self:flex-end;padding:10px 12px;border-radius:5px;font:500 13px/1.5 Archivo,Arial,sans-serif}
+.comment-form button{flex:0 0 auto;min-height:46px;align-self:stretch;padding:10px 14px;border-radius:5px;font:700 9px 'IBM Plex Mono',monospace}
+.comment{font:500 13px/1.7 Archivo,Arial,sans-serif}
+:root[data-theme="dark"] .comment-form textarea{
+ color:#f2f4e9!important;
+ background:#111a14!important;
+ border:1px solid #657866!important;
+ -webkit-text-fill-color:#f2f4e9!important;
+ caret-color:#f2f4e9!important;
+ color-scheme:dark;
+ font:500 13px/1.5 Archivo,Arial,sans-serif!important;
+ opacity:1!important;
+}
+:root[data-theme="dark"] .comment-form textarea::placeholder{
+ color:#bdc9b9!important;-webkit-text-fill-color:#bdc9b9!important;opacity:1!important
+}
+:root[data-theme="dark"] .comment{
+ color:#f1f4e9!important;background:#202d24!important;border-color:#657866!important
+}
+@media(max-width:650px){
+ .comment-form{width:100%;flex-direction:column;align-items:stretch}
+ .comment-form textarea{width:100%;max-width:100%;flex:1 1 auto;align-self:stretch}
+ .comment-form button{width:100%;flex:0 0 auto}
+}
+</style>
+
+</body>
+</html>
