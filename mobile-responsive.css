@@ -34,7 +34,19 @@
     padding: 12px 16px 16px;
   }
   body:has(#gameGrid) .site-nav.open .nav-link { min-height: 42px; text-align: left; }
-  body:has(#gameGrid) .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0 32px; }
+  body:has(#gameGrid) .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hero-eyebrow" "hero-title" "hero-board" "hero-description" "hero-actions";
+    row-gap: 0;
+    column-gap: 0;
+    padding: 36px 0 32px;
+  }
+  body:has(#gameGrid) .hero-copy { display: contents; }
+  body:has(#gameGrid) .hero-copy > .eyebrow { grid-area: hero-eyebrow; }
+  body:has(#gameGrid) .hero-copy > h1 { grid-area: hero-title; }
+  body:has(#gameGrid) .hero-board { grid-area: hero-board; margin: 0 0 20px; }
+  body:has(#gameGrid) .hero-copy > p { grid-area: hero-description; }
+  body:has(#gameGrid) .hero-copy > .hero-actions { grid-area: hero-actions; }
   body:has(#gameGrid) .hero-copy, body:has(#gameGrid) .hero-board { min-width: 0; width: 100%; }
   body:has(#gameGrid) .hero-board { min-height: 190px; overflow: hidden; }
   body:has(#gameGrid) .hero-board .hero-controller-3d { max-width: 100%; }
