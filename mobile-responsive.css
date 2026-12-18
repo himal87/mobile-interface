@@ -1241,3 +1241,26 @@ body:has(#arena) { min-height: 100svh; }
   filter: drop-shadow(0 0 3px rgba(255,196,55,.55));
 }
 .game-review-stars { color: #f5c446 !important; text-shadow: 0 0 3px rgba(255,208,76,.65); }
+
+
+/* Ensure admin labels and stars use high-luminance metallic gold in either theme. */
+:root:not([data-theme="dark"]) .community-admin-badge,
+:root:not([data-theme="dark"]) .community-admin-label {
+  color: #f4b91f !important;
+  text-shadow: 0 0 1px #fff2ad, 0 0 4px rgba(255,198,44,.95), 0 1px 0 #684300 !important;
+}
+:root:not([data-theme="dark"]) .community-admin-star {
+  color: #ffd95d !important;
+  text-shadow: 0 0 2px #fff4c4, 0 0 8px rgba(255,196,31,.98), 0 2px 0 #704900 !important;
+  filter: drop-shadow(0 0 4px rgba(255,205,67,.75)) !important;
+}
+:root[data-theme="dark"] .community-admin-badge,
+:root[data-theme="dark"] .community-admin-label {
+  color: #ffdf72 !important;
+  text-shadow: 0 0 2px #fff0a8, 0 0 7px rgba(255,208,78,.95), 0 1px 0 #644100 !important;
+}
+:root[data-theme="dark"] .community-admin-star {
+  color: #ffe17a !important;
+  text-shadow: 0 0 2px #fff5c7, 0 0 9px rgba(255,202,52,1), 0 2px 0 #644100 !important;
+  filter: drop-shadow(0 0 5px rgba(255,207,67,.78)) !important;
+}
