@@ -903,3 +903,24 @@ body:has(#arena) { min-height: 100svh; }
   body:has(.cup-wrap).immersive-game .stage { min-height: 0 !important; max-height: none !important; padding: 6px 4px 18px !important; }
   body:has(.cup-wrap).immersive-game .controls { margin: 0 !important; }
 }
+
+@media (max-width: 760px) {
+  body:has(#gameModal) .game-window { position: relative !important; }
+  body:has(#gameModal) .game-window-title { min-width: 0 !important; flex: 1 1 auto !important; }
+  body:has(#gameModal) .game-window-title h2,
+  body:has(#gameModal) .game-window-title p,
+  body:has(#gameModal) #modalSub {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  body:has(#gameModal) #modalSub { max-width: min(55vw, 260px); overflow: hidden; text-overflow: ellipsis; }
+  #roomCodeWrap[hidden] { display: none !important; }
+  body:has(.cup-wrap) .cup-wrap { position: relative; top: -13px; transform: none !important; }
+  body:has(.cup-wrap).immersive-game .game>main {
+    display: grid !important;
+    grid-template-rows: max-content minmax(0, 1fr) max-content !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+  }
+}
