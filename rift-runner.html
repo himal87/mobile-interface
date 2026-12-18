@@ -40,7 +40,7 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 <script>
 (function(){
 'use strict';
-const phoneViewport=window.matchMedia?window.matchMedia('(max-width: 760px)').matches:window.innerWidth<=760;
+const phoneViewport=window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)));
 const canvas=document.getElementById('riftCanvas'),ctx=canvas.getContext('2d');
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==window.parent)return;
