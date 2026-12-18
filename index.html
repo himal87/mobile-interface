@@ -3952,7 +3952,7 @@ function renderOnlineChess(initialMotion){
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
    const square='abcdefgh'[c]+(8-r),piece=board[r][c],light=(r+c)%2===0;
    const glyph=piece?chessPieceSvg(piece.color,piece.type):'';
-   out+='<button class="chess-square '+(light?'light':'dark')+'" data-square="'+square+'">'+(c===0?'<span class="coord">'+(8-r)+'</span>':'')+(r===7?'<span class="coord" style="left:auto;right:3px;top:auto;bottom:2px">'+('abcdefgh'[c])+'</span>':'')+glyph+'</button>';
+   out+='<button class="chess-square '+(light?'light':'dark')+'" data-square="'+square+'">'+glyph+'</button>';
   }
   boardEl.innerHTML=out;if(motion)animateChessMove(boardEl,motion);
   const done=game.game_over();
