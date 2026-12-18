@@ -8,7 +8,7 @@
 (function(root){
  'use strict';
  const catalogue = {
- snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Steer with the arrow keys or W/A/S/D. Move the mouse in the direction you want to turn, or click the board in the direction of the snake head. Eat the glowing food and avoid walls and your own tail.',keys:['ARROWS','W A S D','MOUSE'],score:'SCORE'},
+ snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'On a phone, swipe the board up, down, left or right to turn in that same direction. On desktop, use the arrow keys or W/A/S/D, or click the board to steer. Eat the glowing food and avoid walls and your own tail.',keys:['SWIPE','ARROWS','W A S D','MOUSE CLICK'],score:'SCORE'},
  ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll a six to bring a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
  breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
  space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move the ship by moving your mouse or dragging a finger across the play area. Click or hold either mouse button to fire; on mobile, touch and hold while dragging. Keyboard alternatives: ← / → or A / D to move, Space to fire. Easy starts with 5 lives, Medium with 3 and Hard with 2. Survive and clear all 6 waves to win. Enemy movement speed increases gradually with each wave; Wave 6 is the final wave.',keys:['MOUSE / DRAG','CLICK / HOLD','← → / A D','SPACE','6 WAVES'],score:'SCORE'},
@@ -47,7 +47,8 @@
     "objective": "steer the snake to the food, collect it and grow for as long as possible. Each bite increases the snake's length and makes the available space tighter. The round ends when the snake collides with a wall or runs into its own body.",
     "howToPlay": [
       "Start moving in an open direction and guide the snake toward the food.",
-      "Use the arrow keys or W, A, S and D to change direction. Plan turns before the head reaches a corner.",
+      "On a phone, swipe the board in the direction you want the snake to turn. A downward finger swipe turns down; an upward swipe turns up.",
+      "On a keyboard, use the arrow keys or W, A, S and D. Plan turns before the head reaches a corner.",
       "Keep enough room to turn around the growing tail. Avoid trapping the head inside a loop."
     ],
     "tips": "Make wide routes around the board rather than repeated tight turns near the centre. As the snake grows, keep a predictable path and avoid crossing the route you need for your next turn. Do not reverse directly into the body. Short, deliberate turns are safer than last-second corrections."
