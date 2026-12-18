@@ -287,7 +287,7 @@ canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRec
 canvas.addEventListener('pointerdown',e=>{if(!active||ended)return;if(e.button===0)beginAttack(p1,'quick');else if(e.button===1)beginAttack(p1,'combo');else if(e.button===2)beginAttack(p1,'heavy')});
 document.getElementById('forceButton').addEventListener('click',e=>{e.preventDefault();if(active&&!ended)beginAttack(p1,'special')});
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;document.body.classList.toggle('immersive-game',!!data.active);requestAnimationFrame(resize)});
-p1=fighter(W*.27,'#258cff',1,1);p2=fighter(W*.73,'#ff303f',-1,2);round=0;draw();roundText.textContent=mode==='2p'?'LOCAL MATCH':'CPU MATCH';
+p1=fighter(W*.27,'#258cff',1,1);p2=fighter(W*.73,'#ff303f',-1,2);round=0;draw();roundText.textContent=phoneViewport?(mode==='2p'?'LOCAL MATCH':'CPU MATCH'):(mode==='2p'?'LOCAL TWO PLAYER':'CPU · '+config.hardness+'% HARDNESS');
 })();
 </script>
 </body>
