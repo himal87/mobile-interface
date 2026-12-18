@@ -818,7 +818,7 @@
     padding-bottom: 14px !important;
     gap: 5px !important;
   }
-  body:has(.cup-wrap) .cup-wrap { transform: translateY(-13px); }
+  body:has(.cup-wrap) .cup-wrap { position: relative; top: -13px; }
   body:has(.cup-wrap) .table { bottom: 9px !important; }
   body:has(.cup-wrap) .cup { bottom: clamp(35px, 5vh, 42px) !important; }
   body:has(.cup-wrap) .ball { bottom: clamp(26px, 4vh, 32px) !important; }
@@ -916,7 +916,7 @@ body:has(#arena) { min-height: 100svh; }
   }
   body:has(#gameModal) #modalSub { max-width: min(55vw, 260px); overflow: hidden; text-overflow: ellipsis; }
   #roomCodeWrap[hidden] { display: none !important; }
-  body:has(.cup-wrap) .cup-wrap { position: relative; top: -13px; transform: none !important; }
+  body:has(.cup-wrap) .cup-wrap { position: relative; top: -13px; }
   body:has(.cup-wrap).immersive-game .game>main {
     display: grid !important;
     grid-template-rows: max-content minmax(0, 1fr) max-content !important;
@@ -950,3 +950,294 @@ body:has(#arena) { min-height: 100svh; }
     overflow-wrap: normal !important;
   }
 }
+
+
+/* Taller Snake field; fill the available width while preserving the portrait board ratio. */
+@media (max-width: 760px) {
+  body:has(#gameModal) .game-content:has(.snake-canvas) {
+    display: flex !important;
+    flex: 1 0 auto !important;
+    width: 100% !important;
+    height: min(72svh, 720px) !important;
+    min-height: min(64svh, 620px) !important;
+    padding: 3px !important;
+    overflow: hidden !important;
+  }
+  body:has(#gameModal) .snake-canvas {
+    width: min(100%, 460px) !important;
+    height: auto !important;
+    max-height: 70svh !important;
+    max-width: 100% !important;
+    aspect-ratio: 20 / 22 !important;
+    object-fit: contain !important;
+  }
+
+  /* Chess uses the whole play column. Coordinate letters/numbers are removed. */
+  body:has(#gameModal) .game-content:has(#chessBoard) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 2px !important;
+    overflow: hidden !important;
+  }
+  body:has(#gameModal) .game-content:has(#chessBoard) > div {
+    width: 100% !important;
+    max-width: none !important;
+    gap: 4px !important;
+  }
+  body:has(#gameModal) #chessBoard {
+    width: min(100%, min(94vw, calc(100svh - 145px))) !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
+    border-width: 4px !important;
+    transform: none !important;
+  }
+  body:has(#gameModal) .chess-square .coord { display: none !important; }
+
+  /* Full-width, larger Tic-Tac-Toe squares, including landscape fullscreen. */
+  body:has(#gameModal) .game-content:has(#ticGrid) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+  }
+  body:has(#gameModal) #ticGrid {
+    width: min(100%, min(94vw, calc(100svh - 130px))) !important;
+    max-width: 680px !important;
+    gap: 8px !important;
+  }
+  body:has(#gameModal) .tic-cell {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: clamp(42px, 12vw, 86px) !important;
+  }
+
+  /* Minefield cells should fill a large square grid, not remain tiny fixed columns. */
+  body:has(#gameModal) .game-content:has(#mineGrid) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: auto !important;
+  }
+  body:has(#gameModal) #mineGrid {
+    width: min(100%, 520px) !important;
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    gap: clamp(3px, 1vw, 6px) !important;
+  }
+  body:has(#gameModal) .mine-cell {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: clamp(12px, 3.2vw, 18px) !important;
+    font-weight: 800 !important;
+  }
+}
+
+/* Fullscreen board fit: square games use the largest size the viewport can display. */
+@media (max-width: 760px) {
+  .game-window:fullscreen #chessBoard,
+  .game-modal.fullscreen-fallback #chessBoard {
+    width: min(100%, min(96vw, calc(100svh - 68px))) !important;
+    max-width: 700px !important;
+  }
+  .game-window:fullscreen #ticGrid,
+  .game-modal.fullscreen-fallback #ticGrid {
+    width: min(100%, min(96vw, calc(100svh - 54px))) !important;
+    max-width: 760px !important;
+  }
+  .game-window:fullscreen #mineGrid,
+  .game-modal.fullscreen-fallback #mineGrid {
+    width: min(100%, min(96vw, calc(100svh - 58px))) !important;
+    max-width: 700px !important;
+  }
+}
+
+/* Ludo: no close/minimise strip over the board until a downward swipe reveals it. */
+.game-window:fullscreen .game-window-head,
+.game-modal.fullscreen-fallback .game-window-head {
+  transition: opacity .18s ease, transform .18s ease;
+}
+.game-window:fullscreen:has(#ludoBoard) .game-window-head,
+.game-window:fullscreen:has(#ticGrid) .game-window-head,
+.game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-head,
+.game-modal.fullscreen-fallback .game-window:has(#ticGrid) .game-window-head {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  z-index: 80 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 2px 7px !important;
+  background: rgba(10, 20, 16, .82) !important;
+  border: 0 !important;
+}
+.game-window:fullscreen.fullscreen-chrome-hidden:has(#ludoBoard) .game-window-head,
+.game-window:fullscreen.fullscreen-chrome-hidden:has(#ticGrid) .game-window-head,
+.game-modal.fullscreen-fallback .game-window.fullscreen-chrome-hidden:has(#ludoBoard) .game-window-head,
+.game-modal.fullscreen-fallback .game-window.fullscreen-chrome-hidden:has(#ticGrid) .game-window-head {
+  opacity: 0 !important;
+  transform: translateY(-110%) !important;
+  pointer-events: none !important;
+}
+.game-window:fullscreen:has(#ludoBoard) .game-window-title,
+.game-window:fullscreen:has(#ticGrid) .game-window-title,
+.game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-title,
+.game-modal.fullscreen-fallback .game-window:has(#ticGrid) .game-window-title { display: none !important; }
+.game-window:fullscreen:has(#ludoBoard) .game-window-body,
+.game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .game-window-body { padding: 0 !important; }
+@media (max-width: 760px) {
+  .game-window:fullscreen:has(#ludoBoard) .ludo-board-stage,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .ludo-board-stage {
+    grid-template-columns: minmax(0,1fr) 94px !important;
+    gap: 3px !important;
+    padding: 0 !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoBoard,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoBoard {
+    width: min(calc(100svh - 8px), calc(100vw - 103px)) !important;
+    max-height: calc(100svh - 8px) !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel {
+    width: 94px !important;
+    max-width: 94px !important;
+    padding: 4px !important;
+  }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene {
+    width: 78px !important;
+    height: 78px !important;
+    transform: scale(.7) !important;
+  }
+}
+
+/* Three-Cup Shuffle: keep its lift, soften and swap animation while enlarging all three cups. */
+@media (max-width: 760px) {
+  body:has(.cup-wrap) .stage {
+    width: 100% !important;
+    min-height: clamp(190px, 34svh, 300px) !important;
+    max-height: 330px !important;
+    padding: 6px 3px 18px !important;
+    gap: clamp(5px, 2vw, 14px) !important;
+  }
+  body:has(.cup-wrap) .cup-wrap {
+    width: clamp(92px, 28vw, 132px) !important;
+    height: clamp(180px, 29svh, 250px) !important;
+    top: -8px !important;
+  }
+  body:has(.cup-wrap) .cup {
+    height: min(100%, 174px) !important;
+    bottom: clamp(35px, 6vh, 48px) !important;
+    transition: transform .52s cubic-bezier(.2,.8,.2,1), filter .2s !important;
+  }
+  body:has(.cup-wrap) .ball { bottom: clamp(26px, 4vh, 36px) !important; }
+  body:has(.cup-wrap) .cup-wrap.lifted .cup {
+    transform: translateY(-min(100px, 12vh)) rotateX(-19deg) rotateZ(-4deg) !important;
+  }
+}
+
+/* Hide the old Drift/Rift touch-button row; swipe gestures remain live on the canvas. */
+@media (max-width: 760px) {
+  body:has(#riftCanvas) .touch-controls { display: none !important; }
+  body:has(#riftCanvas) .page {
+    width: calc(100% - 8px) !important;
+    max-width: none !important;
+    padding-top: 4px !important;
+  }
+  body:has(#riftCanvas) .game-frame {
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: 7px !important;
+  }
+  body:has(#riftCanvas) #riftCanvas {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+  body:has(#riftCanvas) .toolbar .tool-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+  body:has(#riftCanvas) .toolbar .tool-btn svg { width: 20px; height: 20px; }
+  body:has(#riftCanvas).immersive-game .toolbar {
+    display: flex !important;
+    position: absolute !important;
+    top: 3px !important;
+    right: 5px !important;
+    z-index: 40 !important;
+    width: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  body:has(#riftCanvas).immersive-game .toolbar .statusline { display: none !important; }
+  body:has(#riftCanvas).immersive-game .hud {
+    position: absolute !important;
+    top: 3px !important;
+    left: 3px !important;
+    right: 46px !important;
+    z-index: 30 !important;
+    width: auto !important;
+    padding: 3px !important;
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 3px !important;
+  }
+  body:has(#riftCanvas).immersive-game .hud-card { padding: 4px 3px !important; min-width: 0 !important; }
+  body:has(#riftCanvas).immersive-game .hud-card span { font-size: 6px !important; }
+  body:has(#riftCanvas).immersive-game .hud-card strong { font-size: 10px !important; }
+  body:has(#riftCanvas).immersive-game .game-frame { padding-top: 31px !important; }
+}
+
+/* Icon-only sound toggles for embedded fighters and platform games. */
+@media (max-width: 760px) {
+  body:has(#arena) .top #sound {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 3px 10px rgba(0,0,0,.35) !important;
+  }
+  body:has(#arena) .top #sound svg { width: 19px; height: 19px; display: block; }
+}
+
+/* Larger hit targets and a broader playfield for Target Tap and Minefield. */
+@media (max-width: 760px) {
+  body:has(#gameModal) .game-content:has(#targetTapArena) { width: 100% !important; }
+  body:has(#gameModal) .game-help:has(+ .game-reviews) { min-width: 0 !important; }
+  body:has(#gameModal) .mine-grid { width: min(100%, 520px) !important; }
+}
+
+/* Rich, reflective gold treatment for verified-admin labels and stars. */
+.community-admin-badge,
+.community-admin-label {
+  color: #f3c64d !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 1px #fff0a8, 0 0 4px rgba(255,198,54,.85), 0 1px 0 #76500b !important;
+}
+.community-admin-star {
+  color: #ffd45e !important;
+  font-size: 21px !important;
+  text-shadow: 0 0 2px #fff2b5, 0 0 7px rgba(255,193,40,.95), 0 2px 0 #76500b !important;
+  filter: drop-shadow(0 0 3px rgba(255,196,55,.55));
+}
+.game-review-stars { color: #f5c446 !important; text-shadow: 0 0 3px rgba(255,208,76,.65); }
