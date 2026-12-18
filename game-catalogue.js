@@ -247,7 +247,7 @@
     "tips": "Use short mouse clicks for small corrections and hold a direction button for sustained movement. An opposite-direction click is reserved for an immediate jump and does not interrupt the direction already being held. Do not use Dash immediately after every jump; keep it ready for a wide gap or a crowded hazard section. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the SOUND ON control above the game to mute or re-enable effects."
   }
 };
- if(root.matchMedia&&root.matchMedia('(max-width: 760px)').matches){
+ if(root.matchMedia&&root.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches){
   catalogue.snake.help='On a phone, swipe the board up, down, left or right to turn in that same direction. On desktop, use the arrow keys or W/A/S/D, or click the board to steer. Eat the glowing food and avoid walls and your own tail.';
   catalogue.snake.keys=['SWIPE','ARROWS','W A S D','MOUSE CLICK'];
   guideData.snake.howToPlay=[
