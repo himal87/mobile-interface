@@ -6,7 +6,7 @@
   if (!button || !window.matchMedia) return;
 
   const mobileQuery = window.matchMedia('(max-width: 760px)');
-  const storageKey = 'himalArcadeThemeTogglePositionV1';
+  const storageKey = 'himalArcadeThemeTogglePositionV2';
   let activePointer = null;
   let startX = 0;
   let startY = 0;
