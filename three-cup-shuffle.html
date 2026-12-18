@@ -334,6 +334,11 @@ body{
 </main></div>
 <script>
 (()=>{
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==window.parent)return;
+  const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;
+  document.body.classList.toggle('immersive-game',!!data.active);
+ });
  const cups=[...document.querySelectorAll('.cup-wrap')];
  const status=document.getElementById('status');
  const start=document.getElementById('start');
