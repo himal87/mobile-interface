@@ -1,0 +1,44 @@
+name: Validate game catalogue and guides
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'game-catalogue.js'
+      - 'game-guides.html'
+      - 'community.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
+      - 'scripts/validate-game-catalogue.js'
+      - '.github/workflows/validate-game-catalogue.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'game-catalogue.js'
+      - 'game-guides.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
+      - 'scripts/validate-game-catalogue.js'
+      - '.github/workflows/validate-game-catalogue.yml'
+
+jobs:
+  validate-game-catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate built-in games and guide coverage
+        run: node scripts/validate-game-catalogue.js
