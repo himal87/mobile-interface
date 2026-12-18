@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Play Three-Cup Shuffle, a free browser memory game. Watch the cups move, track the hidden ball and choose the right cup.">
+<meta name="theme-color" content="#0c1512">
+<meta name="robots" content="index,follow">
+<title>Three-Cup Shuffle - Free Online Cup Game | Online Games</title>
+<link rel="canonical" href="https://himalkoirala.com.np/three-cup-shuffle.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Online Games">
+<meta property="og:title" content="Three-Cup Shuffle - Free Online Cup Game">
+<meta property="og:description" content="Watch the cups move, track the hidden ball and test your memory in this free browser game.">
+<meta property="og:url" content="https://himalkoirala.com.np/three-cup-shuffle.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Three-Cup Shuffle - Free Online Cup Game">
+<meta name="twitter:description" content="Watch the cups move, track the hidden ball and test your memory in this free browser game.">
+<style>
+:root{color-scheme:dark;--bg:#0c1512;--panel:#14231d;--gold:#e8c879;--muted:#9fb1a5;--green:#7ed6a0;--red:#f08d82}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#233c2d 0,#101c16 48%,#080e0c 100%);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#f4f2e8;display:grid;place-items:center;padding:24px}
+.game{width:min(900px,100%);border:1px solid #536b59;border-radius:22px;background:linear-gradient(145deg,rgba(26,44,34,.97),rgba(12,23,18,.98));box-shadow:0 28px 80px #0009;overflow:hidden}
+header{padding:24px 28px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff16} .eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:800}h1{font-family:Georgia,serif;font-size:clamp(27px,5vw,42px);margin:6px 0 0;letter-spacing:-.03em}.round{border:1px solid #ffffff24;border-radius:12px;padding:10px 14px;text-align:right;color:var(--muted);font-size:11px;letter-spacing:.1em}.round strong{display:block;color:#fff;font-size:18px;letter-spacing:0;margin-top:3px}
+main{padding:24px 28px 28px}.intro{text-align:center;color:var(--muted);font-size:14px;margin:0 0 18px}.status{min-height:54px;display:grid;place-items:center;text-align:center;font-size:17px;font-weight:750;color:var(--gold);letter-spacing:.02em}.status small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:4px}
+.stage{height:300px;position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,6vw,58px);padding:20px 8px 35px;perspective:1000px;overflow:hidden}.table{position:absolute;left:3%;right:3%;bottom:22px;height:85px;border-radius:50%;background:radial-gradient(ellipse,#5a442c 0,#382a1d 53%,#211a13 75%);box-shadow:0 20px 28px #0008,inset 0 5px 12px #b78a4c33;border:1px solid #a77e4933}.cup-wrap{position:relative;width:clamp(86px,19vw,145px);height:205px;z-index:2;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;outline:none;transform-style:preserve-3d}.cup-wrap:focus-visible .cup{filter:drop-shadow(0 0 10px #e8c879)}.ball{position:absolute;bottom:38px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff7c7 0 5%,#ffdb65 22%,#d18a20 70%,#815015 100%);box-shadow:0 5px 10px #0009;z-index:1;opacity:0;transform:translateY(0) scale(.5);transition:opacity .25s,transform .25s}.ball.show{opacity:1;transform:translateY(-5px) scale(1)}.cup{position:absolute;bottom:47px;width:100%;height:148px;transform-origin:50% 90%;transition:transform .52s cubic-bezier(.2,.8,.2,1),filter .2s;filter:drop-shadow(0 15px 9px #000a);z-index:3}.cup svg{width:100%;height:100%;overflow:visible;transform:none}.cup .body{fill:url(#cupBody);stroke:#7e1017;stroke-width:1.3;stroke-linejoin:round}.cup .inside{fill:url(#cupInside);opacity:0;transition:opacity .22s}.cup-wrap.lifted .cup .inside{opacity:1}.cup .rim-outer{fill:url(#cupRim);stroke:#ff9a91;stroke-width:1.4}.cup .rim-inner{fill:none;stroke:#6e1018;stroke-width:2.2;opacity:0;transition:opacity .22s}.cup-wrap.lifted .cup .rim-inner{opacity:.9}.cup .shine{fill:none;stroke:url(#cupShine);stroke-width:8;stroke-linecap:round;opacity:.8}.cup .edge{fill:none;stroke:#ffaaa0;stroke-width:2;opacity:.48}.cup .base{fill:url(#cupBase);stroke:#6f1118;stroke-width:1.2}.cup .groove{fill:none;stroke:#650d14;stroke-width:1;opacity:.24}.cup .highlight{fill:none;stroke:#ffd0c7;stroke-width:2;stroke-linecap:round;opacity:.5}.cup-wrap.lifted .cup{transform:translateY(-108px) rotateX(-19deg) rotateZ(-4deg)}.cup-wrap.moving .cup{filter:drop-shadow(0 18px 12px #000a)}.cup-wrap.selected .cup{filter:drop-shadow(0 0 13px #e8c879) drop-shadow(0 12px 8px #0008)}.cup-wrap.correct .cup{filter:drop-shadow(0 0 13px #68dc91)}.cup-wrap.wrong .cup{filter:drop-shadow(0 0 13px #ed8279)}.cup-label{position:absolute;bottom:5px;color:#c5d0c7;font-size:11px;letter-spacing:.16em;font-weight:800}
+.mode-picker{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}.mode-title{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.13em}.mode-btn{border:1px solid #55715d;background:#20352a;color:#e6eee7;border-radius:9px;padding:10px 18px;font-size:12px;font-weight:850;letter-spacing:.07em;cursor:pointer}.mode-btn.active{background:linear-gradient(180deg,#ead28e,#c49a4b);color:#1b241b;border-color:#c7a95e;box-shadow:0 3px 0 #826735}.mode-btn:disabled{opacity:.5;cursor:not-allowed}.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:5px 0 20px}.btn,select{border:1px solid #c7a95e;background:linear-gradient(180deg,#ead28e,#c49a4b);color:#1b241b;border-radius:10px;padding:12px 19px;font-weight:850;font-size:12px;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 0 #826735;transition:transform .12s,filter .12s}.btn:hover:not(:disabled),select:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #826735}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.secondary{background:#20352a;color:#e6eee7;border-color:#55715d;box-shadow:0 4px 0 #0b1710}.settings{display:flex;justify-content:center;align-items:center;gap:9px;color:var(--muted);font-size:11px;letter-spacing:.12em}.settings select{padding:10px 34px 10px 13px;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:8px;background:#f4e5bd;color:#17251b;border:2px solid #d7b66a;box-shadow:0 3px 0 #826735;min-width:150px;opacity:1;appearance:auto;color-scheme:light}.settings select option{background:#fff8e8;color:#17251b;font-weight:700;padding:10px}.settings select option:checked{background:#d9bd79;color:#17251b}.settings select:focus-visible{outline:3px solid #fff1bd;outline-offset:3px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:23px}.stat{background:#ffffff08;border:1px solid #ffffff13;border-radius:12px;padding:13px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em}.stat strong{display:block;font-size:23px;margin-top:4px}.foot{text-align:center;color:#82958a;font-size:11px;margin-top:18px}
+@media(max-width:560px){body{padding:10px}.game{border-radius:16px}header{padding:18px 16px}main{padding:18px 14px 22px}.stage{height:260px;gap:8px;padding-bottom:27px}.cup-wrap{height:175px}.cup{height:118px;bottom:43px}.ball{bottom:33px;width:29px;height:29px}.table{bottom:15px;height:70px}.cup-wrap.lifted .cup{transform:translateY(-92px) rotateX(-19deg) rotateZ(-4deg)}.stats{gap:6px}.stat{padding:10px 5px}.stat strong{font-size:20px}}
+
+/* Single-screen responsive layout */
+body{
+  min-height:0;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  padding:clamp(8px,1.6vh,18px);
+}
+.game{
+  height:100%;
+  max-height:100%;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+header{
+  flex:0 0 auto;
+  padding:clamp(10px,1.7vh,20px) clamp(14px,3vw,28px) clamp(8px,1.4vh,16px);
+}
+main{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(3px,.65vh,8px);
+  padding:clamp(9px,1.5vh,18px) clamp(12px,2.5vw,28px);
+}
+.intro{
+  flex:0 0 auto;
+  margin:0;
+  font-size:clamp(11px,1.55vh,14px);
+}
+.status{
+  flex:0 0 auto;
+  min-height:clamp(38px,6.5vh,54px);
+  font-size:clamp(14px,2.15vh,17px);
+  line-height:1.2;
+}
+.status small{line-height:1.25}
+.stage{
+  flex:1 1 0;
+  height:auto;
+  min-height:clamp(120px,20vh,165px);
+  max-height:270px;
+  padding:12px 8px clamp(18px,3.5vh,35px);
+  gap:clamp(8px,4vw,40px);
+}
+.cup-wrap{height:min(205px,26vh)}
+.cup{height:min(148px,19vh);bottom:min(47px,6vh)}
+.ball{bottom:min(38px,5vh)}
+.mode-picker,.controls,.settings,.stats,.foot{flex-shrink:0}
+.mode-picker{margin:0;gap:8px}
+.controls{margin:0;gap:8px}
+.mode-btn,.btn{padding:clamp(8px,1.3vh,12px) clamp(11px,1.8vw,19px);font-size:clamp(10px,1.5vh,12px)}
+.settings{min-height:30px}
+.settings select{padding:clamp(7px,1.2vh,10px) 30px clamp(7px,1.2vh,10px) 12px}
+.stats{margin-top:0;gap:8px}
+.stat{padding:clamp(7px,1.3vh,13px) 8px}
+.stat strong{font-size:clamp(18px,3vh,23px)}
+.foot{
+  margin:0;
+  font-size:clamp(9px,1.25vh,11px);
+  line-height:1.3;
+}
+@media(max-width:560px){
+  header{padding:clamp(9px,1.5vh,16px) 14px 8px}
+  main{padding:8px 12px;gap:clamp(3px,.6vh,6px)}
+  .stage{
+    min-height:clamp(110px,18vh,145px);
+    max-height:235px;
+    padding:10px 5px clamp(16px,3vh,27px);
+    gap:clamp(4px,2vw,10px);
+  }
+  .cup-wrap{height:min(175px,24vh)}
+  .cup{height:min(118px,18vh);bottom:min(43px,5.5vh)}
+  .ball{bottom:min(33px,4.5vh);width:29px;height:29px}
+  .cup-wrap.lifted .cup{transform:translateY(-92px) rotateX(-19deg) rotateZ(-4deg)}
+  .mode-picker,.controls{gap:6px}
+  .mode-btn,.btn{padding:8px 10px;font-size:10px;letter-spacing:.04em}
+  .settings{gap:6px;font-size:10px}
+  .settings select{min-width:132px;padding:7px 25px 7px 9px}
+  .stats{gap:5px}
+  .stat{padding:7px 4px}
+  .stat span{font-size:9px}
+  .stat strong{font-size:18px}
+}
+@media(max-height:560px){
+  body{padding:6px}
+  header{padding:7px 14px 6px}
+  h1{font-size:clamp(22px,4.5vh,30px)}
+  main{padding:6px 12px;gap:2px}
+  .intro{font-size:10px}
+  .status{min-height:34px;font-size:13px}
+  .status small{font-size:10px}
+  .stage{min-height:96px;max-height:155px;padding:7px 5px 16px}
+  .cup-wrap{height:min(130px,23vh)}
+  .cup{height:min(105px,18vh);bottom:min(36px,5vh)}
+  .cup-wrap.lifted .cup{transform:translateY(-76px) rotateX(-19deg) rotateZ(-4deg)}
+  .mode-picker{margin:0}
+  .mode-btn,.btn{padding:6px 9px;font-size:9px}
+  .controls{margin:0}
+  .settings{min-height:25px;font-size:9px}
+  .settings select{padding:5px 22px 5px 8px;min-width:120px;font-size:10px}
+  .stats{gap:5px}
+  .stat{padding:5px 4px}
+  .stat span{font-size:8px}
+  .stat strong{font-size:16px;margin-top:2px}
+  .foot{font-size:8px;line-height:1.15}
+}
+
+
+/* Fit every game section inside the available iframe height */
+body{
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  padding:clamp(4px,1vh,10px);
+  overflow:hidden;
+}
+.game{
+  width:min(900px,100%);
+  height:100%;
+  max-height:100%;
+  min-height:0;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.game>header{flex:0 0 auto}
+.game>main{
+  flex:1 1 0;
+  min-height:0;
+  display:grid;
+  grid-template-rows:max-content max-content minmax(0,1fr) max-content max-content max-content;
+  align-content:stretch;
+  gap:clamp(2px,.45vh,6px);
+  padding:clamp(5px,1vh,12px) clamp(10px,2.5vw,24px);
+  overflow:hidden;
+}
+.game>main>.intro{
+  min-height:0;
+  margin:0;
+  font-size:clamp(10px,1.5vh,13px);
+  line-height:1.2;
+}
+.game>main>.status{
+  min-height:0;
+  padding:2px 0;
+  font-size:clamp(12px,2vh,16px);
+  line-height:1.15;
+}
+.game>main>.status small{
+  margin-top:2px;
+  font-size:clamp(9px,1.25vh,11px);
+  line-height:1.15;
+}
+.game>main>.stage{
+  height:100%;
+  min-height:0;
+  max-height:none;
+  padding:clamp(3px,.8vh,9px) 8px clamp(10px,2vh,20px);
+  gap:clamp(5px,3vw,30px);
+  overflow:hidden;
+}
+.game>main>.stage .cup-wrap{
+  height:min(100%,170px);
+  min-height:0;
+}
+.game>main>.stage .cup{
+  height:min(100%,148px);
+  bottom:clamp(22px,5vh,42px);
+}
+.game>main>.stage .ball{
+  bottom:clamp(17px,4vh,34px);
+}
+.game>main>.stage .cup-wrap.lifted .cup{
+  transform:translateY(-clamp(32px,10vh,76px)) rotateX(-19deg) rotateZ(-4deg);
+}
+.game>main>.mode-picker,
+.game>main>.controls,
+.game>main>.settings,
+.game>main>.stats,
+.game>main>.foot{
+  min-height:0;
+  margin-top:0;
+  margin-bottom:0;
+}
+.game>main>.mode-picker{gap:6px}
+.game>main>.controls{gap:7px}
+.game>main>.mode-picker .mode-btn,
+.game>main>.controls .btn{
+  padding:clamp(6px,1.15vh,10px) clamp(9px,1.6vw,16px);
+  font-size:clamp(9px,1.35vh,11px);
+  line-height:1.1;
+}
+.game>main>.settings{
+  min-height:0;
+  gap:7px;
+  font-size:clamp(9px,1.2vh,10px);
+}
+.game>main>.settings select{
+  min-height:0;
+  padding:clamp(5px,.9vh,8px) 26px clamp(5px,.9vh,8px) 10px;
+  font-size:clamp(10px,1.3vh,11px);
+}
+.game>main>.stats{
+  gap:6px;
+}
+.game>main>.stats .stat{
+  padding:clamp(4px,.9vh,8px) 6px;
+}
+.game>main>.stats .stat span{font-size:clamp(8px,1vh,9px)}
+.game>main>.stats .stat strong{
+  margin-top:2px;
+  font-size:clamp(15px,2.5vh,20px);
+}
+.game>main>.foot{
+  font-size:clamp(8px,1.05vh,10px);
+  line-height:1.15;
+}
+@media(max-height:640px){
+  .game>header{padding:7px 12px 6px}
+  .game>header h1{font-size:clamp(20px,4vh,28px)}
+  .game>main{padding:5px 10px;gap:2px}
+  .game>main>.stage{padding:2px 5px 12px}
+  .game>main>.stage .cup-wrap{height:min(100%,130px)}
+  .game>main>.stage .cup{height:min(100%,105px);bottom:clamp(18px,4.5vh,30px)}
+  .game>main>.stage .ball{bottom:clamp(15px,3.8vh,26px)}
+  .game>main>.stage .cup-wrap.lifted .cup{transform:translateY(-clamp(26px,8vh,52px)) rotateX(-19deg) rotateZ(-4deg)}
+  .game>main>.mode-picker .mode-btn,
+  .game>main>.controls .btn{padding:5px 8px;font-size:9px}
+  .game>main>.settings select{padding:4px 22px 4px 8px}
+  .game>main>.stats .stat{padding:4px}
+}
+@media(max-height:500px){
+  .game>header{padding:5px 10px}
+  .game>header h1{font-size:20px}
+  .game>main{padding:4px 8px;gap:1px}
+  .game>main>.intro{font-size:9px}
+  .game>main>.status{font-size:11px}
+  .game>main>.status small{font-size:8px}
+  .game>main>.foot{display:none}
+  .game>main>.stage{padding-bottom:8px}
+}
+
+</style>
+</head>
+<body>
+<div class="game">
+<header><div><div class="eyebrow">THE CLASSIC MEMORY CHALLENGE</div><h1>Three-Cup Shuffle</h1></div><div class="round">ROUND<strong id="round">01</strong></div></header>
+<main>
+<p class="intro">Watch the ball. Follow the cups. Find where it ends up.</p>
+<div class="status" id="status" aria-live="polite">Ready? Start a round.<small>Keep your eyes on the ball.</small></div>
+<section class="stage" aria-label="Three cups on a table">
+<div class="table"></div>
+<div class="cup-wrap" data-cup="0" tabindex="0" role="button" aria-label="Select left cup"><div class="ball"></div><div class="cup"><svg viewBox="0 0 140 160" aria-hidden="true"><defs>
+<linearGradient id="cupBody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#650d16"/><stop offset=".16" stop-color="#a91c28"/><stop offset=".38" stop-color="#ed4b4d"/><stop offset=".55" stop-color="#c92732"/><stop offset=".78" stop-color="#941722"/><stop offset="1" stop-color="#4f0a12"/></linearGradient>
+<radialGradient id="cupInside" cx="50%" cy="45%" r="65%"><stop stop-color="#16090b"/><stop offset=".7" stop-color="#3d0b10"/><stop offset="1" stop-color="#74121b"/></radialGradient>
+<linearGradient id="cupRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffaaa0"/><stop offset=".35" stop-color="#d83b43"/><stop offset=".72" stop-color="#8f1420"/><stop offset="1" stop-color="#f16b68"/></linearGradient>
+<linearGradient id="cupShine" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#ffd9d2" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cupBase" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f05a5c"/><stop offset=".45" stop-color="#9e1721"/><stop offset="1" stop-color="#4d0910"/></linearGradient></defs>
+<path class="body" d="M35 20 Q70 10 105 20 L125 130 Q70 143 15 130 Z"/>
+<ellipse class="base" cx="70" cy="20" rx="35" ry="8"/>
+<path class="shine" d="M42 29 Q39 73 27 119"/><path class="edge" d="M49 30 Q46 76 38 125"/>
+<path class="highlight" d="M61 31 Q59 77 53 119"/><path class="groove" d="M96 29 Q101 77 112 123"/>
+<path class="body" d="M15 130 Q70 143 125 130" fill="none" stroke="#7e1017" stroke-width="2"/>
+<ellipse class="rim-outer" cx="70" cy="130" rx="55" ry="9"/>
+<ellipse class="inside" cx="70" cy="130" rx="47" ry="6.5"/>
+<ellipse class="rim-inner" cx="70" cy="130" rx="47" ry="6.5"/>
+</svg></div><div class="cup-label">LEFT</div></div>
+<div class="cup-wrap" data-cup="1" tabindex="0" role="button" aria-label="Select middle cup"><div class="ball"></div><div class="cup"><svg viewBox="0 0 140 160" aria-hidden="true"><defs>
+<linearGradient id="cupBody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#650d16"/><stop offset=".16" stop-color="#a91c28"/><stop offset=".38" stop-color="#ed4b4d"/><stop offset=".55" stop-color="#c92732"/><stop offset=".78" stop-color="#941722"/><stop offset="1" stop-color="#4f0a12"/></linearGradient>
+<radialGradient id="cupInside" cx="50%" cy="45%" r="65%"><stop stop-color="#16090b"/><stop offset=".7" stop-color="#3d0b10"/><stop offset="1" stop-color="#74121b"/></radialGradient>
+<linearGradient id="cupRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffaaa0"/><stop offset=".35" stop-color="#d83b43"/><stop offset=".72" stop-color="#8f1420"/><stop offset="1" stop-color="#f16b68"/></linearGradient>
+<linearGradient id="cupShine" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#ffd9d2" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cupBase" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f05a5c"/><stop offset=".45" stop-color="#9e1721"/><stop offset="1" stop-color="#4d0910"/></linearGradient></defs>
+<path class="body" d="M35 20 Q70 10 105 20 L125 130 Q70 143 15 130 Z"/>
+<ellipse class="base" cx="70" cy="20" rx="35" ry="8"/>
+<path class="shine" d="M42 29 Q39 73 27 119"/><path class="edge" d="M49 30 Q46 76 38 125"/>
+<path class="highlight" d="M61 31 Q59 77 53 119"/><path class="groove" d="M96 29 Q101 77 112 123"/>
+<path class="body" d="M15 130 Q70 143 125 130" fill="none" stroke="#7e1017" stroke-width="2"/>
+<ellipse class="rim-outer" cx="70" cy="130" rx="55" ry="9"/>
+<ellipse class="inside" cx="70" cy="130" rx="47" ry="6.5"/>
+<ellipse class="rim-inner" cx="70" cy="130" rx="47" ry="6.5"/>
+</svg></div><div class="cup-label">MIDDLE</div></div>
+<div class="cup-wrap" data-cup="2" tabindex="0" role="button" aria-label="Select right cup"><div class="ball"></div><div class="cup"><svg viewBox="0 0 140 160" aria-hidden="true"><defs>
+<linearGradient id="cupBody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#650d16"/><stop offset=".16" stop-color="#a91c28"/><stop offset=".38" stop-color="#ed4b4d"/><stop offset=".55" stop-color="#c92732"/><stop offset=".78" stop-color="#941722"/><stop offset="1" stop-color="#4f0a12"/></linearGradient>
+<radialGradient id="cupInside" cx="50%" cy="45%" r="65%"><stop stop-color="#16090b"/><stop offset=".7" stop-color="#3d0b10"/><stop offset="1" stop-color="#74121b"/></radialGradient>
+<linearGradient id="cupRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffaaa0"/><stop offset=".35" stop-color="#d83b43"/><stop offset=".72" stop-color="#8f1420"/><stop offset="1" stop-color="#f16b68"/></linearGradient>
+<linearGradient id="cupShine" x1="0" x2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#ffd9d2" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cupBase" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f05a5c"/><stop offset=".45" stop-color="#9e1721"/><stop offset="1" stop-color="#4d0910"/></linearGradient></defs>
+<path class="body" d="M35 20 Q70 10 105 20 L125 130 Q70 143 15 130 Z"/>
+<ellipse class="base" cx="70" cy="20" rx="35" ry="8"/>
+<path class="shine" d="M42 29 Q39 73 27 119"/><path class="edge" d="M49 30 Q46 76 38 125"/>
+<path class="highlight" d="M61 31 Q59 77 53 119"/><path class="groove" d="M96 29 Q101 77 112 123"/>
+<path class="body" d="M15 130 Q70 143 125 130" fill="none" stroke="#7e1017" stroke-width="2"/>
+<ellipse class="rim-outer" cx="70" cy="130" rx="55" ry="9"/>
+<ellipse class="inside" cx="70" cy="130" rx="47" ry="6.5"/>
+<ellipse class="rim-inner" cx="70" cy="130" rx="47" ry="6.5"/>
+</svg></div><div class="cup-label">RIGHT</div></div>
+</section>
+<div class="controls"><button class="btn" id="start">START SESSION</button><button class="btn secondary" id="reveal" disabled>REVEAL BALL</button><button class="btn secondary" id="reset">RESET SCORE</button></div>
+<div class="stats"><div class="stat"><span>WINS</span><strong id="wins">0</strong></div><div class="stat"><span>LOSSES</span><strong id="losses">0</strong></div><div class="stat"><span>ACCURACY</span><strong id="accuracy">—</strong></div></div>
+<div class="foot">Find a ball beneath a cup. One correct cup is enough to win.</div>
+</main></div>
+<script>
+(()=>{
+ const cups=[...document.querySelectorAll('.cup-wrap')];
+ const status=document.getElementById('status');
+ const start=document.getElementById('start');
+ const reveal=document.getElementById('reveal');
+ const reset=document.getElementById('reset');
+ const launchParams=new URLSearchParams(window.location.search);
+ const ballCount=launchParams.get('balls')==='2'?2:1;
+ const difficultyLevel=({low:'easy',medium:'normal',high:'hard'})[launchParams.get('level')]||'normal';
+ let ballsAt=new Set([1]),selectedCups=new Set(),round=0,wins=0,losses=0,phase='ready',busy=false;
+ let sessionActive=false,runToken=0,nextRoundTimer=null;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const isCurrent=token=>sessionActive&&token===runToken;
+ function message(main,sub=''){
+  status.innerHTML='';status.append(document.createTextNode(main));
+  if(sub){const small=document.createElement('small');small.textContent=sub;status.append(small)}
+ }
+ function updateStats(){
+  document.getElementById('wins').textContent=wins;
+  document.getElementById('losses').textContent=losses;
+  document.getElementById('accuracy').textContent=(wins+losses)?Math.round(wins/(wins+losses)*100)+'%':'—';
+ }
+ function clearCups(){
+  cups.forEach(c=>{
+   c.getAnimations().forEach(a=>a.cancel());
+   c.classList.remove('lifted','moving','selected','correct','wrong');
+   c.querySelector('.ball').classList.remove('show');
+  });
+ }
+ function updateControls(){
+  start.disabled=false;
+  start.textContent=sessionActive?'STOP SESSION':'START SESSION';
+  start.classList.toggle('secondary',sessionActive);
+  reveal.disabled=!sessionActive||phase!=='pick';
+
+ }
+ async function startSession(){
+  if(sessionActive)return;
+  sessionActive=true;runToken++;busy=false;
+  // Tell the host to hide ratings until this session is explicitly stopped again.
+  try{if(window.parent!==window)window.parent.postMessage({type:'cupshuffle-session-started'},location.origin)}catch(error){}
+  updateControls();
+  message('Session started. Watch the ball.','Rounds will continue automatically until you stop the session.');
+  startRound(runToken);
+ }
+ async function startRound(token){
+  if(!isCurrent(token)||busy)return;
+  try{if(window.parent!==window&&typeof window.parent.resetGameResult==='function')window.parent.resetGameResult();}catch(error){}
+  if(nextRoundTimer){clearTimeout(nextRoundTimer);nextRoundTimer=null;}
+  busy=true;phase='watch';clearCups();round++;
+  document.getElementById('round').textContent=String(round).padStart(2,'0');
+  updateControls();
+  message('Watch carefully…','The ball will be shown, covered, and shuffled.');
+  selectedCups.clear();
+  ballsAt=new Set();
+  while(ballsAt.size<ballCount)ballsAt.add(Math.floor(Math.random()*3));
+  ballsAt.forEach(index=>cups[index].querySelector('.ball').classList.add('show'));
+  await wait(1050);if(!isCurrent(token))return;
+  ballsAt.forEach(index=>cups[index].classList.add('lifted'));
+  await wait(650);if(!isCurrent(token))return;
+  ballsAt.forEach(index=>cups[index].querySelector('.ball').classList.remove('show'));
+  await wait(250);if(!isCurrent(token))return;
+  ballsAt.forEach(index=>cups[index].classList.remove('lifted'));
+  await wait(220);if(!isCurrent(token))return;
+  const settings={
+   easy:{count:5,duration:560,gap:180},
+   normal:{count:9,duration:410,gap:120},
+   hard:{count:14,duration:290,gap:75}
+  }[difficultyLevel];
+  message('Follow the ball!','The CPU is shuffling the cups.');
+  for(let i=0;i<settings.count;i++){
+   if(!isCurrent(token))return;
+   let a=Math.floor(Math.random()*3),b;
+   do{b=Math.floor(Math.random()*3)}while(b===a);
+   const completed=await swap(a,b,settings.duration,token);
+   if(!completed||!isCurrent(token))return;
+   await wait(settings.gap);if(!isCurrent(token))return;
+  }
+  phase='pick';busy=false;updateControls();
+  message('Where is a ball?','Select just one cup. Finding one ball is enough to win.');
+ }
+ async function swap(a,b,duration,token){
+  const A=cups[a],B=cups[b];
+  const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),dx=rb.left-ra.left;
+  A.classList.add('moving');B.classList.add('moving');
+  const animA=A.animate([
+   {transform:'translateX(0) translateY(0)'},
+   {transform:`translateX(${dx*.5}px) translateY(-38px)`},
+   {transform:`translateX(${dx}px) translateY(0)`}
+  ],{duration,easing:'ease-in-out'});
+  const animB=B.animate([
+   {transform:'translateX(0) translateY(0)'},
+   {transform:`translateX(${-dx*.5}px) translateY(-38px)`},
+   {transform:`translateX(${-dx}px) translateY(0)`}
+  ],{duration,easing:'ease-in-out'});
+  await Promise.all([animA.finished.catch(()=>{}),animB.finished.catch(()=>{})]);
+  A.classList.remove('moving');B.classList.remove('moving');
+  if(!isCurrent(token))return false;
+  const marker=document.createComment('cup position');
+  A.before(marker);B.before(A);marker.replaceWith(B);
+  const moved=new Set(ballsAt);
+  const hasA=ballsAt.has(a),hasB=ballsAt.has(b);
+  if(hasA!==hasB){if(hasA){moved.delete(a);moved.add(b)}else{moved.delete(b);moved.add(a)}}
+  ballsAt=moved;
+  cups.splice(0,cups.length,...document.querySelectorAll('.cup-wrap'));
+  ['LEFT','MIDDLE','RIGHT'].forEach((label,index)=>{
+   cups[index].querySelector('.cup-label').textContent=label;
+   cups[index].setAttribute('aria-label',`Select ${label.toLowerCase()} cup`);
+  });
+  return true;
+ }
+ function queueNextRound(){
+  if(!sessionActive)return;
+  const token=runToken;
+  updateControls();
+  nextRoundTimer=setTimeout(()=>{
+   nextRoundTimer=null;
+   if(isCurrent(token))startRound(token);
+  },2500);
+ }
+ function finishSelection(){
+  phase='done';
+  const chosenIndex=[...selectedCups][0];
+  const correct=selectedCups.size===1&&ballsAt.has(chosenIndex);
+  ballsAt.forEach(index=>{cups[index].classList.add('correct','lifted');cups[index].querySelector('.ball').classList.add('show')});
+  cups.forEach((cup,index)=>{cup.classList.add('lifted');if(selectedCups.has(index)&&!ballsAt.has(index))cup.classList.add('wrong')});
+  try{
+   if(window.parent!==window&&typeof window.parent.showGameResult==='function'){
+    window.parent.showGameResult(correct?'win':'lose');
+   }
+  }catch(error){}
+  if(correct){wins++;message('Correct! You found a ball.','The next round will begin automatically.');}
+  else{losses++;message('Not quite. The correct cup positions are highlighted.','The next round will begin automatically.');}
+  updateStats();updateControls();queueNextRound();
+ }
+ function choose(index){
+  if(phase!=='pick'||busy||!sessionActive)return;
+  selectedCups.clear();
+  selectedCups.add(index);
+  cups[index].classList.add('selected');
+  finishSelection();
+ }
+ function revealBall(){
+  if(phase!=='pick'||!sessionActive)return;
+  phase='done';
+  ballsAt.forEach(index=>{cups[index].classList.add('correct','lifted');cups[index].querySelector('.ball').classList.add('show')});
+  cups.forEach(c=>c.classList.add('lifted'));
+  message(ballCount===1?'Ball revealed.':'Ball locations revealed.','The next round will begin automatically.');
+  updateControls();queueNextRound();
+ }
+ function stopSession(){
+  if(!sessionActive)return;
+  sessionActive=false;runToken++;
+  if(nextRoundTimer){clearTimeout(nextRoundTimer);nextRoundTimer=null;}
+  busy=false;phase='stopped';
+  cups.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
+  // Show the ball and lift every cup so stopping mid-shuffle never leaves a misleading board.
+  cups.forEach(c=>c.classList.add('lifted'));
+  ballsAt.forEach(index=>{if(cups[index])cups[index].querySelector('.ball').classList.add('show')});
+  updateControls();
+  message('Session stopped.','Press START SESSION to begin continuous play again.');
+  // The host site reveals its rating form only after this explicit stop action.
+  try{if(window.parent!==window)window.parent.postMessage({type:'cupshuffle-session-stopped'},location.origin)}catch(error){}
+ }
+ cups.forEach(c=>{
+  c.addEventListener('click',()=>choose(cups.indexOf(c)));
+  c.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(cups.indexOf(c));}
+  });
+ });
+ start.addEventListener('click',()=>{if(sessionActive)stopSession();else startSession();});
+ reveal.addEventListener('click',revealBall);
+ reset.addEventListener('click',()=>{wins=0;losses=0;updateStats();message(sessionActive?'Score reset. Keep playing.':'Ready? Start a session.','Rounds run continuously once started.');});
+ updateControls();
+ if(launchParams.get('autostart')==='1')startSession();
+})();
+</script>
+</body></html>
