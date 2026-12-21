@@ -2332,7 +2332,7 @@ function ludoDrawBoard(){
   const zoneGrad=ctx.createLinearGradient(x,y,x+240,y+240);zoneGrad.addColorStop(0,meta.light);zoneGrad.addColorStop(.48,meta.fill);zoneGrad.addColorStop(1,meta.dark);ctx.fillStyle=zoneGrad;ctx.fillRect(x,y,240,240);
   ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,236,236);
   // One circular white home bay per quadrant, with four matching color sockets.
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=12;ctx.shadowOffsetY=5;ctx.beginPath();ctx.arc(x+120,y+120,87,0,Math.PI*2);const bay=ctx.createRadialGradient(x+96,y+92,8,x+120,y+120,90);bay.addColorStop(0,'#fff');bay.addColorStop(1,'#d9ddd5');ctx.fillStyle=bay;ctx.fill();ctx.restore();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=12;ctx.shadowOffsetY=5;ctx.beginPath();ctx.arc(x+120,y+120,isPhoneViewport()?78:87,0,Math.PI*2);const bay=ctx.createRadialGradient(x+96,y+92,8,x+120,y+120,isPhoneViewport()?82:90);bay.addColorStop(0,'#fff');bay.addColorStop(1,'#d9ddd5');ctx.fillStyle=bay;ctx.fill();ctx.restore();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
   ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,isPhoneViewport()?16:19,0,Math.PI*2);ctx.fillStyle=meta.fill;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();});
  });
  const activeColor=ludoState.players[ludoState.turn],activeMeta=ludoColors[activeColor];
