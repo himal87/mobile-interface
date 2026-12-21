@@ -68,8 +68,8 @@ function attackHit(f,op){
 }
 function playerInput(){
   const keyboardDir=(keys.d?1:0)-(keys.a?1:0);
-  if(keyboardDir){mouseTargetX=null;move(p1,keyboardDir,phoneViewport?2.25:1.7)}
-  else if(mouseTargetX!==null){const delta=mouseTargetX-p1.x;if(Math.abs(delta)<(phoneViewport?1.2:2)){p1.x=mouseTargetX;mouseTargetX=null;p1.vx=0}else{p1.x+=delta*(phoneViewport?.42:.28);p1.vx=0}}
+  if(keyboardDir){mouseTargetX=null;move(p1,keyboardDir,phoneViewport?3.1:1.7)}
+  else if(mouseTargetX!==null){const delta=mouseTargetX-p1.x;if(Math.abs(delta)<(phoneViewport?1.2:2)){p1.x=mouseTargetX;mouseTargetX=null;p1.vx=0}else{p1.x+=delta*(phoneViewport?.68:.28);p1.vx=0}}
   setBlock(p1,!!keys.s);
   if(mode==='2p'){if(keys.arrowleft)move(p2,-1,phoneViewport?2.25:1.7);if(keys.arrowright)move(p2,1,phoneViewport?2.25:1.7);setBlock(p2,!!keys.arrowdown)}
 }
@@ -80,8 +80,8 @@ function cpuAI(){
   if(p2.stun>0){setBlock(p2,false);return}
   if(introGrace>0){if(dist>105)move(p2,toward,config.speed*.2);setBlock(p2,false);return}
 
-  const playerThreat=p1.attack&&p1.attack.frame>=4&&dist<150;
-  if(dist>118){move(p2,toward,config.speed*.27);setBlock(p2,false)}
+  const playerThreat=p1.attack&&p1.attack.frame>=(phoneViewport?2:4)&&dist<150;
+  if(dist>118){move(p2,toward,config.speed*(phoneViewport?.42:.27));setBlock(p2,false)}
   else if(dist<66){move(p2,-toward,.22);setBlock(p2,false)}
   else{p2.vx*=.88;setBlock(p2,playerThreat&&Math.random()<config.defence)}
 
@@ -90,7 +90,7 @@ function cpuAI(){
   }
 
   if(p2.aiWait===0){
-    p2.aiWait=config.think+Math.floor(Math.random()*9);
+    p2.aiWait=(phoneViewport?Math.max(5,Math.round(config.think*.52)):config.think)+Math.floor(Math.random()*(phoneViewport?4:9));
     if(playerThreat&&Math.random()<config.defence){setBlock(p2,true);return}
     setBlock(p2,false);
     if(p2.energy>=100&&dist<165&&p2.specialCd===0){beginAttack(p2,'special');return}
@@ -284,7 +284,7 @@ function keyup(e){keys[e.key.toLowerCase()]=false}
 addEventListener('keydown',keydown);addEventListener('keyup',keyup);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointermove',e=>{const rect=canvas.getBoundingClientRect();mouseTargetX=Math.max(65,Math.min(W-65,e.clientX-rect.left))});
-canvas.addEventListener('pointerdown',e=>{if(!active||ended)return;if(e.button===0)beginAttack(p1,'quick');else if(e.button===1)beginAttack(p1,'combo');else if(e.button===2)beginAttack(p1,'heavy')});
+canvas.addEventListener('pointerdown',e=>{if(!active||ended)return;const rect=canvas.getBoundingClientRect();mouseTargetX=Math.max(65,Math.min(W-65,e.clientX-rect.left));if(e.button===0)beginAttack(p1,'quick');else if(e.button===1)beginAttack(p1,'combo');else if(e.button===2)beginAttack(p1,'heavy')});
 document.getElementById('forceButton').addEventListener('click',e=>{e.preventDefault();if(active&&!ended)beginAttack(p1,'special')});
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;document.body.classList.toggle('immersive-game',!!data.active);requestAnimationFrame(resize)});
 p1=fighter(W*.27,'#258cff',1,1);p2=fighter(W*.73,'#ff303f',-1,2);round=0;draw();roundText.textContent=phoneViewport?(mode==='2p'?'LOCAL MATCH':'CPU MATCH'):(mode==='2p'?'LOCAL TWO PLAYER':'CPU · '+config.hardness+'% HARDNESS');
