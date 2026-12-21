@@ -83,7 +83,7 @@ function update(dt){
  const leftActive=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
  const rightActive=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
  const dir=(rightActive?1:0)-(leftActive?1:0);
- if(dir){player.facing=dir;player.vx+=(dir*285-player.vx)*Math.min(1,13*dt);}else if(!dashTime)player.vx*=Math.pow(.0008,dt);
+ if(dir){player.facing=dir;player.vx+=(dir*(phoneViewport?360:285)-player.vx)*Math.min(1,(phoneViewport?18:13)*dt);}else if(!dashTime)player.vx*=Math.pow(.0008,dt);
  if(pressed.jump&&player.grounded){player.vy=-650;player.grounded=false;tone(430,.1,'triangle',.035);burst(player.x+17,player.y+48,'#a4e9c6',5,55);}
  if(pressed.dash&&dashCooldown<=0){dashTime=.16;dashCooldown=1.05;player.vx=player.facing*850;player.vy=Math.min(player.vy,30);burst(player.x+17,player.y+24,'#9df2d2',10,105);tone(620,.12,'sawtooth',.035);}
  pressed.jump=false;pressed.dash=false;if(dashTime>0)player.vx=player.facing*850;
@@ -191,7 +191,7 @@ function performSwipe(direction){
  if(direction==='left'||direction==='right'){
   releaseSwipeMovement();
   input[direction]=true;
-  swipeMoveTimer=setTimeout(releaseSwipeMovement,260);
+  swipeMoveTimer=setTimeout(releaseSwipeMovement,phoneViewport?430:260);
  }else if(direction==='jump'){
   setInput('jump',true);
  }else if(direction==='dash'){
@@ -208,7 +208,7 @@ canvas.addEventListener('pointerup',event=>{
  if(!swipePointer||swipePointer.id!==event.pointerId)return;
  const start=swipePointer;swipePointer=null;
  const dx=event.clientX-start.x,dy=event.clientY-start.y;
- const threshold=Math.max(22,Math.min(42,canvas.clientWidth*.045));
+ const threshold=Math.max(phoneViewport?16:22,Math.min(phoneViewport?34:42,canvas.clientWidth*(phoneViewport?.032:.045)));
  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
  if(Math.abs(dx)>Math.abs(dy))performSwipe(dx>0?'right':'left');
  else performSwipe(dy<0?'jump':'dash');
