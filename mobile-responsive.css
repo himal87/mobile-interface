@@ -1337,3 +1337,14 @@ body:has(#arena) { min-height: 100svh; }
   .game-window:fullscreen #spaceDefenderCanvas, .game-modal.fullscreen-fallback #spaceDefenderCanvas { width: 100% !important; height: calc(100svh - 40px) !important; max-height: calc(100svh - 40px) !important; }
   body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]) { height: calc(100svh - 112px) !important; min-height: 0 !important; max-height: none !important; }
 }
+
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  body:has(#gameModal) #breakoutCanvas,
+  body:has(#gameModal) #spaceDefenderCanvas {
+    border: 3px solid #b6c7d8 !important;
+    outline: 3px solid rgba(91,132,174,.72) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 6px rgba(8,18,31,.94), 0 8px 24px rgba(0,0,0,.42) !important;
+    background: #07101e !important;
+  }
+}
