@@ -1317,3 +1317,23 @@ body:has(#arena) { min-height: 100svh; }
   .menu-toggle .hamburger-lines { display: flex !important; }
   body:has(#gameModal) .chess-controls button:nth-child(n+2) { display: none !important; }
 }
+
+
+/* Requested mobile game corrections: keep the hamburger as three horizontal bars and use the available landscape height. */
+@media (max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .menu-toggle .hamburger-lines { display: grid !important; grid-template-columns: 1fr !important; grid-template-rows: repeat(3, 2px) !important; align-content: center !important; justify-items: stretch !important; gap: 5px !important; width: 23px !important; height: 16px !important; }
+  .menu-toggle .hamburger-lines i { display: block !important; width: 23px !important; height: 2px !important; min-height: 2px !important; border-radius: 2px !important; flex: none !important; background: currentColor !important; }
+  .game-window:fullscreen:has(#ludoBoard) .ludo-board-stage,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) .ludo-board-stage { grid-template-columns: minmax(0,1fr) 70px !important; gap: 2px !important; }
+  .game-window:fullscreen:has(#ludoBoard) #ludoBoard,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoBoard { width: min(calc(100svh - 6px), calc(100vw - 77px)) !important; max-width: 100% !important; max-height: calc(100svh - 6px) !important; }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel { width: 70px !important; max-width: 70px !important; padding: 3px !important; }
+  .game-window:fullscreen:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene,
+  .game-modal.fullscreen-fallback .game-window:has(#ludoBoard) #ludoDicePanel .ludo-dice-scene { width: 66px !important; height: 66px !important; transform: scale(.62) !important; }
+  body:has(#gameModal) #gameContent:has(#breakoutCanvas), body:has(#gameModal) #gameContent:has(#spaceDefenderCanvas) { width: 100% !important; max-width: none !important; }
+  body:has(#gameModal) #breakoutCanvas, body:has(#gameModal) #spaceDefenderCanvas { display: block !important; width: 100% !important; height: min(76svh, 560px) !important; max-height: 76svh !important; aspect-ratio: 4 / 3 !important; object-fit: fill !important; }
+  .game-window:fullscreen #breakoutCanvas, .game-modal.fullscreen-fallback #breakoutCanvas,
+  .game-window:fullscreen #spaceDefenderCanvas, .game-modal.fullscreen-fallback #spaceDefenderCanvas { width: 100% !important; height: calc(100svh - 40px) !important; max-height: calc(100svh - 40px) !important; }
+  body:has(#gameModal) .game-content:has(iframe[title="Stickman Battle"]) { height: calc(100svh - 112px) !important; min-height: 0 !important; max-height: none !important; }
+}
