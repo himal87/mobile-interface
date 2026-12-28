@@ -1419,3 +1419,67 @@ body:has(#arena) { min-height: 100svh; }
     border:0 !important;
   }
 }
+
+
+/* Stickman Battle: force a landscape-shaped fullscreen stage on phones. Native
+   orientation locking is preferred; this rotation is the browser fallback. */
+@media (orientation: portrait) and (max-width: 760px) {
+  .game-window:fullscreen:has(.game-content iframe[title="Stickman Battle"]) {
+    position:fixed !important;
+    left:50% !important;
+    top:50% !important;
+    width:100svh !important;
+    height:100svw !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    transform:translate(-50%,-50%) rotate(90deg) !important;
+    transform-origin:center center !important;
+    overflow:hidden !important;
+  }
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) {
+    display:block !important;
+    width:100vw !important;
+    height:100svh !important;
+    padding:0 !important;
+    overflow:hidden !important;
+  }
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) .game-window {
+    position:absolute !important;
+    left:50% !important;
+    top:50% !important;
+    width:100svh !important;
+    height:100svw !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    transform:translate(-50%,-50%) rotate(90deg) !important;
+    transform-origin:center center !important;
+    overflow:hidden !important;
+  }
+  .game-window:fullscreen:has(.game-content iframe[title="Stickman Battle"]) .game-window-body,
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) .game-window-body {
+    display:block !important;
+    width:100% !important;
+    height:calc(100svw - 42px) !important;
+    min-height:0 !important;
+    padding:0 !important;
+    margin:0 !important;
+    overflow:hidden !important;
+  }
+  .game-window:fullscreen:has(.game-content iframe[title="Stickman Battle"]) .play-area,
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) .play-area,
+  .game-window:fullscreen:has(.game-content iframe[title="Stickman Battle"]) .game-content,
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) .game-content,
+  .game-window:fullscreen:has(.game-content iframe[title="Stickman Battle"]) .game-content iframe,
+  .game-modal.fullscreen-fallback:has(#gameContent iframe[title="Stickman Battle"]) .game-content iframe {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    overflow:hidden !important;
+  }
+}
