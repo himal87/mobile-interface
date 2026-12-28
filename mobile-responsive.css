@@ -1350,7 +1350,97 @@ body:has(#arena) { min-height: 100svh; }
 }
 
 
-/* Stickman Battle mobile: give the arena the full viewport and remove unused side panels. */
+/* Stickman Battle mobile: use a real full-height flex chain from the modal to the iframe. */
+@media (max-width:760px), (max-height:500px) and (hover:none) and (pointer:coarse) {
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) {
+    display:flex !important;
+    align-items:stretch !important;
+    justify-content:stretch !important;
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100dvh !important;
+    min-height:100dvh !important;
+    padding:0 !important;
+    overflow:hidden !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-window {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    width:100vw !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-window-head {
+    display:flex !important;
+    flex:0 0 42px !important;
+    width:100% !important;
+    height:42px !important;
+    min-height:42px !important;
+    padding:3px 8px !important;
+    position:relative !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-window-body {
+    display:flex !important;
+    flex:1 1 0% !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .play-area {
+    display:flex !important;
+    flex:1 1 0% !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-hud,
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-help {
+    display:none !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-content {
+    display:flex !important;
+    flex:1 1 0% !important;
+    align-items:stretch !important;
+    justify-content:stretch !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+    border:0 !important;
+  }
+  #gameModal:has(#gameContent iframe[title="Stickman Battle"]) .game-content iframe {
+    display:block !important;
+    flex:1 1 0% !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+  }
+}
 @media (max-width:760px), (max-height:500px) and (hover:none) and (pointer:coarse) {
   #gameModal:has(#gameContent iframe[title="Stickman Battle"]) {
     align-items:stretch !important;
