@@ -1104,7 +1104,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  font-weight:900;
 }
 </style>
-  <link rel="stylesheet" href="/mobile-responsive.css?v=mobile-menu-icon-20261228">
+  <link rel="stylesheet" href="/mobile-responsive.css?v=stickman-landscape-20261228">
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1870,7 +1870,7 @@ async function toggleGameFullscreen(){
   try{
    const fullscreenRequest=gameWindow.requestFullscreen();
    await fullscreenRequest;
-   if(isPhoneViewport()&&activeGame==='ludo'&&screen.orientation&&typeof screen.orientation.lock==='function'){try{await screen.orientation.lock('landscape')}catch(error){}}
+   if(isPhoneViewport()&&(activeGame==='ludo'||activeGame==='stickman')&&screen.orientation&&typeof screen.orientation.lock==='function'){try{await screen.orientation.lock('landscape')}catch(error){/* Stickman has a CSS-rotated landscape fallback when locking is unavailable. */}}
    return;
   }catch(error){
    gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';
