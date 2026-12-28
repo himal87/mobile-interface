@@ -59,9 +59,11 @@
 }
 
 @media (orientation:landscape) and (max-width:760px), (orientation:landscape) and (max-height:500px) and (hover:none) and (pointer:coarse) {
-  .touch-controls { padding:8px 6px 4px; gap:5px; }
-  .touch-group { gap:4px; }
-  .touch-btn { height:30px; border-radius:8px; }
+  .touch-controls { padding:7px 8px 5px; gap:8px; }
+  .touch-group { gap:5px; }
+  .move-group { flex:0 0 28%; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .action-group { flex:1 1 auto; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .touch-btn { height:34px; border-radius:8px; }
 }
 </style>
 </head>
@@ -95,7 +97,7 @@ const levels={easy:{hardness:60,think:30,aggression:.42,defence:.10,speed:1.05,d
 const phoneViewport=window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)));
 let config=levels[initialLevel],W=900,H=520,dpr=1,floor=430,active=false,ended=false,last=0,raf=0,accumulator=0,shake=0,round=1,score=[0,0],particles=[],keys=Object.create(null),sound=true,audio=null,mouseTargetX=null,introGrace=0;
 levelSel.value=initialLevel;levelSel.addEventListener('change',()=>{config=levels[levelSel.value];roundText.textContent=phoneViewport?'LEVEL UPDATED':'CPU · '+config.hardness+'% HARDNESS'});
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1.5:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;const deckSpace=phoneViewport?(landscapePhone?76:92):66;floor=Math.max(H*.55,H-deckSpace);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1.5:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;const deckSpace=phoneViewport?(landscapePhone?52:92):66;floor=Math.max(H*.55,H-deckSpace);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,80));resize();
 function audioTone(freq,dur,wave,vol,slide){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=wave||'sine';o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.04,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
 function fx(kind){if(kind==='swing'){audioTone(260,.16,'sawtooth',.055,-180);audioTone(520,.08,'triangle',.035,-260)}else if(kind==='hit'){audioTone(58,.25,'sine',.15,-30);audioTone(118,.18,'square',.08,-75);audioTone(410,.07,'triangle',.04,-260)}else if(kind==='block'){audioTone(170,.16,'square',.09,-100);audioTone(720,.12,'triangle',.05,-360)}else if(kind==='jump'){audioTone(180,.15,'triangle',.05,260)}else if(kind==='special'){audioTone(48,.4,'sawtooth',.14,760);audioTone(95,.35,'sine',.1,-45)}}
