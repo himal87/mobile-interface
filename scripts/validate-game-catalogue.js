@@ -60,7 +60,11 @@ const riftRunnerHasCard =
 const riftRunnerHasRenderer =
   indexHtml.includes('function renderRiftRunner(){') &&
   indexHtml.includes('rift:renderRiftRunner') &&
-  indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
+  indexHtml.includes("frame.src='rift-runner.html?difficulty=medium&preload=1'") &&
+   indexHtml.includes("function getRiftRunnerPreloadFrame()") &&
+   indexHtml.includes("const frame=getRiftRunnerPreloadFrame()") &&
+   indexHtml.includes("frame.contentWindow.postMessage({type:'start'},location.origin)") &&
+   indexHtml.includes("dock.appendChild(frame)") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_STATE'") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='campaign_victory'");
@@ -76,7 +80,14 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('href="styles.css"') &&
   riftRunnerHtml.includes('id="rift-boot-status"') &&
   riftRunnerHtml.includes("await loadExternalScript('dist/bundle.js')") &&
+  riftRunnerHtml.includes("window.addEventListener('rift-runner-assets-ready', markAssetsReady)") &&
+  riftRunnerHtml.includes("window.parent.postMessage({ type: 'RIFT_RUNNER_PRELOADED', game: 'rift-runner' }, location.origin)") &&
   riftRunnerHtml.includes("window.addEventListener('rift-runner-scene-ready', completeBoot)") &&
+  riftRunnerMainSource.includes("new URLSearchParams(window.location.search).get('preload') === '1'") &&
+  riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-assets-ready'))") &&
+  riftRunnerMainSource.includes("onStart: () =>") &&
+  riftRunnerBundle.includes('new URLSearchParams(window.location.search).get("preload") === "1"') &&
+  riftRunnerBundle.includes('this.callbacks.onStart?.()') &&
   riftRunnerHtml.includes('Phaser loaded, but Level 1 never reached the playing state') &&
   riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-scene-ready'))") &&
   riftRunnerBundle.includes('window.dispatchEvent(new Event("rift-runner-scene-ready"))') &&
