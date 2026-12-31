@@ -179,6 +179,19 @@ export class GameScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    this.load.on('progress', (progress: number) => {
+      const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
+      window.dispatchEvent(new CustomEvent('rift-runner-load-progress', { detail: percent }));
+    });
+    this.load.on('loaderror', (file: any) => {
+      const key = typeof file?.key === 'string' ? file.key : 'unknown asset';
+      const url = typeof file?.url === 'string'
+        ? file.url
+        : (typeof file?.src === 'string' ? file.src : '');
+      const detail = `Unable to load Rift Runner asset "${key}"${url ? ` (${url})` : ''}. Check the connection and reload the game.`;
+      window.dispatchEvent(new CustomEvent('rift-runner-asset-error', { detail }));
+    });
+
     this.load.image('bg_world1', 'assets/backgrounds/bg_world1.png');
     this.load.image('bg_world2', 'assets/backgrounds/bg_world2.png');
     this.load.image('bg_world3', 'assets/backgrounds/bg_world3.png');
