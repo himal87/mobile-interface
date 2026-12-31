@@ -324,6 +324,53 @@
  });
 
  let activeLayer=null;
+ function isTouchMobileDevice(){
+  const coarse=window.matchMedia?window.matchMedia('(pointer: coarse)').matches:('ontouchstart' in window);
+  const width=window.innerWidth||screen.width||0;
+  const height=window.innerHeight||screen.height||0;
+  return coarse&&Math.min(width,height)<=900;
+ }
+ function enableMobileLandscape(layer,isClosed){
+  const styleId='midnightMischiefLandscapeFallback';
+  if(!document.getElementById(styleId)){
+   const style=document.createElement('style');
+   style.id=styleId;
+   style.textContent='#midnightMischiefOverlay.force-landscape{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
+   document.head.appendChild(style);
+  }
+  function syncFallback(){
+   if(isClosed()||!layer.isConnected)return;
+   const portrait=window.matchMedia?window.matchMedia('(orientation: portrait)').matches:(window.innerHeight>window.innerWidth);
+   layer.classList.toggle('force-landscape',portrait);
+  }
+  syncFallback();
+  window.addEventListener('resize',syncFallback,{passive:true});
+  window.addEventListener('orientationchange',syncFallback,{passive:true});
+  document.addEventListener('fullscreenchange',syncFallback);
+  let fullscreenRequest;
+  try{
+   fullscreenRequest=document.fullscreenElement===layer?Promise.resolve():
+    (typeof layer.requestFullscreen==='function'?layer.requestFullscreen():Promise.resolve());
+  }catch(error){fullscreenRequest=Promise.reject(error)}
+  Promise.resolve(fullscreenRequest).then(function(){
+   if(isClosed()||!layer.isConnected){
+    try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
+    try{if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function')document.exitFullscreen()}catch(error){}
+    return null;
+   }
+   if(screen.orientation&&typeof screen.orientation.lock==='function')return screen.orientation.lock('landscape');
+   return null;
+  }).then(syncFallback).catch(syncFallback);
+  return function(){
+   window.removeEventListener('resize',syncFallback);
+   window.removeEventListener('orientationchange',syncFallback);
+   document.removeEventListener('fullscreenchange',syncFallback);
+   try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
+   if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function'){
+    try{const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(function(){})}catch(error){}
+   }
+  };
+ }
  function openLayer(){
   if(activeLayer)return;
   const priorOverflow=document.body.style.overflow;
@@ -360,6 +407,8 @@
   });
   picker.append(heading,detail,choices);stage.append(picker,gameFrame);layer.append(header,stage);document.body.appendChild(layer);document.body.style.overflow='hidden';
   let lastScreen='';let closed=false;let resultStatusUntil=0;
+  let landscapeCleanup=function(){};
+  if(isTouchMobileDevice())landscapeCleanup=enableMobileLandscape(layer,function(){return closed});
   const poll=window.setInterval(function(){
    if(Date.now()<resultStatusUntil)return;
    try{
@@ -384,6 +433,7 @@
   try{window.history.pushState(Object.assign({},history.state||{},{__midnightMischiefOverlay:true}),'',location.href);historyPushed=true}catch(error){}
   function closeLayer(fromHistory){
    if(closed)return;closed=true;window.clearInterval(poll);window.removeEventListener('message',onMessage);
+   landscapeCleanup();
    try{gameFrame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
    gameFrame.src='about:blank';layer.remove();document.body.style.overflow=priorOverflow;activeLayer=null;
    window.removeEventListener('popstate',onPopState);
