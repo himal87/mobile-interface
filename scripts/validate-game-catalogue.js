@@ -110,11 +110,21 @@ const riftRunnerLandscapeModeIsEnforced =
   indexHtml.includes("if(isPhoneViewport()&&isTouchDeviceViewport()&&!gameFullscreenActive") &&
   indexHtml.includes("(activeGame==='ludo'||activeGame==='rift')") &&
   indexHtml.includes('id="rift-runner-landscape-immersive"') &&
+  indexHtml.includes('window.visualViewport') &&
+  indexHtml.includes('--rift-mobile-width') &&
+  indexHtml.includes('--rift-mobile-height') &&
   indexHtml.includes("gameWindow.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen)") &&
+  indexHtml.includes("type:'himal-game-viewport'") &&
   indexHtml.includes("data.action==='chrome-reveal'") &&
   riftRunnerProjectHtml.includes('id="rift-landscape-guard"') &&
   riftRunnerProjectHtml.includes('(orientation:portrait)') &&
   riftRunnerProjectHtml.includes('Rotate your device sideways to continue playing Rift Runner.');
+const riftRunnerViewportFitsPhone =
+  riftRunnerProjectCss.includes('width: 100%;') &&
+  riftRunnerProjectCss.includes('height: 100%;') &&
+  !riftRunnerProjectCss.includes('html.embedded-game #game-root {\n  min-height: 100dvh;') &&
+  riftRunnerHostBridge.includes("data.type === 'himal-game-viewport'") &&
+  riftRunnerHostBridge.includes("new Event('resize')");
 const riftRunnerPlayerIsHighlighted =
   riftRunnerGameScene.includes('private playerGlowSprite!') &&
   riftRunnerGameScene.includes('.setTintFill(0x42dfff)') &&
@@ -452,6 +462,7 @@ if (!riftRunnerInternalLevelSelectIsRemoved) errors.push('Rift Runner still expo
 if (!riftRunnerHostBridgeIsComplete) errors.push('Rift Runner is missing its auto-start, website result, fullscreen or exit bridge.');
 if (!riftRunnerLandscapeModeIsEnforced) errors.push('Rift Runner must auto-enter landscape, fill the mobile viewport and reveal host controls on a swipe.');
 if (!riftRunnerPlayerIsHighlighted) errors.push('Rift Runner player sprite must remain fully opaque and have a visible cyan highlight.');
+if (!riftRunnerViewportFitsPhone) errors.push('Rift Runner must fit the mobile iframe viewport and resize its Phaser canvas with the visible phone screen.');
 if (!riftRunnerStaticGuideFallbackExists) errors.push('Rift Runner is missing its static guide fallback.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
