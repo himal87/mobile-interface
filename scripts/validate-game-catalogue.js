@@ -106,7 +106,7 @@ const riftRunnerPageIsComplete =
   riftRunnerMainSource.includes("onStart: () =>") &&
   riftRunnerBundle.includes('new URLSearchParams(window.location.search).get("preload") === "1"') &&
   riftRunnerBundle.includes('this.callbacks.onStart?.()') &&
-  riftRunnerHtml.includes('Phaser loaded, but the game scene and assets never finished initializing') &&
+  riftRunnerHtml.includes('Phaser loaded, but the game scene and assets did not finish initializing within 180 seconds') &&
   riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-scene-ready'))") &&
   riftRunnerBundle.includes('window.dispatchEvent(new Event("rift-runner-scene-ready"))') &&
   riftRunnerHtml.includes('https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js') &&
