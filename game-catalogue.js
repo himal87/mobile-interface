@@ -454,14 +454,10 @@
   },700);
   const onMessage=function(event){
    if(event.origin!==window.location.origin||event.source!==gameFrame.contentWindow||!event.data||event.data.game!=='midnight-mischief'||event.data.type!=='MIDNIGHT_MISCHIEF_RESULT')return;
-   const stats=event.data.stats||{};const mission=Math.max(1,Math.floor(Number(stats.missionId)||1));const loot=Math.max(0,Math.floor(Number(stats.lootCash)||0));
-   if(status)status.textContent=event.data.won?'MISSION '+mission+' COMPLETE / LOOT 
- if(typeof module!=='undefined'&&module.exports) module.exports=catalogue;
-})(typeof window!=='undefined'?window:globalThis);
-+loot:'MISSION '+mission+' FAILED / LOOT 
- if(typeof module!=='undefined'&&module.exports) module.exports=catalogue;
-})(typeof window!=='undefined'?window:globalThis);
-+loot;
+   const stats=event.data.stats||{};
+   const mission=Math.max(1,Math.floor(Number(stats.missionId)||1));
+   const loot=Math.max(0,Math.floor(Number(stats.lootCash)||0));
+   if(status)status.textContent=(event.data.won?'MISSION '+mission+' COMPLETE / LOOT ':'MISSION '+mission+' FAILED / LOOT ')+loot;
    resultStatusUntil=Date.now()+5000;
   };
   window.addEventListener('message',onMessage);
