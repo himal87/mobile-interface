@@ -70,6 +70,7 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('id="canvas-mount"') &&
   riftRunnerHtml.includes('id="standard-website-launch-ui"') &&
   riftRunnerHtml.includes('#screen-menu, #screen-levels') &&
+  riftRunnerHtml.includes('#screen-pause #btn-pause-sound') &&
   riftRunnerHtml.includes('class="modal-screen hidden" aria-hidden="true"') &&
   riftRunnerHtml.includes('<base href="/rift-runner-game/">') &&
   riftRunnerHtml.includes('href="styles.css"') &&
@@ -99,6 +100,7 @@ const riftRunnerInputLifecycleIsComplete =
   riftRunnerMainSource.includes('current.screen === \'level_complete\'') &&
   riftRunnerBundle.includes('gameScene.startCampaign(save.difficulty)') &&
   riftRunnerBundle.includes('gameScene.nextLevel()') &&
+  riftRunnerBundle.includes('state.screen === \'level_complete\'') &&
   indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='level_complete'") &&
