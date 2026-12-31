@@ -69,8 +69,9 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('id="btn-levels"') &&
   riftRunnerHtml.includes('id="btn-campaign-replay"') &&
   riftRunnerHtml.includes('id="btn-retry"') &&
-  riftRunnerHtml.includes('href="rift-runner-game/styles.css"') &&
-  riftRunnerHtml.includes('src="rift-runner-game/dist/bundle.js"') &&
+  riftRunnerHtml.includes('<base href="/rift-runner-game/">') &&
+  riftRunnerHtml.includes('href="styles.css"') &&
+  riftRunnerHtml.includes('src="dist/bundle.js"') &&
   riftRunnerBundle.includes('THE FORGOTTEN WILDS') &&
   riftRunnerBundle.includes('THE FRACTURED ABYSS') &&
   riftRunnerBundle.includes('HIMAL WORLD') &&
