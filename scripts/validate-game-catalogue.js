@@ -88,7 +88,9 @@ const riftRunnerPageIsComplete =
   riftRunnerPackageWorlds.includes("name: 'THE FORGOTTEN WILDS'") &&
   riftRunnerPackageWorlds.includes("name: 'THE FRACTURED ABYSS'") &&
   riftRunnerPackageWorlds.includes("name: 'HIMAL WORLD'") &&
-  riftRunnerPackageLevels.includes('export const LEVELS') &&
+  riftRunnerPackageLevels.includes('All 15 distinct levels across 3 Worlds') &&
+  riftRunnerPackageLevels.includes('export function getAllLevels(): LevelDef[]') &&
+  riftRunnerPackageLevels.includes('id: 15') &&
   riftRunnerPackageBundle.includes('HIMAL WORLD') &&
   fs.existsSync(path.join(root, 'rift-runner-game/assets/backgrounds/bg_world3.png')) &&
   fs.existsSync(path.join(root, 'rift-runner-game/assets/sprites/player_sheet_4x4.png'));
