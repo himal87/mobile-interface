@@ -88,7 +88,7 @@ const riftRunnerPageIsComplete =
   riftRunnerMainSource.includes("onStart: () =>") &&
   riftRunnerBundle.includes('new URLSearchParams(window.location.search).get("preload") === "1"') &&
   riftRunnerBundle.includes('this.callbacks.onStart?.()') &&
-  riftRunnerHtml.includes('Phaser loaded, but Level 1 never reached the playing state') &&
+  riftRunnerHtml.includes('Phaser loaded, but the game scene and assets never finished initializing') &&
   riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-scene-ready'))") &&
   riftRunnerBundle.includes('window.dispatchEvent(new Event("rift-runner-scene-ready"))') &&
   riftRunnerHtml.includes('https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js') &&
@@ -121,7 +121,9 @@ const riftRunnerInputLifecycleIsComplete =
   riftRunnerBundle.includes('gameScene.startCampaign(save.difficulty)') &&
   riftRunnerBundle.includes('gameScene.nextLevel()') &&
   riftRunnerBundle.includes('state.screen === "level_complete"') &&
-  indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
+  indexHtml.includes("frame.src='rift-runner.html?difficulty=medium&preload=1'") &&
+   indexHtml.includes("function getRiftRunnerPreloadFrame()") &&
+   indexHtml.includes("frame.contentWindow.postMessage({type:'start'},location.origin)") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='level_complete'") &&
   indexHtml.includes("data.outcome==='campaign_victory'") &&
