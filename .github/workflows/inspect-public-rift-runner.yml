@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - inspect-rift-runner-drive-archive
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -19,7 +22,7 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check -q gdown requests
           python - <<'PY'
-          import os, re, sys, zipfile, requests
+          import sys, zipfile, requests
           from pathlib import Path
 
           file_id = "1cy5hVhmQYW70xWBEMgDRjhKQzanxaYW8"
@@ -28,6 +31,7 @@ jobs:
               f"https://drive.google.com/uc?export=download&id={file_id}",
               f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t",
               f"https://drive.google.com/uc?export=download&confirm=t&id={file_id}",
+              f"https://docs.google.com/uc?export=download&id={file_id}",
           ]
           s = requests.Session()
           s.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"})
@@ -67,8 +71,7 @@ jobs:
               raise SystemExit("Drive response was not a valid ZIP.")
           with zipfile.ZipFile(out) as z:
               bad = z.testzip()
-              if bad:
-                  raise SystemExit(f"Corrupt member: {bad}")
+              if bad: raise SystemExit(f"Corrupt member: {bad}")
               names = z.namelist()
           print(f"SUCCESS: downloaded {out.stat().st_size} bytes")
           print("ARCHIVE CONTENTS:")
