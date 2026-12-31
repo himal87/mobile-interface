@@ -274,152 +274,181 @@ function update(){if(!active||ended)return;if(!p1.finisher&&!p2.finisher){player
 function finish(){if(ended)return;ended=true;active=false;const winner=p1.hp>p2.hp?1:2;score[winner-1]++;const outcome=winner===1?'win':'lose';overlay.style.display='none';try{if(window.parent!==window)window.parent.postMessage({type:'stickman-battle-result',outcome:outcome,round:round,score:score.slice()},location.origin)}catch(error){}}
 function line(x1,y1,x2,y2,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function drawFighter(f){
-const x=f.x,y=f.y,run=Math.sin(f.anim),air=f.ground?0:1;
-const palette=f.id===1
-  ?{base:'#087cff',light:'#70c2ff',edge:'#003d91',shadow:'#0067e8'}
-  :{base:'#f0182b',light:'#ff8290',edge:'#900b1b',shadow:'#d90020'};
-const ink=f.hitFlash?'#ffffff':palette.base;
-const edge=f.hitFlash?'#ffffff':palette.edge;
-ctx.save();
-ctx.translate(x,y);
-if(f.finisher){ctx.translate(0,-43);ctx.rotate(f.finisher.rotation);ctx.translate(0,43)}
-ctx.scale(f.dir,1);
-const portraitPhone=phoneViewport&&window.innerHeight>window.innerWidth;ctx.scale(portraitPhone?1.3:2,portraitPhone?1.3:2);
-ctx.globalAlpha=.28;
-ctx.fillStyle='#000';
-ctx.beginPath();
-ctx.ellipse(0,4,26,7,0,0,Math.PI*2);
-ctx.fill();
-ctx.globalAlpha=1;
-const tornadoActive=!!(f.attack&&f.attack.type==='tornado');
-const tornadoProgress=tornadoActive?Math.min(1,f.attack.frame/48):0;
-if(tornadoActive){
-  /* Turn around the vertical axis: the body narrows edge-on, faces away,
-     then completes the full 360-degree turn while staying upright. */
-  const yawScale=Math.cos(tornadoProgress*Math.PI*2);
-  const visibleScale=Math.sign(yawScale||1)*Math.max(.18,Math.abs(yawScale));
-  ctx.translate(0,-49);ctx.scale(visibleScale,1);ctx.translate(0,49);
-}
+  const x=f.x,y=f.y;
+  const run=Math.sin(f.anim);
+  const attack=f.attack;
+  const progress=attack?Math.max(0,Math.min(1,attack.frame/attack.total)):0;
+  const tornado=!!(attack&&attack.type==='tornado');
+  const ink=f.hitFlash?'#ffffff':(f.id===1?'#258cff':'#ff303f');
 
-function segment(x1,y1,x2,y2,width){
-  line(x1,y1,x2,y2,edge,width+4);
-  line(x1,y1,x2,y2,ink,width);
-}
+  ctx.save();
+  ctx.translate(x,y);
+  if(f.finisher){
+    ctx.translate(0,-43);
+    ctx.rotate(f.finisher.rotation);
+    ctx.translate(0,43);
+  }
 
-ctx.shadowColor=palette.shadow;
-ctx.shadowBlur=15;
+  const portraitPhone=phoneViewport&&window.innerHeight>window.innerWidth;
+  const characterScale=portraitPhone?1.3:2;
+  ctx.scale(f.dir,1);
+  ctx.scale(characterScale,characterScale);
 
-/* Thick limbs animate differently for running, jumping and kicking. */
-const stride=run*10;
-if(f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick')){
-  const kickPhase=f.attack.type==='tornado'?Math.sin(Math.min(1,f.attack.frame/32)*Math.PI):Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
-  segment(0,-31,-10+stride,-13-air*7,9);
-  segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
-  segment(0,-31,17+kickPhase*31,-35-kickPhase*3,10);
-  segment(17+kickPhase*31,-35-kickPhase*3,30+kickPhase*34,-34,8);
-}else{
-  segment(0,-31,-10+stride,-13-air*7,9);
-  segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
-  segment(0,-31,11-stride,-13+air*5,9);
-  segment(11-stride,-13+air*5,17-stride,-2+air*5,8);
-}
-
-/* Each strike has a distinct wind-up, extension and recovery pose. */
-const attackProgress=f.attack?f.attack.frame/f.attack.total:0;
-const extension=f.attack?Math.sin(Math.min(1,attackProgress*1.65)*Math.PI/2):0;
-if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
-else if(f.attack){
-  const reach=f.attack.type==='heavy'||f.attack.type==='special'?58:f.attack.type==='combo'?51:45;
-  const lift=f.attack.type==='heavy'||f.attack.type==='special'?-7:f.attack.type==='combo'?-3:0;
-  const handX=20+(reach-20)*extension,handY=-49+lift*extension;
-  segment(0,-54,16,-57,9);segment(16,-57,handX,handY,8);
-  if(f.attack.type==='combo'&&f.attack.frame>13)segment(0,-52,12,-45,7);
-}else{segment(0,-53,17+run*4,-42,8);segment(0,-53,-16-run*4,-41,8)}
-
-/* Solid chest and shoulder armor. */
-ctx.shadowBlur=10;
-line(0,-59,0,-31,edge,18);
-line(0,-59,0,-31,ink,14);
-ctx.fillStyle=f.hitFlash?'#ffffff':palette.light;
-ctx.strokeStyle=edge;
-ctx.lineWidth=1.8;
-ctx.beginPath();
-ctx.moveTo(-7,-56);
-ctx.lineTo(7,-56);
-ctx.lineTo(9,-39);
-ctx.lineTo(0,-32);
-ctx.lineTo(-9,-39);
-ctx.closePath();
-ctx.fill();
-ctx.stroke();
-ctx.fillStyle=palette.edge;
-ctx.fillRect(-3,-49,6,3);
-ctx.shadowBlur=0;
-
-/* The head itself is filled with the fighter's team color. */
-ctx.fillStyle=ink;
-ctx.strokeStyle=edge;
-ctx.lineWidth=3.5;
-ctx.beginPath();
-ctx.arc(0,-76,15,0,Math.PI*2);
-ctx.fill();
-ctx.stroke();
-ctx.fillStyle=f.hitFlash?'#ffffff':palette.light;
-ctx.beginPath();
-ctx.ellipse(-5,-82,4,2.3,-.35,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle='#ffffff';
-ctx.fillRect(4,-80,4,3);
-
-/* Animated strike trail fades naturally through recovery. */
-if(f.attack){
-  const progress=Math.min(1,f.attack.frame/f.attack.total);
-  ctx.strokeStyle='rgba(255,255,255,'+(0.18+Math.sin(progress*Math.PI)*.62)+')';
-  ctx.lineWidth=f.attack.type==='heavy'||f.attack.type==='special'?4:2.5;
-  ctx.beginPath();ctx.arc(39,-49,f.attack.type==='heavy'?34:27,-.82,.68);ctx.stroke();
-}
-
-/* Black sword with a bright white cutting edge during heavy/special strikes. */
-if(f.attack&&(f.attack.type==='heavy'||f.attack.type==='special')){
-  ctx.strokeStyle='#080b10';
-  ctx.lineWidth=9;
+  /* A simple ground shadow; the fighter itself is one flat silhouette. */
+  ctx.globalAlpha=.2;
+  ctx.fillStyle='#000000';
   ctx.beginPath();
-  ctx.moveTo(25,-45);
-  ctx.lineTo(74,-33);
-  ctx.stroke();
-  ctx.strokeStyle='#f5f7fa';
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(29,-47);
-  ctx.lineTo(72,-35);
-  ctx.stroke();
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(74,-33);
-  ctx.lineTo(64,-40);
-  ctx.lineTo(66,-29);
-  ctx.closePath();
+  ctx.ellipse(0,4,25,6,0,0,Math.PI*2);
   ctx.fill();
-}
-if(f.attack&&f.attack.type==='tornado'){
-  const sweep=tornadoProgress;
-  ctx.strokeStyle='rgba(117,245,255,'+(.24+Math.sin(sweep*Math.PI)*.62)+')';
-  ctx.lineWidth=4;ctx.beginPath();
-  ctx.ellipse(0,-42,57,22,0,-Math.PI/2,-Math.PI/2+sweep*Math.PI*2);
-  ctx.stroke();
-}else if(f.attack&&(f.attack.type==='kick'||f.attack.type==='powerkick')){
-  const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
-  ctx.strokeStyle='rgba(255,255,255,'+(.2+kickPhase*.6)+')';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(66,-34,23,-.48,.48);ctx.stroke();
-}
-if(f.block){
-  ctx.strokeStyle='rgba(255,255,255,.55)';
-  ctx.lineWidth=3;
+  ctx.globalAlpha=1;
+
+  function limb(x1,y1,x2,y2,width){
+    ctx.strokeStyle=ink;
+    ctx.lineWidth=width;
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+  }
+  function joint(px,py,radius){
+    ctx.fillStyle=ink;
+    ctx.beginPath();
+    ctx.arc(px,py,radius,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  const airborne=!f.ground;
+  const stride=f.ground?run*7:run*3;
+  const spinAngle=tornado?progress*Math.PI*2:0;
+  const lean=tornado?Math.sin(spinAngle)*.09:(f.dodge>0?-.24:0);
+
+  /* Legs are drawn first so the torso joins them into one continuous shape. */
+  if(tornado){
+    /* The kicking leg sweeps through a complete circular path during the spin. */
+    const sweep=-2.2+spinAngle;
+    const kneeX=Math.cos(sweep)*23;
+    const kneeY=-30+Math.sin(sweep)*17;
+    const footX=Math.cos(sweep)*53;
+    const footY=-30+Math.sin(sweep)*32;
+    limb(0,-30,kneeX,kneeY,11);
+    limb(kneeX,kneeY,footX,footY,10);
+    joint(kneeX,kneeY,6);
+
+    /* The supporting leg folds underneath the body while airborne. */
+    limb(-2,-30,-16,-17,10);
+    limb(-16,-17,-8,-7,9);
+    joint(-16,-17,5);
+  }else if(attack&&(attack.type==='kick'||attack.type==='powerkick')){
+    const extension=Math.sin(Math.min(1,progress*1.2)*Math.PI);
+    limb(-2,-30,-12,-15,10);
+    limb(-12,-15,-18,-3,9);
+    const kneeX=12+extension*19;
+    const kneeY=-30-extension*12;
+    const footX=22+extension*51;
+    const footY=-30-extension*10;
+    limb(2,-30,kneeX,kneeY,11);
+    limb(kneeX,kneeY,footX,footY,10);
+    joint(kneeX,kneeY,6);
+  }else if(airborne){
+    limb(-2,-30,-17,-19,10);
+    limb(-17,-19,-23,-9,9);
+    limb(2,-30,15,-17,10);
+    limb(15,-17,22,-8,9);
+    joint(-17,-19,5);
+    joint(15,-17,5);
+  }else{
+    limb(-2,-30,-11+stride,-15,10);
+    limb(-11+stride,-15,-17+stride,-2,9);
+    limb(2,-30,11-stride,-15,10);
+    limb(11-stride,-15,17-stride,-2,9);
+    joint(-11+stride,-15,5);
+    joint(11-stride,-15,5);
+  }
+
+  /* Arms are jointed and posed for each action, without armor or mechanical parts. */
+  if(tornado){
+    const counter=Math.sin(spinAngle);
+    limb(-4,-55,-22-counter*7,-68,9);
+    limb(-22-counter*7,-68,-39-counter*9,-56,8);
+    limb(4,-55,22+counter*7,-72,9);
+    limb(22+counter*7,-72,39+counter*9,-59,8);
+    joint(-22-counter*7,-68,5);
+    joint(22+counter*7,-72,5);
+  }else if(f.block){
+    limb(-4,-55,-20,-69,9);
+    limb(-20,-69,1,-75,8);
+    limb(4,-55,19,-68,9);
+    limb(19,-68,7,-75,8);
+    joint(-20,-69,5);
+    joint(19,-68,5);
+  }else if(attack&&(attack.type==='quick'||attack.type==='heavy'||attack.type==='combo'||attack.type==='special')){
+    const drive=Math.sin(Math.min(1,progress*1.55)*Math.PI/2);
+    const reach=attack.type==='heavy'||attack.type==='special'?59:attack.type==='combo'?53:48;
+    limb(-4,-55,-18,-43,9);
+    limb(-18,-43,-25,-32,8);
+    limb(4,-55,20,-55,10);
+    limb(20,-55,29+(reach-29)*drive,-52,9);
+    joint(20,-55,5);
+  }else if(attack&&(attack.type==='kick'||attack.type==='powerkick')||airborne||f.dodge>0){
+    limb(-4,-55,-22,-65,9);
+    limb(-22,-65,-37,-57,8);
+    limb(4,-55,23,-61,9);
+    limb(23,-61,38,-49,8);
+    joint(-22,-65,5);
+    joint(23,-61,5);
+  }else{
+    limb(-4,-55,-17-stride*.45,-44,9);
+    limb(-17-stride*.45,-44,-23-stride*.7,-33,8);
+    limb(4,-55,17+stride*.45,-44,9);
+    limb(17+stride*.45,-44,23+stride*.7,-33,8);
+    joint(-17-stride*.45,-44,5);
+    joint(17+stride*.45,-44,5);
+  }
+
+  /* Plain torso and round head: the same bold, featureless silhouette style as the reference. */
+  ctx.save();
+  ctx.translate(0,-43);
+  ctx.rotate(lean);
+  ctx.translate(0,43);
+  if(tornado){
+    /* A subtle narrowing and mirror turn makes the airborne rotation readable in side view. */
+    const facing=Math.cos(spinAngle)<0?-1:1;
+    const width=.58+.42*Math.abs(Math.cos(spinAngle));
+    ctx.save();
+    ctx.translate(0,-45);
+    ctx.scale(facing*width,1);
+    ctx.translate(0,45);
+  }
+  limb(0,-60,0,-29,16);
+  limb(0,-61,0,-55,9);
+  joint(0,-55,8);
+  ctx.fillStyle=ink;
   ctx.beginPath();
-  ctx.arc(12,-48,29,-1.2,1.2);
-  ctx.stroke();
-}
-ctx.restore();
+  ctx.arc(0,-79,14,0,Math.PI*2);
+  ctx.fill();
+  if(tornado)ctx.restore();
+  ctx.restore();
+
+  /* A restrained circular trail follows the sweeping leg during the tornado kick. */
+  if(tornado){
+    const alpha=.16+.32*Math.sin(progress*Math.PI);
+    ctx.strokeStyle=f.id===1?'rgba(130,215,255,'+alpha+')':'rgba(255,145,155,'+alpha+')';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(0,-42,53,-Math.PI*.72,-Math.PI*.72+spinAngle);
+    ctx.stroke();
+  }else if(attack&&(attack.type==='kick'||attack.type==='powerkick')){
+    const extension=Math.sin(Math.min(1,progress*1.2)*Math.PI);
+    ctx.strokeStyle=f.id===1?'rgba(130,215,255,'+(.12+extension*.35)+')':'rgba(255,145,155,'+(.12+extension*.35)+')';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(49,-33,22,-.42,.52);
+    ctx.stroke();
+  }
+
+  ctx.restore();
 }
 function draw(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-10,-10,W+20,H+20);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#142b3b');bg.addColorStop(1,'#08121c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){const x=W*(i+1)/8;const gl=ctx.createRadialGradient(x,65,1,x,65,95);gl.addColorStop(0,'rgba(77,188,220,.18)');gl.addColorStop(1,'rgba(77,188,220,0)');ctx.fillStyle=gl;ctx.fillRect(x-95,0,190,170)}
