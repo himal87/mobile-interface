@@ -262,21 +262,18 @@
    'On a keyboard, use the arrow keys or W, A, S and D. Plan turns before the head reaches a corner.',
    'Keep enough room to turn around the growing tail. Avoid trapping the head inside a loop.'
   ];
-  catalogue.rift.help='Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. On a phone, swipe left or right to run, swipe up to jump and swipe down to dash. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen or tap NEXT WORLD. Sound is controlled with the compact speaker icon.';
-  catalogue.rift.keys=['SWIPE LEFT / RIGHT: MOVE','SWIPE UP: JUMP','SWIPE DOWN: DASH','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','ENTER: NEXT WORLD','3 WORLDS / 5 SHARDS EACH'];
-  guideData.rift.tag='SWIPE · KEYBOARD';
+  catalogue.rift.help='On a phone, play the original Rift Runner game in landscape. Use the on-screen Left and Right buttons to move, JUMP to leap, SLIDE to crouch or slide and FIRE to attack. Choose a difficulty and start the campaign or open an unlocked level from the original game menu. Complete all 15 levels across The Forgotten Wilds, The Fractured Abyss and Himal World, collecting each level’s required shards and defeating bosses on Levels 5, 10 and 15. Every level starts with three lives.';
+  catalogue.rift.keys=['LANDSCAPE MODE','LEFT / RIGHT: MOVE','JUMP','SLIDE / CROUCH','FIRE','15 LEVELS / 3 WORLDS'];
+  guideData.rift.tag='LANDSCAPE TOUCH · KEYBOARD';
   guideData.rift.howToPlay=[
-   'Choose Easy, Medium or Hard before entering the game. The selected difficulty sets the hearts available for the entire three-world run and adjusts enemy speed.',
-   'On a phone, swipe left or right across the playfield to move. Swipe up to jump and swipe down to dash. These gestures replace the visible touch buttons.',
-   'On a keyboard, move with A and D or the arrow keys, jump with W, Up or Space, and use Shift to dash.',
-   'With a mouse, hold the left button to move left or the right button to move right. The swipe controls are reserved for touch screens.',
-   'Keep each swipe deliberate and finish it before starting another direction. Use jumps for raised platforms and dashes for longer gaps or hazards.',
-   'After collecting at least five shards and reaching the portal, press Enter on the WORLD CLEARED / NEXT WORLD screen to enter the next stage. The NEXT WORLD button remains available as an alternative.',
-   'Collect the glowing shards as you travel. Land on roaming creatures from above to defeat them and earn bonus points; touching them from the side causes damage.',
-   'Avoid spike beds and open gaps. Activate the checkpoint in each world so a hit returns you to a safer position. Collect at least five shards, then touch the portal to continue.',
-   'Clear the Lumen Woods, Ember Foundry and Pale Sky to win the full adventure. On touch screens, swipe left/right to move, up to jump and down to dash.'
+   'Rotate the phone to landscape. If the portrait prompt appears, tap TRY LANDSCAPE; rotate manually when the browser does not support orientation locking.',
+   'Tap and hold the on-screen Left or Right button to move across platforms.',
+   'Use JUMP to cross gaps and reach raised platforms.',
+   'Use SLIDE to crouch under low ceilings and pass beneath suitable hazards.',
+   'Use FIRE to attack enemies. Collect the shard requirement shown in the HUD before entering the portal.',
+   'Complete all 15 levels. Boss encounters appear on Levels 5, 10 and 15. Each level starts with three lives.'
   ];
-  guideData.rift.tips='Use controlled horizontal swipes to adjust position and save upward swipes for jumps. Swipe down to dash through a gap or crowded hazard section. Avoid repeating dash until its short cooldown has ended. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the speaker icon above the game to mute or re-enable effects.';
+  guideData.rift.tips='Use the landscape view to see more of the route ahead. Keep the next platform and hazard in view before jumping. Save SLIDE for low barriers and snow slides, use FIRE when enemies block the route, and collect the displayed shard requirement before reaching each portal. Every level grants three lives.';
  }
  Object.keys(guideData).forEach(function(id){
   if(catalogue[id]) catalogue[id].guide=guideData[id];
