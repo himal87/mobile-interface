@@ -490,7 +490,7 @@ if (!midnightMischiefHasCard) errors.push('Midnight Mischief must use the suppli
 if (!midnightMischiefHasRenderer) errors.push('Midnight Mischief difficulty launcher, iframe and mission result bridge are missing.');
 if (!midnightMischiefPackageIsComplete) errors.push('Midnight Mischief original archive loader or source-package reference is incomplete.');
 if (!midnightMischiefGuideIsComplete) errors.push('Midnight Mischief shared game-guide metadata is missing or incomplete.');
-if (!midnightMischiefPortraitOnly) errors.push('Midnight Mischief mobile mode must launch in portrait, request portrait orientation and close after a landscape-to-portrait rotation.');
+if (!midnightMischiefLandscapeOnly) errors.push('Midnight Mischief mobile mode must require landscape fullscreen, request landscape orientation and close if the player rotates into portrait.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
