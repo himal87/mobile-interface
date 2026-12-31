@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="pillowfort:mobile-ready" content="landscape">
+  <style id="rift-landscape-enforcement">
+    #rift-landscape-guard{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:24px;background:#08121d;color:#f5f8ff;text-align:center;font-family:system-ui,Arial,sans-serif}
+    #rift-landscape-guard .guard-card{width:min(100%,460px);padding:28px 24px;border:1px solid rgba(174,205,230,.24);border-radius:18px;background:#102238;box-shadow:0 18px 60px rgba(0,0,0,.38)}
+    #rift-landscape-guard .guard-mark{display:block;margin:0 auto 14px;font-size:34px;line-height:1}
+    #rift-landscape-guard h1{margin:0 0 10px;font-size:clamp(20px,5vw,28px);letter-spacing:.06em}
+    #rift-landscape-guard p{margin:0;color:#c8d6e5;font-size:15px;line-height:1.6}
+    @media (orientation:portrait) and (hover:none) and (pointer:coarse){
+      #game-root{visibility:hidden!important;pointer-events:none!important}
+      #rift-landscape-guard{display:flex}
+    }
+  </style>
   <title>RIFT RUNNER</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
@@ -270,6 +281,14 @@
           <button id="btn-campaign-menu" class="btn-secondary" type="button">MAIN MENU</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="rift-landscape-guard" role="status" aria-live="polite">
+    <div class="guard-card">
+      <span class="guard-mark" aria-hidden="true">↻</span>
+      <h1>LANDSCAPE MODE REQUIRED</h1>
+      <p>Rotate your device sideways to continue playing Rift Runner.</p>
     </div>
   </div>
 
