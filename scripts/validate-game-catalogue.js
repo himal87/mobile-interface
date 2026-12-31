@@ -100,7 +100,7 @@ const riftRunnerInputLifecycleIsComplete =
   riftRunnerMainSource.includes('current.screen === \'level_complete\'') &&
   riftRunnerBundle.includes('gameScene.startCampaign(save.difficulty)') &&
   riftRunnerBundle.includes('gameScene.nextLevel()') &&
-  riftRunnerBundle.includes('state.screen === \'level_complete\'') &&
+  riftRunnerBundle.includes('state.screen === "level_complete"') &&
   indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='level_complete'") &&
