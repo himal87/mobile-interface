@@ -308,6 +308,7 @@
     const message = document.getElementById('rift-boot-message');
     let finished = false;
     let sceneAssetsReady = false;
+    const BOOT_TIMEOUT_MS = 180000;
     let bootDeadline = 0;
 
     function showFailure(detail) {
@@ -362,6 +363,21 @@
     }
 
     window.addEventListener('rift-runner-assets-ready', markAssetsReady);
+    window.addEventListener('rift-runner-load-progress', (event) => {
+      if (finished || sceneAssetsReady) return;
+      const percent = Number(event.detail);
+      if (!Number.isFinite(percent)) return;
+      const value = Math.max(0, Math.min(100, Math.round(percent)));
+      message.textContent = value >= 100
+        ? 'Finishing the game scene…'
+        : `Loading game assets… ${value}%`;
+    });
+    window.addEventListener('rift-runner-asset-error', (event) => {
+      const detail = event instanceof CustomEvent && typeof event.detail === 'string'
+        ? event.detail
+        : 'A required Rift Runner asset failed to download. Check your connection and reload the game.';
+      showFailure(detail);
+    });
     window.addEventListener('rift-runner-scene-ready', completeBoot);
     window.addEventListener('rift-runner-start-failed', (event) => {
       const detail = event instanceof CustomEvent && typeof event.detail === 'string'
@@ -408,14 +424,14 @@
         throw lastError || new Error('No Phaser source could be loaded.');
       }
 
-      message.textContent = 'Loading game files…';
-      bootDeadline = performance.now() + 25000;
+      message.textContent = 'Loading world backgrounds, character sprites, and game assets…';
+      bootDeadline = performance.now() + BOOT_TIMEOUT_MS;
       await loadExternalScript('dist/bundle.js');
 
       const verifyScene = () => {
         if (sceneAssetsReady || finished) return;
         if (performance.now() >= bootDeadline) {
-          showFailure('Phaser loaded, but the game scene and assets never finished initializing. Reload the page; if it repeats, report this message.');
+          showFailure('Phaser loaded, but the game scene and assets did not finish initializing within 180 seconds. Check your connection and report this message if it repeats.');
           return;
         }
         requestAnimationFrame(verifyScene);
