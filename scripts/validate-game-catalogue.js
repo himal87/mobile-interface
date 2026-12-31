@@ -16,6 +16,7 @@ const riftRunnerPackageScene = read('rift-runner-game/src/scenes/GameScene.ts');
 const riftRunnerPackageWorlds = read('rift-runner-game/src/worlds.ts');
 const riftRunnerPackageLevels = read('rift-runner-game/src/levels.ts');
 const riftRunnerPackageBundle = read('rift-runner-game/dist/bundle.js');
+const midnightMischiefPage = read('midnight-mischief/index.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
@@ -38,7 +39,7 @@ const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="
   .map((match) => match[1]);
 const duplicateIds = cardIds.filter((id, index) => cardIds.indexOf(id) !== index);
 const missing = cardIds.filter((id) => !catalogue[id]);
-const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id));
+const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id) && id !== 'midnightmischief');
 const targetTapHasCard =
   indexHtml.includes('data-id="targettap"') &&
   indexHtml.includes('10 / REFLEX') &&
@@ -102,6 +103,7 @@ const riftRunnerGuideIsComplete =
 const riftRunnerPositionEightOrderIsComplete =
   cardIds.indexOf('stickman') === 6 &&
   cardIds.indexOf('rift') === 7 &&
+  catalogue.midnightmischief.guide.order === 9 &&
   cardIds.indexOf('mines') === 8 &&
   cardIds.indexOf('targettap') === 9 &&
   cardIds.indexOf('word') === 10 &&
@@ -112,14 +114,14 @@ const riftRunnerPositionEightOrderIsComplete =
   cardIds.indexOf('simon') === 15 &&
   catalogue.stickman.guide.order === 7 &&
   catalogue.rift.guide.order === 8 &&
-  catalogue.mines.guide.order === 9 &&
-  catalogue.targettap.guide.order === 10 &&
-  catalogue.word.guide.order === 11 &&
-  catalogue.space.guide.order === 12 &&
-  catalogue['2048'].guide.order === 13 &&
-  catalogue.memory.guide.order === 14 &&
-  catalogue.reaction.guide.order === 15 &&
-  catalogue.simon.guide.order === 16;
+  catalogue.mines.guide.order === 10 &&
+  catalogue.targettap.guide.order === 11 &&
+  catalogue.word.guide.order === 12 &&
+  catalogue.space.guide.order === 13 &&
+  catalogue['2048'].guide.order === 14 &&
+  catalogue.memory.guide.order === 15 &&
+  catalogue.reaction.guide.order === 16 &&
+  catalogue.simon.guide.order === 17;
 const riftRunnerInputLifecycleIsComplete =
   riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_STATE'") &&
   riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_RESULT'") &&
@@ -137,17 +139,54 @@ const catalogueAssetsUseSameFreshVersion =
   indexHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()") &&
   guideHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()");
 const homepageGameCountsMatchCards =
-  indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
-  indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
-  indexHtml.includes('Play ' + cardIds.length + ' Games') &&
-  indexHtml.includes(cardIds.length + ' built-in games') &&
-  indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
+  cardIds.length === 16 &&
+  indexHtml.includes('id="heroGameCount">16</strong>') &&
+  indexHtml.includes('id="headerGameCount">16</strong>') &&
+  indexHtml.includes('Play 16 Games') &&
+  indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')") &&
+  indexHtml.indexOf("document.write('<script src=\"game-catalogue.js?v=' + Date.now()") < indexHtml.indexOf("const count=document.querySelectorAll('#gameGrid .game-card[data-id]').length") &&
+  catalogueSource.includes('MIDNIGHT_MISCHIEF_SITE_LAUNCHER');
 const targetTapHasAutomaticGuide =
   Boolean(catalogue.targettap && catalogue.targettap.guide) &&
-  catalogue.targettap.guide.order === 10 && cardIds.indexOf('targettap') === 9 &&
+  catalogue.targettap.guide.order === 11 && cardIds.indexOf('targettap') === 9 &&
   catalogue.targettap.guide.anchor === 'target-tap' &&
   guideHtml.includes('Object.entries(catalogue)') &&
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)");
+
+const midnightMischiefHasCard =
+  catalogueSource.includes("card.dataset.id='midnightmischief'") &&
+  catalogueSource.includes("card.dataset.category='Stealth'") &&
+  catalogueSource.includes("insertAdjacentElement('afterend',card)") &&
+  catalogueSource.includes('09 / STEALTH') &&
+  catalogueSource.includes('https://cdn.creativeclaw.co/u/9335d228/images/b583c658-6ca8-4f48-9a22-06079c8f9f3e.jpg') &&
+  catalogueSource.includes('MIDNIGHT_MISCHIEF_SITE_LAUNCHER');
+const midnightMischiefHasRenderer =
+  catalogueSource.includes("gameFrame.src='/midnight-mischief/index.html?difficulty='+option[0]") &&
+  catalogueSource.includes('gameFrame.contentWindow&&gameFrame.contentWindow.game') &&
+  catalogueSource.includes("event.data.type!=='MIDNIGHT_MISCHIEF_RESULT'") &&
+  catalogueSource.includes('window.history.pushState') &&
+  catalogueSource.includes("window.removeEventListener('message',onMessage)");
+const midnightMischiefPackageIsComplete =
+  midnightMischiefPage.includes('<meta name="viewport"') &&
+  midnightMischiefPage.includes('jszip@3.10.1') &&
+  midnightMischiefPage.includes('https://cdn.creativeclaw.co/u/9335d228/zips/e137af60-74d1-4033-9185-4e0909fa29e3.zip') &&
+  midnightMischiefPage.includes('JSZip.loadAsync') &&
+  midnightMischiefPage.includes("zip.file('index.html')") &&
+  midnightMischiefPage.includes("zip.file('dist/bundle.js')") &&
+  midnightMischiefPage.includes('window.HOST_GAME_CONFIG') &&
+  midnightMischiefPage.includes('onMissionResult') &&
+  midnightMischiefPage.includes('MIDNIGHT_MISCHIEF_RESULT') &&
+  midnightMischiefPage.includes('gameFrame.contentWindow.postMessage(event.data,"*")') &&
+  midnightMischiefPage.includes("window.parent.postMessage(event.data,location.origin)") &&
+  midnightMischiefPage.includes("Object.defineProperty(window,'game'") &&
+  fs.existsSync(path.join(root,'midnight-mischief/README.md'));
+const midnightMischiefGuideIsComplete =
+  Boolean(catalogue.midnightmischief && catalogue.midnightmischief.guide) &&
+  catalogue.midnightmischief.guide.order === 9 &&
+  catalogue.midnightmischief.guide.anchor === 'midnight-mischief' &&
+  catalogue.midnightmischief.guide.howToPlay.length >= 8 &&
+  catalogue.midnightmischief.help.includes('50 stealth missions') &&
+  catalogue.midnightmischief.keys.includes('SPACE: HIDE');
 
 const invalid = Object.entries(catalogue)
   .filter(([id, game]) => !game || !game.title || !game.help || !Array.isArray(game.keys))
@@ -171,6 +210,7 @@ const bothPagesFetchFreshGuideMetadata =
 
 const catalogueValidationRunsForAppAndGuideChanges =
   guideRefreshWorkflow.includes("      - 'index.html'") &&
+  guideRefreshWorkflow.includes("      - 'midnight-mischief/**'") &&
   guideRefreshWorkflow.includes("      - 'game-catalogue.js'") &&
   guideRefreshWorkflow.includes("      - 'game-guides.html'") &&
   guideRefreshWorkflow.includes('node scripts/validate-game-catalogue.js');
@@ -425,10 +465,14 @@ if (duplicateIds.length) errors.push('Duplicate built-in game card IDs: ' + [...
 if (missing.length) errors.push('Built-in game cards missing from game-catalogue.js: ' + missing.join(', '));
 if (unreferenced.length) errors.push('Catalogue entries without a built-in game card: ' + unreferenced.join(', '));
 if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + invalid.join(', '));
-if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('The fifteenth Target Tap game card is missing.');
-if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game has no playable renderer.');
+if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('Target Tap must remain game eleven after Midnight Mischief is inserted at game nine.');
+if (!targetTapHasPlayableRenderer) errors.push('Target Tap has no playable renderer.');
 if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
 if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage built-in game collection.');
+if (!midnightMischiefHasCard) errors.push('Midnight Mischief must use the supplied card artwork at homepage position nine.');
+if (!midnightMischiefHasRenderer) errors.push('Midnight Mischief iframe renderer, selected difficulty mapping or mission result bridge is missing.');
+if (!midnightMischiefPackageIsComplete) errors.push('Midnight Mischief original archive loader, native runtime bridge or source-package reference is incomplete.');
+if (!midnightMischiefGuideIsComplete) errors.push('Midnight Mischief shared guide metadata is missing or incomplete.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
@@ -482,7 +526,7 @@ if (errors.length) {
 }
 
 console.log(
-  'Validated ' + cardIds.length + ' built-in game cards (including Target Tap at game position nine) and ' +
+  'Validated ' + (cardIds.length + 1) + ' website game cards (including Rift Runner at eight, injected Midnight Mischief at nine and Target Tap at eleven) and ' +
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +

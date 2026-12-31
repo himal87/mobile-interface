@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1020">
+  <title>Midnight Mischief</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1020;color:#f8fafc;font-family:system-ui,sans-serif}#loading{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:#0c1020}#loading strong{font-size:clamp(20px,4vw,30px);letter-spacing:.04em}#loading span{font-size:13px;color:#94a3b8}#game-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0c1020;display:none}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="loading"><strong>MIDNIGHT MISCHIEF</strong><span>Preparing the original game…</span></div>
+  <iframe id="game-frame" title="Midnight Mischief original game" allow="autoplay; fullscreen; gamepad; orientation-lock" allowfullscreen></iframe>
+  <script>
+  (function(){
+    'use strict';
+    var ZIP_URL='https://cdn.creativeclaw.co/u/9335d228/zips/e137af60-74d1-4033-9185-4e0909fa29e3.zip';
+    var gameFrame=document.getElementById('game-frame');
+    var loading=document.getElementById('loading');
+    var params=new URLSearchParams(location.search);
+    var difficulty=(params.get('difficulty')||'normal').toLowerCase();
+    if(['easy','normal','hard'].indexOf(difficulty)===-1)difficulty='normal';
+    var objectUrls=[];
+    var mime={'.png':'image/png','.ttf':'font/ttf','.mp3':'audio/mpeg','.txt':'text/plain'};
+    function extension(path){var i=path.lastIndexOf('.');return i<0?'':path.slice(i).toLowerCase()}
+    function replaceAll(source,search,replacement){return source.split(search).join(replacement)}
+    async function boot(){
+      if(!window.JSZip)throw new Error('The archive library could not be loaded.');
+      loading.querySelector('span').textContent='Downloading the supplied game package…';
+      var response=await fetch(ZIP_URL,{mode:'cors',cache:'force-cache'});
+      if(!response.ok)throw new Error('Game package request failed ('+response.status+').');
+      var zip=await JSZip.loadAsync(await response.arrayBuffer());
+      var assetNames=Object.keys(zip.files).filter(function(name){return !zip.files[name].dir&&name.indexOf('assets/')===0;});
+      var urls=Object.create(null);
+      await Promise.all(assetNames.map(async function(name){
+        var bytes=await zip.files[name].async('uint8array');
+        var url=URL.createObjectURL(new Blob([bytes],{type:mime[extension(name)]||'application/octet-stream'}));
+        urls[name]=url;objectUrls.push(url);
+      }));
+      loading.querySelector('span').textContent='Starting the original Phaser game…';
+      var html=await zip.file('index.html').async('string');
+      var bundle=await zip.file('dist/bundle.js').async('string');
+      Object.keys(urls).forEach(function(name){
+        html=replaceAll(html,name,urls[name]);
+        bundle=replaceAll(bundle,name,urls[name]);
+      });
+      var bundleUrl=URL.createObjectURL(new Blob([bundle],{type:'text/javascript'}));
+      objectUrls.push(bundleUrl);
+      var bridge='<script>(function(){var level='+JSON.stringify(difficulty)+';window.HOST_GAME_CONFIG={difficulty:level,onMissionResult:function(result){if(!result||typeof result.won!=="boolean")return;window.parent.postMessage({game:"midnight-mischief",type:"MIDNIGHT_MISCHIEF_RESULT",won:result.won,stats:result.stats||{}},"*")}};window.addEventListener("message",function(event){if(event.source!==window.parent)return;var msg=event.data;if(!msg)return;if(msg.type==="pause"&&window.game)window.game.pause();if(msg.type==="resume"&&window.game)window.game.resume()})})()<\/script>';
+      var gameScript='<script src="'+bundleUrl+'"><\/script>';
+      var target='<script src="dist/bundle.js"><'+'/script>';
+      if(html.indexOf(target)===-1)throw new Error('The original game entry point was not found in the package.');
+      html=html.replace(target,bridge+gameScript);
+      gameFrame.srcdoc=html;
+      gameFrame.style.display='block';
+      loading.style.display='none';
+    }
+    Object.defineProperty(window,'game',{configurable:true,get:function(){try{return gameFrame.contentWindow&&gameFrame.contentWindow.game||null}catch(error){return null}}});
+    window.addEventListener('message',function(event){
+      if(event.origin!==location.origin||event.source!==window.parent||!event.data||typeof event.data!=='object')return;
+      if(event.data.type==='pause'||event.data.type==='resume')try{gameFrame.contentWindow.postMessage(event.data,"*")}catch(error){}
+    });
+    window.addEventListener('message',function(event){
+      if(event.source!==gameFrame.contentWindow||!event.data||event.data.game!=='midnight-mischief'||event.data.type!=='MIDNIGHT_MISCHIEF_RESULT')return;
+      window.parent.postMessage(event.data,location.origin);
+    });
+    boot().catch(function(error){
+      console.error('Midnight Mischief loader:',error);
+      loading.querySelector('span').textContent='The game could not load. Check your connection and reload this page.';
+    });
+  })();
+  </script>
+</body>
+</html>
