@@ -3039,7 +3039,8 @@ function renderTargetTap(){
  #gameModal .game-help:has(#targetTapArena){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:9px!important;min-width:0!important}
  #gameModal .game-help:has(#targetTapArena) h3,#gameModal .game-help:has(#targetTapArena) p,#gameModal .game-help:has(#targetTapArena) .key-list,#gameModal .game-help:has(#targetTapArena) .game-message{display:none!important}
  #gameModal #gameContent:has(#targetTapArena){display:block!important;width:100%!important;max-width:none!important;height:min(68vh,700px)!important;min-height:440px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
- #gameModal .game-help:has(#targetTapArena) .restart-btn{display:block!important;width:100%!important;margin:0!important;white-space:normal!important}
+ #gameModal .game-help:has(#targetTapArena) #restartGame[hidden]{display:none!important}
+ #gameModal .game-help:has(#targetTapArena) #restartGame:not([hidden]){display:block!important;width:100%!important;margin:0!important;white-space:normal!important}
  #targetTapShell{width:100%;height:100%;min-height:440px;display:flex;flex-direction:column;gap:10px;color:#eef2e8}
  #targetTapStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
  #targetTapHits{white-space:nowrap;font-size:clamp(19px,2.2vw,27px)!important}
@@ -3085,7 +3086,8 @@ function renderTargetTap(){
  @media(max-width:680px){#gameModal #gameContent:has(#targetTapArena){height:66vh!important;min-height:410px!important}#targetTapShell{min-height:410px}#targetTapArena{min-height:300px}.target-tap-stat{padding:8px 7px}.target-tap-stat span{font-size:9px}.target-tap-stat strong{font-size:20px}#targetTapHint{font-size:9px}}
  `;
  content.innerHTML='<div id="targetTapShell"><div id="targetTapStats"><div class="target-tap-stat"><span>'+(isUnlimited?'TARGETS HIT':'HITS / TARGET TO WIN')+'</span><strong id="targetTapHits">'+(isUnlimited?'0':'0 / '+goal)+'</strong></div><div class="target-tap-stat"><span>'+(isUnlimited?'TIME ELAPSED':'TIME LEFT')+'</span><strong id="targetTapClock">'+(isUnlimited?'00:00':duration+'s')+'</strong></div><div class="target-tap-stat"><span>'+(isUnlimited?'LIVES':'CHANCES')+'</span><strong id="targetTapLives">2</strong></div></div>'+(isUnlimited?'':'<div id="targetTapGoalPrompt">GOAL: '+goal+' HITS BEFORE THE '+duration+'-SECOND TIMER EXPIRES</div>')+'<div id="targetTapArena" aria-label="Falling targets game arena"></div><div id="targetTapControls"><button id="targetTapStart" type="button">'+(isUnlimited?'START UNLIMITED RUN':'START GAME')+'</button><span id="targetTapHint">TAP NORMAL TARGETS · AVOID RED HAZARDS</span></div></div>';
- const arena=$('#targetTapArena'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits'),livesEl=$('#targetTapLives');
+ const arena=$('#targetTapArena'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits'),livesEl=$('#targetTapLives'),restartButton=$('#restartGame');
+ if(restartButton)restartButton.hidden=true;
  function formatElapsed(seconds){const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;return hours?String(hours)+':'+String(minutes).padStart(2,'0')+':'+String(secs).padStart(2,'0'):String(minutes).padStart(2,'0')+':'+String(secs).padStart(2,'0');}
  function updateHud(){hits.textContent=isUnlimited?String(score):score+' / '+goal;clock.textContent=isUnlimited?formatElapsed(elapsedSeconds):timeLeft+'s';livesEl.textContent=String(lives);}
  function removeObject(obj){if(obj.el&&obj.el.parentNode)obj.el.remove();objects=objects.filter(x=>x!==obj);}
@@ -3093,7 +3095,8 @@ function renderTargetTap(){
  function finish(won){
   if(phase!=='running'&&phase!=='danger-ending')return;
   phase=won?'won':'lost';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);timer=null;spawnTimer=null;raf=0;clearObjects();
-  startButton.disabled=false;startButton.textContent='PLAY AGAIN';
+  startButton.hidden=true;startButton.disabled=false;startButton.textContent='PLAY AGAIN';
+  if(restartButton)restartButton.hidden=false;
   setStats(score,'HITS');saveBest('targettap',score);setStatus(won?'YOU WIN':'YOU LOSE');
   say(won?'Target achieved. You win.':'Game over. You lost.');
   scheduleAutoRestart();
@@ -3101,7 +3104,8 @@ function renderTargetTap(){
  function finishUnlimitedAfterDanger(){
   if(!isUnlimited||phase!=='danger-ending')return;
   phase='lost';clearInterval(timer);clearTimeout(spawnTimer);cancelAnimationFrame(raf);timer=null;spawnTimer=null;raf=0;clearObjects();
-  startButton.disabled=false;startButton.classList.remove('is-cancel');startButton.textContent='PLAY AGAIN';
+  startButton.hidden=true;startButton.disabled=false;startButton.classList.remove('is-cancel');startButton.textContent='PLAY AGAIN';
+  if(restartButton)restartButton.hidden=false;
   setStats(score,'HITS');saveBest('targettap',score);setStatus('GAME OVER');
   say('Two danger hits. All lives used. Unlimited run ended after '+formatElapsed(elapsedSeconds)+'.');
   scheduleAutoRestart();
@@ -3109,7 +3113,8 @@ function renderTargetTap(){
  function stopUnlimitedRun(){
   if(!isUnlimited||phase!=='running')return;
   phase='ended';clearInterval(timer);clearTimeout(spawnTimer);cancelAnimationFrame(raf);timer=null;spawnTimer=null;raf=0;clearObjects();
-  startButton.disabled=false;startButton.classList.remove('is-cancel');startButton.textContent='PLAY AGAIN';
+  startButton.hidden=true;startButton.disabled=false;startButton.classList.remove('is-cancel');startButton.textContent='PLAY AGAIN';
+  if(restartButton)restartButton.hidden=false;
   setStats(score,'HITS');saveBest('targettap',score);setStatus('RUN CANCELLED');
   say('Run cancelled by player. Final score: '+score+' hits in '+formatElapsed(elapsedSeconds)+'.');
   const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=false;
@@ -3236,6 +3241,7 @@ function renderTargetTap(){
  function start(){
   resetGameResult();clearInterval(timer);clearTimeout(spawnTimer);cancelAnimationFrame(raf);clearObjects();
   score=0;lives=2;dangerHits=0;timeLeft=duration;elapsedSeconds=0;phase='running';updateHud();
+  startButton.hidden=!isUnlimited;if(restartButton)restartButton.hidden=true;
   startButton.disabled=!isUnlimited;startButton.textContent=isUnlimited?'CANCEL RUN':'IN PROGRESS';startButton.classList.toggle('is-cancel',isUnlimited);
   setStats(0,'HITS');setStatus('PLAYING');
   say(isUnlimited?'Unlimited run started at Medium intensity. Speed and falling-target frequency rise quickly toward twice Hard, then continue increasing gradually. The run ends only when you cancel/exit or hit danger twice.':'Reach '+goal+' hits in '+duration+' seconds. Tap normal falling targets and avoid red danger objects.');
