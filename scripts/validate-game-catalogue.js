@@ -101,6 +101,13 @@ const riftRunnerHostBridgeIsComplete =
   riftRunnerHostBridge.includes("channel: 'himal-arcade-navigation'") &&
   riftRunnerHostBridge.includes("action: 'frame-back'") &&
   riftRunnerHostBridge.includes("data.type !== 'himal-game-fullscreen'");
+const riftRunnerLandscapeModeIsEnforced =
+  indexHtml.includes("function isTouchDeviceViewport()") &&
+  indexHtml.includes("if(isPhoneViewport()&&isTouchDeviceViewport()&&!gameFullscreenActive") &&
+  indexHtml.includes("(activeGame==='ludo'||activeGame==='rift')") &&
+  riftRunnerProjectHtml.includes('id="rift-landscape-guard"') &&
+  riftRunnerProjectHtml.includes('(orientation:portrait)') &&
+  riftRunnerProjectHtml.includes('Rotate your device sideways to continue playing Rift Runner.');
 const riftRunnerStaticGuideFallbackExists =
   guideHtml.includes('id="rift-runner" data-built-in-guide-id="rift"') &&
   guideHtml.includes('Rift Runner') &&
@@ -429,6 +436,7 @@ if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tent
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing its start/retry/terminal-result host lifecycle.');
 if (!riftRunnerInternalLevelSelectIsRemoved) errors.push('Rift Runner still exposes its duplicate in-game 15-level selection UI.');
 if (!riftRunnerHostBridgeIsComplete) errors.push('Rift Runner is missing its auto-start, website result, fullscreen or exit bridge.');
+if (!riftRunnerLandscapeModeIsEnforced) errors.push('Rift Runner must auto-enter landscape on touch devices and block portrait gameplay.');
 if (!riftRunnerStaticGuideFallbackExists) errors.push('Rift Runner is missing its static guide fallback.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
