@@ -366,7 +366,7 @@
   Promise.resolve(fullscreenRequest).then(function(){
    if(isClosed()||!layer.isConnected)return false;
    if(screen.orientation&&typeof screen.orientation.lock==='function'){
-    return Promise.resolve(screen.orientation.lock('landscape')).then(function(){return true},function(){return false});
+    return Promise.resolve().then(function(){return screen.orientation.lock('landscape')}).then(function(){return true},function(){return false});
    }
    return false;
   },function(){return false}).then(function(nativeLandscapeLocked){
