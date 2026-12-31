@@ -38,6 +38,26 @@
     }
   }
 
+  // Relay a top-edge swipe from the game iframe so the host can reveal its
+  // score/status and exit/fullscreen controls without shrinking the canvas.
+  var chromeSwipeStart = null;
+  document.addEventListener('pointerdown', function (event) {
+    if (!embedded || event.pointerType === 'mouse' || event.clientY > 96) return;
+    chromeSwipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerup', function (event) {
+    if (!chromeSwipeStart || chromeSwipeStart.id !== event.pointerId) return;
+    var start = chromeSwipeStart;
+    chromeSwipeStart = null;
+    var deltaY = event.clientY - start.y;
+    if (Math.abs(event.clientX - start.x) > 110) return;
+    if (deltaY > 34) post('chrome-reveal');
+    else if (deltaY < -34) post('chrome-hide');
+  }, { capture: true, passive: true });
+  document.addEventListener('pointercancel', function () {
+    chromeSwipeStart = null;
+  }, { capture: true, passive: true });
+
   function sendSnapshot(state) {
     if (!state || typeof state !== 'object') return;
 
