@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="/mobile-responsive.css?v=stickman-position-controls-speed-20261231">
 <style id="stickman-mobile-interface">
 @media (max-width:760px), (max-height:500px) and (hover:none) and (pointer:coarse) {
-  html, body { width:100%; height:100%; min-height:100%; overflow:hidden; } body { height:100dvh; display:grid; grid-template-rows:42px minmax(0,1fr); }
-  .top { height:42px; min-height:42px; flex-basis:42px; padding:0 7px; gap:5px; }
+  html, body { width:100%; height:100%; min-height:100%; overflow:hidden; } body { height:100dvh; display:grid; grid-template-rows:minmax(0,1fr); }
+  .top { display:none !important; }
   .brand { font-size:10px; letter-spacing:.08em; white-space:nowrap; }
   .top > div:last-child { gap:5px !important; min-width:0; }
   .top .status { display:none; }
   .top select { min-width:0; width:91px; padding:5px 4px; font-size:10px; }
   .top button { width:32px; height:32px; min-width:32px; padding:0; display:grid; place-items:center; }
-  .stage { position:relative; display:block; width:100%; height:auto; min-width:0; min-height:0; overflow:hidden; }
+  .stage { position:relative; display:block; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }
   .hud { padding:8px 9px; }
   .barbox { width:42%; }
   .bar { height:14px; }
@@ -33,7 +33,7 @@
   }
   .touch-group { display:grid; gap:5px; min-width:0; pointer-events:auto; }
   .move-group { flex:0 0 37%; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .action-group { flex:1 1 auto; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .action-group { flex:1 1 auto; grid-template-columns:repeat(4,minmax(0,1fr)); }
   .touch-btn {
     min-width:0; width:100%; height:clamp(34px,4svh,42px);
     padding:0 2px; border:1px solid #87a7bd; border-radius:10px;
@@ -62,7 +62,7 @@
   .touch-controls { padding:7px 8px 5px; gap:8px; }
   .touch-group { gap:5px; }
   .move-group { flex:0 0 28%; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .action-group { flex:1 1 auto; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .action-group { flex:1 1 auto; grid-template-columns:repeat(4,minmax(0,1fr)); }
   .touch-btn { height:34px; border-radius:8px; }
 }
 
@@ -70,12 +70,12 @@
   /* Keep controls below the health bars, leaving the bottom half open for fighters. */
   .centerHud { display:none; }
   .touch-controls {
-    top:auto; bottom:0; padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px));
+    top:auto !important; bottom:0 !important; padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px));
     gap:5px; align-items:center;
     background:linear-gradient(180deg,rgba(5,12,20,.82),rgba(5,12,20,.52),rgba(5,12,20,0));
   }
   .move-group { display:grid !important; flex:0 0 31%; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .action-group { display:grid !important; flex:1 1 auto; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .action-group { display:grid !important; flex:1 1 auto; grid-template-columns:repeat(4,minmax(0,1fr)); }
   .touch-group { gap:4px; }
   #touchJump { display:block !important; visibility:visible !important; opacity:1 !important; }
   .touch-btn {
@@ -96,15 +96,13 @@
     <button class="touch-btn" id="touchRight" type="button" aria-label="Move right">▶</button>
   </div>
   <div class="touch-group action-group" aria-label="Combat actions">
-    <button class="touch-btn attack-btn" id="touchQuick" type="button" aria-label="Quick attack">HIT</button>
-    <button class="touch-btn attack-btn" id="touchKick" type="button" aria-label="Kick">KICK</button>
-    <button class="touch-btn attack-btn" id="touchHeavy" type="button" aria-label="Heavy attack">HEAVY</button>
-    <button class="touch-btn defence-btn" id="touchBlock" type="button" aria-label="Hold block">BLOCK</button>
-    <button class="touch-btn defence-btn" id="touchDodge" type="button" aria-label="Dodge">DODGE</button>
-    <button class="touch-btn force-btn" id="touchForce" type="button" aria-label="Force strike">FORCE</button>
+    <button class="touch-btn attack-btn" id="touchQuick" type="button" aria-label="Tap for a quick hit, hold for a heavy hit">HIT</button>
+    <button class="touch-btn attack-btn" id="touchKick" type="button" aria-label="Tap for a kick, hold for a powerful kick">KICK</button>
+    <button class="touch-btn defence-btn" id="touchGuard" type="button" aria-label="Tap to dodge, hold to block">GUARD</button>
+    <button class="touch-btn force-btn" id="touchRoundKick" type="button" aria-label="Jump and perform a round kick">ROUND KICK</button>
   </div>
 </div>
-<div class="overlay" id="overlay"><section class="panel"><h1 id="panelTitle">STICKMAN BATTLE</h1><p id="panelText">A real-time arena fighter. Move and jump with the keyboard, strike with your mouse, block attacks and unleash your charged Force Strike.</p><button id="start">START FIGHT</button><div class="small">MOVE: MOUSE / A-D · JUMP: W · BLOCK / PARRY: S · KICK: F · QUICK: J / LEFT CLICK · COMBO: K / MIDDLE CLICK · HEAVY: L / RIGHT CLICK · DODGE: SHIFT · FORCE: E / ⚡ BUTTON</div></section></div>
+<div class="overlay" id="overlay"><section class="panel"><h1 id="panelTitle">STICKMAN BATTLE</h1><p id="panelText">A real-time arena fighter. Tap HIT or KICK for a quick attack; hold either button for two seconds to charge a powerful strike. GUARD taps to dodge and holds to block. ROUND KICK jumps into a spinning attack.</p><button id="start">START FIGHT</button><div class="small">MOVE: MOUSE / A-D · JUMP: W · KICK: F · QUICK HIT: J / LEFT CLICK · COMBO: K / MIDDLE CLICK · HEAVY HIT: L / RIGHT CLICK · DODGE: SHIFT · FORCE: E</div></section></div>
 </main>
 <script>
 (function(){
@@ -134,7 +132,7 @@ function beginAttack(f,type){
   }
   if(f.attack){if(f.id===1&&f.attack.frame>=f.attack.total-10)f.queuedAttack=type;return}
   if(f.attackCd>0)return;
-  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},roundkick:{total:30,hitFrames:[9,17],damage:9,range:142,knock:5.6,cool:22},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
+  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},roundkick:{total:30,hitFrames:[9,17],damage:9,range:142,knock:5.6,cool:22},powerkick:{total:36,hitFrames:[15],damage:19,range:136,knock:7.4,cool:29},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
   f.attack={type:type,frame:0,total:data.total,hitFrames:data.hitFrames,hitIndex:0,damage:data.damage,range:data.range,knock:data.knock};
   f.attackCd=data.cool;f.comboStep++;fx('swing');
 }
@@ -147,7 +145,7 @@ function attackHit(f,op){
   while(a.hitIndex<a.hitFrames.length&&a.frame>a.hitFrames[a.hitIndex]+4)a.hitIndex++;
   if(a.hitIndex>=a.hitFrames.length||a.frame<a.hitFrames[a.hitIndex]||op.dodge>0)return;
   const dx=op.x-f.x,dist=Math.abs(dx);
-  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='roundkick')?178:112))return;
+  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='roundkick'||a.type==='powerkick')?178:112))return;
   const blocked=op.block&&op.dir===-f.dir,perfect=blocked&&op.parryWindow>0;
   const dealt=perfect?0:blocked?Math.max(.5,a.damage*.2):a.damage*(f.id===2?config.damage:1);
   op.hp=Math.max(0,op.hp-dealt);op.hitFlash=perfect?7:11;op.impact=1;
@@ -251,7 +249,7 @@ ctx.shadowBlur=15;
 
 /* Thick limbs animate differently for running, jumping and kicking. */
 const stride=run*10;
-if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick')){
+if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick')){
   const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
   segment(0,-31,-10+stride,-13-air*7,9);
   segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
@@ -267,7 +265,7 @@ if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick')){
 /* Each strike has a distinct wind-up, extension and recovery pose. */
 const attackProgress=f.attack?f.attack.frame/f.attack.total:0;
 const extension=f.attack?Math.sin(Math.min(1,attackProgress*1.65)*Math.PI/2):0;
-if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
+if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
 else if(f.attack){
   const reach=f.attack.type==='heavy'||f.attack.type==='special'?58:f.attack.type==='combo'?51:45;
   const lift=f.attack.type==='heavy'||f.attack.type==='special'?-7:f.attack.type==='combo'?-3:0;
@@ -341,7 +339,7 @@ if(f.attack&&(f.attack.type==='heavy'||f.attack.type==='special')){
   ctx.closePath();
   ctx.fill();
 }
-if(f.attack&&f.attack.type==='kick'){
+if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick')){
   const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
   ctx.strokeStyle='rgba(255,255,255,'+(.2+kickPhase*.6)+')';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(66,-34,23,-.48,.48);ctx.stroke();
@@ -390,15 +388,66 @@ function bindTouchAction(id,action){
   button.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||ended)return;try{button.setPointerCapture(e.pointerId)}catch(error){}button.classList.add('pressed');action()});
   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,e=>{if(e)e.preventDefault();button.classList.remove('pressed')}));
 }
-bindTouchHold('touchLeft','a');bindTouchHold('touchRight','d');bindTouchHold('touchBlock','s');
-let touchJumpHeld=false,touchKickHeld=false,roundKickLatched=false;
-function bindJumpKick(id,which){const button=document.getElementById(id);if(!button)return;button.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||ended)return;try{button.setPointerCapture(e.pointerId)}catch(error){}if(which==='jump')touchJumpHeld=true;else touchKickHeld=true;button.classList.add('pressed');if(touchJumpHeld&&touchKickHeld&&!roundKickLatched){roundKickLatched=true;roundKick(p1)}else if(which==='jump')jump(p1);else beginAttack(p1,'kick')});const release=e=>{if(e)e.preventDefault();if(which==='jump')touchJumpHeld=false;else touchKickHeld=false;if(!touchJumpHeld||!touchKickHeld)roundKickLatched=false;button.classList.remove('pressed')};['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release))}
-bindJumpKick('touchJump','jump');
-bindTouchAction('touchQuick',()=>beginAttack(p1,'quick'));
-bindJumpKick('touchKick','kick');
-bindTouchAction('touchHeavy',()=>beginAttack(p1,'heavy'));
-bindTouchAction('touchDodge',()=>dodge(p1,keys.a?1:keys.d?-1:-p1.dir));
-bindTouchAction('touchForce',()=>beginAttack(p1,'special'));
+bindTouchHold('touchLeft','a');bindTouchHold('touchRight','d');
+bindTouchAction('touchJump',()=>jump(p1));
+function bindChargeAction(id,tapType,chargedType){
+  const button=document.getElementById(id);if(!button)return;
+  let pointerId=null,holdTimer=null,charged=false;
+  const clear=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}button.classList.remove('pressed','charged');pointerId=null};
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!active||ended||pointerId!==null)return;
+    pointerId=e.pointerId;charged=false;
+    try{button.setPointerCapture(e.pointerId)}catch(error){}
+    button.classList.add('pressed');
+    holdTimer=setTimeout(()=>{
+      if(pointerId!==e.pointerId||!active||ended)return;
+      charged=true;button.classList.add('charged');beginAttack(p1,chargedType);
+    },2000);
+  });
+  button.addEventListener('pointerup',e=>{
+    e.preventDefault();if(pointerId!==e.pointerId)return;
+    const shouldTap=!charged&&active&&!ended;
+    if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}
+    if(shouldTap)beginAttack(p1,tapType);
+    clear();
+  });
+  ['pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,e=>{
+    if(pointerId!==null&&e.pointerId===pointerId)clear();
+  }));
+}
+function bindGuardAction(id){
+  const button=document.getElementById(id);if(!button)return;
+  let pointerId=null,holdTimer=null,blocking=false;
+  const clear=()=>{
+    if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}
+    if(blocking){setBlock(p1,false);blocking=false}
+    button.classList.remove('pressed','charged');pointerId=null;
+  };
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!active||ended||pointerId!==null)return;
+    pointerId=e.pointerId;
+    try{button.setPointerCapture(e.pointerId)}catch(error){}
+    button.classList.add('pressed');
+    holdTimer=setTimeout(()=>{
+      if(pointerId!==e.pointerId||!active||ended)return;
+      blocking=true;button.classList.add('charged');setBlock(p1,true);
+    },320);
+  });
+  button.addEventListener('pointerup',e=>{
+    e.preventDefault();if(pointerId!==e.pointerId)return;
+    const shouldDodge=!blocking&&active&&!ended;
+    if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}
+    if(shouldDodge)dodge(p1,keys.a?1:keys.d?-1:-p1.dir);
+    clear();
+  });
+  ['pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,e=>{
+    if(pointerId!==null&&e.pointerId===pointerId)clear();
+  }));
+}
+bindChargeAction('touchQuick','quick','heavy');
+bindChargeAction('touchKick','kick','powerkick');
+bindGuardAction('touchGuard');
+bindTouchAction('touchRoundKick',()=>roundKick(p1));
 window.addEventListener('blur',()=>{keys.a=keys.d=keys.s=false});
 
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;document.body.classList.toggle('immersive-game',!!data.active);requestAnimationFrame(resize)});
