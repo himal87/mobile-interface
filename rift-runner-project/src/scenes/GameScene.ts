@@ -135,6 +135,7 @@ export class GameScene extends Phaser.Scene {
   private fxGfx!: Phaser.GameObjects.Graphics;
   private weatherGfx!: Phaser.GameObjects.Graphics;
   private playerSprite!: Phaser.GameObjects.Sprite;
+  private playerGlowSprite!: Phaser.GameObjects.Sprite;
   private portalSprite!: Phaser.GameObjects.Image;
   private enemySprites = new Map<number, Phaser.GameObjects.Image>();
   private bossSprite: Phaser.GameObjects.Image | null = null;
@@ -202,6 +203,11 @@ export class GameScene extends Phaser.Scene {
 
     this.worldGfx = this.add.graphics().setDepth(10);
     this.portalSprite = this.add.image(0, 0, 'rift_portal').setOrigin(0.5, 1).setDepth(14);
+    this.playerGlowSprite = this.add.sprite(0, 0, 'player_sheet', 4)
+      .setOrigin(0.5, 0.92)
+      .setDepth(21)
+      .setTintFill(0x42dfff)
+      .setAlpha(0.48);
     this.playerSprite = this.add.sprite(0, 0, 'player_sheet', 4).setOrigin(0.5, 0.92).setDepth(22);
     this.playerSprite.setScale(0.21);
 
@@ -494,6 +500,9 @@ export class GameScene extends Phaser.Scene {
     // Reset player with strict 3 lives
     this.ridingPlatform = null;
     this.player.reset(this.levelDef.spawn.x, this.levelDef.spawn.y, false);
+    this.playerGlowSprite.setPosition(this.player.x, this.player.y);
+    this.playerGlowSprite.setFrame(4);
+    this.playerGlowSprite.setFlipX(false).setScale(0.27).setAlpha(0.48);
     this.playerSprite.setPosition(this.player.x, this.player.y);
     this.playerSprite.setFrame(4);
     this.playerSprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
@@ -1585,20 +1594,25 @@ export class GameScene extends Phaser.Scene {
     }
 
     // 6. Sync Player sprite + Energy Blaster Muzzle Flash
+    this.playerGlowSprite.setPosition(this.player.x, this.player.y + 4);
+    this.playerGlowSprite.setFlipX(this.player.facing < 0);
+    this.playerGlowSprite.setFrame(this.player.getSpriteFrameIndex());
     this.playerSprite.setPosition(this.player.x, this.player.y + 4);
     this.playerSprite.setFlipX(this.player.facing < 0);
     this.playerSprite.setFrame(this.player.getSpriteFrameIndex());
 
-    // Subtle squash when sliding/crouching so low profile reads unmistakably
+    // Keep the character fully opaque; pulse the larger cyan silhouette
+    // instead of dimming the sprite during its brief invulnerability window.
     const sy = this.player.crouching || this.player.sliding ? 0.185 : 0.24;
     const sx = this.player.sliding ? 0.265 : 0.24;
     this.playerSprite.setScale(sx, sy);
-
-    if (this.player.invulnTimer > 0 && Math.floor(this.worldClock * 18) % 2 === 0 && !this.player.dead) {
-      this.playerSprite.setAlpha(0.5);
-    } else {
-      this.playerSprite.setAlpha(1);
-    }
+    this.playerGlowSprite.setScale(sx * 1.13, sy * 1.13);
+    const invulnerabilityPulse =
+      this.player.invulnTimer > 0 &&
+      Math.floor(this.worldClock * 18) % 2 === 0 &&
+      !this.player.dead;
+    this.playerSprite.setAlpha(1);
+    this.playerGlowSprite.setAlpha(this.player.dead ? 0.18 : invulnerabilityPulse ? 0.88 : 0.48);
 
     if (this.muzzleFlashTimer > 0 && !this.player.dead) {
       const muzzle = this.player.getMuzzlePosition();
