@@ -184,9 +184,14 @@ const midnightMischiefMobileFullscreenIsMinimal =
   catalogueSource.includes("layer.requestFullscreen({navigationUI:'hide'})") &&
   catalogueSource.includes("screen.orientation.lock('landscape')") &&
   catalogueSource.includes("function deviceIsLandscape()") &&
-  catalogueSource.includes(".force-landscape .mm-game-frame[src]") &&
+  catalogueSource.includes(".immersive-mobile .mm-stage{display:grid!important;place-items:center!important") &&
+  catalogueSource.includes(".force-landscape .mm-stage{position:fixed!important") &&
   catalogueSource.includes("width:100dvh!important;height:100dvw!important") &&
   catalogueSource.includes("rotate(90deg)!important") &&
+  catalogueSource.includes(".force-landscape .mm-game-frame[src]{position:absolute!important;inset:0!important") &&
+
+
+
   catalogueSource.includes("if(mobileImmersive)layer.append(stage);else layer.append(header,stage);") &&
   catalogueSource.includes("const poll=mobileImmersive?0:window.setInterval") &&
   midnightMischiefPage.includes('compactControlsPatch') &&
