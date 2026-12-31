@@ -1596,7 +1596,7 @@ function renderRotatingFeaturedGames(){
 }
 renderRotatingFeaturedGames();
 const modal=$('#gameModal'),gameWindow=$('.game-window',modal),content=$('#gameContent'),message=$('#gameMessage');
-let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
+let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null,stickmanModeChoice=null;
 let currentGamePage=0;
 let gameResultOutcome=null;
 let communityGameResultOutcome=null;
@@ -1730,7 +1730,8 @@ window.addEventListener('message',event=>{
   const stickmanReview=$('#gameReviewPanel');
   if(stickmanReview)stickmanReview.remove();
   gameDifficulty=null;
-  renderMultiplayerModePicker('stickman');
+  stickmanModeChoice=null;
+  renderStickmanModePicker();
   return;
  }
  if(activeGame==='stickman'&&event.origin===location.origin&&data.type==='stickman-battle-reset'){
@@ -1920,6 +1921,25 @@ function renderDifficultyPicker(id){
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;if(id==='ludo'){ludoStartLocal('bots');return;}openGame(id,true)}));
  cleanupGame=function(){};
 }
+function renderStickmanModePicker(){
+ content.removeAttribute('style');
+ content.innerHTML='<div class="chess-mode-select multiplayer-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / STICKMAN BATTLE</div><h3>Choose your mode</h3><p>Play against the CPU or start a local two-player fight on the same device.</p><div class="chess-mode-options"><button class="chess-mode-option" id="stickmanPlayCpu" type="button"><span class="mode-icon" aria-hidden="true">CPU</span><span class="mode-option-copy"><strong>PLAY WITH CPU</strong><span>Choose Easy, Medium or Hard difficulty.</span></span></button><button class="chess-mode-option" id="stickmanTwoPlayers" type="button"><span class="mode-icon" aria-hidden="true">2P</span><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people play locally on the same device.</span></span></button></div></div>';
+ $('#gameModal .game-help h3').textContent='CHOOSE MODE';
+ setStatus('CHOOSE MODE');
+ setHelp(['PLAY WITH CPU','TWO PLAYERS'],'Choose CPU to select a difficulty, or Two Players for local multiplayer on this device.');
+ $('#restartGame').hidden=true;$('#changeOnlineGame').hidden=true;$('#endOnlineRoom').hidden=true;$('#changeGameDifficulty').hidden=true;
+ $('#stickmanPlayCpu').addEventListener('click',()=>{
+  stickmanModeChoice='cpu';
+  gameDifficulty=null;
+  renderDifficultyPicker('stickman');
+ });
+ $('#stickmanTwoPlayers').addEventListener('click',()=>{
+  stickmanModeChoice='2p';
+  gameDifficulty=null;
+  openGame('stickman',true);
+ });
+ cleanupGame=function(){};
+}
 function renderMultiplayerModePicker(id){
  const title=gameInfo[id].title,isLudo=id==='ludo';
  const intro=isLudo?'Play solo against three CPU opponents, or invite up to three friends to a four-seat Ludo room. Bots fill any empty seats.':'Play against computer opponents or invite a friend using a private four-digit room code.';
@@ -1944,7 +1964,8 @@ function renderMultiplayerModePicker(id){
  cleanupGame=function(){ludoTimers.forEach(clearTimeout);ludoTimers=[]};
 }
 function renderStickmanBattle(){
- const params=new URLSearchParams({mode:'cpu',difficulty:gameDifficulty||'medium'});
+ const selectedMode=stickmanModeChoice==='2p'?'2p':'cpu';
+ const params=new URLSearchParams({mode:selectedMode,difficulty:gameDifficulty||'medium'});
  const frame=document.createElement('iframe');frame.title='Stickman Battle';
  params.set('mobileLayout','stickman-position-controls-speed-20261231');frame.src='./stickman-battle.html?'+params.toString();frame.loading='eager';
  frame.allow='autoplay; fullscreen';frame.setAttribute('allowfullscreen','');
@@ -1980,7 +2001,8 @@ function openGame(id,keepChessMode){
  $('#changeOnlineGame').hidden=!(roomIsConnected()&&onlineGame);
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn||ludoMode==='friends');
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
- if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo','stickman'].includes(id)){renderMultiplayerModePicker(id);return;}
+ if(!onlineRoomGame&&!keepChessMode&&id==='stickman'){renderStickmanModePicker();return;}
+ if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo'].includes(id)){renderMultiplayerModePicker(id);return;}
  const renderers={stickman:renderStickmanBattle,cupshuffle:renderCupShuffle,snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon,targettap:renderTargetTap,rift:renderRiftRunner};
  if(id==='cupshuffle'){
   markPlay();renderCupShuffle();
@@ -1993,7 +2015,8 @@ function openGame(id,keepChessMode){
   renderGameReviews(id,reviewPanel);
   return;
  }
- if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
+ const needsDifficulty=id==='stickman'?stickmanModeChoice==='cpu'&&!gameDifficulty:(id!=='chess'&&!gameDifficulty);
+ if(!onlineRoomGame&&needsDifficulty){renderDifficultyPicker(id);return;}
  if(id!=='chess'||onlineRoomGame)markPlay();
  renderers[id]();
   const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews'+(id==='stickman'?' stickman-wide':'');reviewPanel.id='gameReviewPanel';reviewPanel.hidden=true;if(id==='stickman'||id==='targettap'){const body=gameWindow.querySelector('.game-window-body');if(body)body.insertAdjacentElement('afterend',reviewPanel);else gameWindow.appendChild(reviewPanel);}else{$('#gameModal .game-help').appendChild(reviewPanel);}renderGameReviews(id,reviewPanel);
