@@ -10,6 +10,7 @@ const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
 const riftRunnerHtml = read('rift-runner.html');
 const riftRunnerMainSource = read('rift-runner-game/src/main.ts');
+const riftRunnerGameSceneSource = read('rift-runner-game/src/scenes/GameScene.ts');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
@@ -77,6 +78,14 @@ const riftRunnerStartCanResumePausedGame = (() => {
     bundleCallback.includes('phaserGame.resume();') &&
     bundleCallback.includes('gameScene.startCampaign(save.difficulty)');
 })();
+const riftRunnerAssetLoadingIsHardened =
+  riftRunnerGameSceneSource.includes("this.load.on('progress'") &&
+  riftRunnerGameSceneSource.includes("this.load.on('loaderror'") &&
+  riftRunnerBundle.includes('this.load.on("progress"') &&
+  riftRunnerBundle.includes('this.load.on("loaderror"') &&
+  riftRunnerHtml.includes('const BOOT_TIMEOUT_MS = 180000;') &&
+  riftRunnerHtml.includes("window.addEventListener('rift-runner-load-progress'") &&
+  riftRunnerHtml.includes("window.addEventListener('rift-runner-asset-error'");
 const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('id="game-root"') &&
   riftRunnerHtml.includes('id="canvas-mount"') &&
@@ -448,6 +457,7 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerStartCanResumePausedGame) errors.push('Rift Runner host start callback must resume a background-paused Phaser loop before starting Level 1.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
+if (!riftRunnerAssetLoadingIsHardened) errors.push('Rift Runner must report asset progress and load errors, with a slow-network-safe startup timeout.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
 if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing campaign replay, per-level completion and fresh-run result handling.');
