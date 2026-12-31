@@ -43,7 +43,7 @@ jobs:
       - name: Validate built-in games and guide coverage
         run: node scripts/validate-game-catalogue.js
 
-  # Temporary, branch-guarded transfer helper (retry after correcting its source assertion). It imports the public Drive ZIP
+  # Temporary, branch-guarded transfer helper (retry after removing the obsolete assertion). It imports the public Drive ZIP
   # into the open PR branch; this job is removed after the import is complete.
   fetch-rift-runner-archive:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/fetch-rift-runner-drive-archive-20261231'
