@@ -25,7 +25,7 @@
  targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'},
  rift:{
  title:'Rift Runner',icon:'RR',sub:'ADVENTURE / PLATFORMER',
- help:'Complete a 15-level campaign across The Forgotten Wilds, The Fractured Abyss and Himal World. Collect each level required Rift Shards to unlock its portal, defeat the world bosses on Levels 5, 10 and 15, and survive spikes, lava, falling rocks and snow slides. Every level begins with exactly 3 lives. Mobile play is designed for landscape with on-screen move, jump, slide and fire controls.',
+ help:'Choose Easy, Medium or Hard in the website’s standard game selector. Rift Runner starts directly at Level 1 and continues through all 15 levels across The Forgotten Wilds, The Fractured Abyss and Himal World. Collect each level’s required Rift Shards, unlock its portal, defeat bosses on Levels 5, 10 and 15, and survive spikes, lava, falling rocks and snow slides. Every level begins with exactly 3 lives. On phones, play in landscape with the on-screen move, jump, slide and fire controls.',
  keys:['A / D OR ARROWS: MOVE','W / UP / SPACE: JUMP','S / DOWN: CROUCH / SLIDE','LEFT CLICK / J / F / ENTER: FIRE','ESC: PAUSE','MOBILE LANDSCAPE TOUCH CONTROLS','15 LEVELS / 3 WORLDS'],
  score:'SCORE'
 }
@@ -241,12 +241,12 @@
     "tag": "KEYBOARD · MOUSE · LANDSCAPE TOUCH",
     "objective": "Complete all 15 levels across three worlds: The Forgotten Wilds (Levels 1–5), The Fractured Abyss (Levels 6–10), and Himal World (Levels 11–15). Collect each level required Rift Shards to unlock the portal. Defeat the world bosses on Levels 5, 10 and 15. Every level starts with exactly three lives.",
     "howToPlay": [
-      "Choose Easy, Medium or Hard before starting. Difficulty changes the challenge while every level continues to grant exactly three lives.",
+      "Choose Easy, Medium or Hard in the website’s standard difficulty screen. The game starts directly at Level 1; the imported campaign menu and custom level selector are not used. Difficulty changes the challenge while every level continues to grant exactly three lives.",
       "Move with A and D or the Left and Right Arrow keys. Jump with W, Up Arrow or Space.",
       "Hold S or Down Arrow to crouch or slide under low ceilings, incoming fire and Himal World snow hazards.",
       "Fire the energy weapon with Left Click, J, F or Enter. Press Esc to pause.",
-      "Collect the required number of Rift Shards in the current level, then reach its portal. Boss encounters guard the exits at Levels 5, 10 and 15.",
-      "Use checkpoints and moving platforms carefully. Avoid spikes, lava, collapsing platforms, falling rocks and snow slides.",
+      "Collect the required number of Rift Shards in the current level, then reach its portal. The game automatically advances after each level. Boss encounters guard the exits at Levels 5, 10 and 15.",
+      "Use checkpoints and moving platforms carefully. Avoid spikes, lava, collapsing platforms, falling rocks and snow slides. Use the website’s standard Restart and Change Difficulty controls outside the game frame.",
       "In Himal World, watch the aiming warning from Himal Marksmen. Their shots travel horizontally or vertically; crouch-slide under low shots and move clear of vertical fire.",
       "On a phone, rotate to landscape. Use the on-screen Left and Right buttons to move, JUMP to leap, SLIDE to crouch and FIRE to attack."
     ],
