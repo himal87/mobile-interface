@@ -274,5 +274,56 @@
   </div>
 
   <script src="rift-runner-game/dist/bundle.js"></script>
+  <div id="orientation-prompt" class="orientation-prompt" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-hidden="false">
+    <div class="orientation-card">
+      <div class="orientation-kicker">RIFT RUNNER · MOBILE MODE</div>
+      <div class="orientation-symbol" aria-hidden="true">↻</div>
+      <h2 id="orientation-title">Rotate your device</h2>
+      <p>Rift Runner is designed for landscape. Turn your phone sideways for the full game view and touch controls.</p>
+      <button id="btn-landscape-retry" type="button">TRY LANDSCAPE</button>
+    </div>
+  </div>
+  <script>
+  (() => {
+    'use strict';
+    const touchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    const root = document.documentElement;
+    function updateOrientationPrompt() {
+      const prompt = document.getElementById('orientation-prompt');
+      if (!prompt) return;
+      const needsLandscape = touchDevice && window.matchMedia('(orientation: portrait)').matches;
+      prompt.setAttribute('aria-hidden', needsLandscape ? 'false' : 'true');
+    }
+    async function requestLandscape() {
+      if (!touchDevice) return;
+      try {
+        if (!document.fullscreenElement && root.requestFullscreen) {
+          await root.requestFullscreen({ navigationUI: 'hide' });
+        }
+      } catch (_) {}
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {
+        // Unsupported browsers must be rotated manually.
+      }
+      updateOrientationPrompt();
+    }
+    document.addEventListener('click', event => {
+      const target = event.target;
+      if (target && target.closest && target.closest('#btn-landscape-retry, #btn-play, #btn-levels, #btn-campaign-replay, #btn-retry')) {
+        void requestLandscape();
+      }
+    }, true);
+    window.addEventListener('resize', updateOrientationPrompt, {passive:true});
+    window.addEventListener('orientationchange', updateOrientationPrompt, {passive:true});
+    document.addEventListener('fullscreenchange', updateOrientationPrompt);
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', updateOrientationPrompt);
+    }
+    updateOrientationPrompt();
+  })();
+  </script>
 </body>
 </html>
