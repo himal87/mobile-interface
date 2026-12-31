@@ -727,9 +727,9 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  #gameModal #ludoDicePanel .ludo-dice-scene{width:66px!important;height:66px!important}
 }
 
-/* Landscape only: pull the roll/dice panel closer to the board; the board itself is unchanged. */
+/* Only while the game is in fullscreen: pull the roll/dice panel closer to the board. */
 @media (orientation:landscape) and (pointer:coarse) {
- #gameModal #ludoDicePanel{transform:translateX(-30px)!important}
+ #gameModal .game-window.game-is-fullscreen #ludoDicePanel{transform:translateX(-30px)!important}
 }
 </style>
 <style id="cupshuffle-single-screen-layout">
