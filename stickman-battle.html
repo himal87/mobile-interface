@@ -142,12 +142,12 @@ function beginAttack(f,type){
   }
   if(f.attack){if(f.id===1&&f.attack.frame>=f.attack.total-10)f.queuedAttack=type;return}
   if(f.attackCd>0)return;
-  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},tornado:{total:60,hitFrames:[16],damage:17,range:154,knock:7.2,cool:32},powerkick:{total:36,hitFrames:[15],damage:19,range:136,knock:7.4,cool:29},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
+  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},tornado:{total:68,hitFrames:[18,20],damage:19,range:160,knock:7.8,cool:34},powerkick:{total:36,hitFrames:[15],damage:19,range:136,knock:7.4,cool:29},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
   f.attack={type:type,frame:0,total:data.total,hitFrames:data.hitFrames,hitIndex:0,damage:data.damage,range:data.range,knock:data.knock};
   f.attackCd=data.cool;f.comboStep++;fx('swing');
 }
 function jump(f){if(f.ground&&active&&!ended&&f.stun<=0){f.vy=-Math.min(16.4,Math.max(15.2,H*.034));f.ground=false;fx('jump')}}
-function tornadoKick(f){if(!active||ended||f.stun>0||f.attack||f.attackCd>0)return;if(f.ground)jump(f);else if(f.vy>=0)return;beginAttack(f,'tornado')}
+function tornadoKick(f){if(!active||ended||f.stun>0||f.attack||f.attackCd>0)return;if(!f.ground&&f.vy>=0)return;if(f.ground)jump(f);beginAttack(f,'tornado')}
 function setBlock(f,on){if(on&&!f.block)f.parryWindow=9;f.block=on}
 function dodge(f,dir){if(!active||ended||f.stun>0||f.dodgeCd>0)return;f.dodge=13;f.dodgeCd=48;f.block=false;f.parryWindow=0;f.vx=dir*9.2;if(f.ground)f.vy=-2.2;burst(f.x,f.y-20,'#d8f6ff',5)}
 function attackHit(f,op){
@@ -155,7 +155,7 @@ function attackHit(f,op){
   while(a.hitIndex<a.hitFrames.length&&a.frame>a.hitFrames[a.hitIndex]+4)a.hitIndex++;
   if(a.hitIndex>=a.hitFrames.length||a.frame<a.hitFrames[a.hitIndex]||op.dodge>0)return;
   const dx=op.x-f.x,dist=Math.abs(dx);
-  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='tornado'||a.type==='powerkick')?220:112))return;
+  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='tornado'||a.type==='powerkick')?235:112))return;
   const blocked=op.block&&op.dir===-f.dir,perfect=blocked&&op.parryWindow>0;
   const dealt=perfect?0:blocked?Math.max(.5,a.damage*.2):a.damage*(f.id===2?config.damage:1);
   op.hp=Math.max(0,op.hp-dealt);op.hitFlash=perfect?7:11;op.impact=1;
@@ -274,153 +274,195 @@ function update(){if(!active||ended)return;if(!p1.finisher&&!p2.finisher){player
 function finish(){if(ended)return;ended=true;active=false;const winner=p1.hp>p2.hp?1:2;score[winner-1]++;const outcome=winner===1?'win':'lose';overlay.style.display='none';try{if(window.parent!==window)window.parent.postMessage({type:'stickman-battle-result',outcome:outcome,round:round,score:score.slice()},location.origin)}catch(error){}}
 function line(x1,y1,x2,y2,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function drawFighter(f){
-const x=f.x,y=f.y,run=Math.sin(f.anim),air=f.ground?0:1;
-const palette=f.id===1
-  ?{base:'#087cff',light:'#70c2ff',edge:'#003d91',shadow:'#0067e8'}
-  :{base:'#f0182b',light:'#ff8290',edge:'#900b1b',shadow:'#d90020'};
-const ink=f.hitFlash?'#ffffff':palette.base;
-const edge=f.hitFlash?'#ffffff':palette.edge;
-ctx.save();
-ctx.translate(x,y);
-if(f.finisher){ctx.translate(0,-43);ctx.rotate(f.finisher.rotation);ctx.translate(0,43)}
-ctx.scale(f.dir,1);
-const portraitPhone=phoneViewport&&window.innerHeight>window.innerWidth;ctx.scale(portraitPhone?1.3:2,portraitPhone?1.3:2);
-ctx.globalAlpha=.28;
-ctx.fillStyle='#000';
-ctx.beginPath();
-ctx.ellipse(0,4,26,7,0,0,Math.PI*2);
-ctx.fill();
-ctx.globalAlpha=1;
-const tornadoActive=!!(f.attack&&f.attack.type==='tornado');
-const tornadoProgress=tornadoActive?Math.min(1,f.attack.frame/48):0;
-if(tornadoActive){
-  /* Turn around the vertical axis: the body narrows edge-on, faces away,
-     then completes the full 360-degree turn while staying upright. */
-  const yawScale=Math.cos(tornadoProgress*Math.PI*2);
-  const visibleScale=Math.sign(yawScale||1)*Math.max(.18,Math.abs(yawScale));
-  ctx.translate(0,-49);ctx.scale(visibleScale,1);ctx.translate(0,49);
-}
+  const palette=f.id===1
+    ?{base:'#087cff',light:'#83d0ff',edge:'#003b82',shade:'#0455b7',accent:'#d8f6ff',glow:'#33bdf5'}
+    :{base:'#ef263d',light:'#ff9aa6',edge:'#7b1022',shade:'#b8142b',accent:'#ffe0e4',glow:'#ff6078'};
+  const ink=f.hitFlash?'#ffffff':palette.base;
+  const edge=f.hitFlash?'#ffffff':palette.edge;
+  const run=Math.sin(f.anim),breath=Math.sin(f.anim*.42);
+  const tornado=!!(f.attack&&f.attack.type==='tornado');
+  const frame=tornado?f.attack.frame:0;
+  const spinProgress=tornado?Math.max(0,Math.min(1,(frame-3)/61)):0;
+  const spinEase=spinProgress*spinProgress*(3-2*spinProgress);
+  const kickWindow=tornado
+    ?smoothStep(10,18,frame)*(1-smoothStep(34,49,frame)):0;
+  const normalKick=f.attack&&(f.attack.type==='kick'||f.attack.type==='powerkick');
+  const generalAttack=f.attack&&!tornado;
+  const air=f.ground?0:Math.max(0,Math.min(1,(floor-f.y)/115));
+  const portraitPhone=phoneViewport&&window.innerHeight>window.innerWidth;
+  const scale=portraitPhone?1.4:2.1;
 
-function segment(x1,y1,x2,y2,width){
-  line(x1,y1,x2,y2,edge,width+4);
-  line(x1,y1,x2,y2,ink,width);
-}
+  ctx.save();
+  ctx.translate(f.x,f.y);
+  if(f.finisher){ctx.translate(0,-51);ctx.rotate(f.finisher.rotation);ctx.translate(0,51)}
+  ctx.scale(f.dir,1);
+  ctx.scale(scale,scale);
 
-ctx.shadowColor=palette.shadow;
-ctx.shadowBlur=15;
-
-/* Thick limbs animate differently for running, jumping and kicking. */
-const stride=run*10;
-if(f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick')){
-  const kickPhase=f.attack.type==='tornado'?Math.sin(Math.min(1,f.attack.frame/32)*Math.PI):Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
-  segment(0,-31,-10+stride,-13-air*7,9);
-  segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
-  segment(0,-31,17+kickPhase*31,-35-kickPhase*3,10);
-  segment(17+kickPhase*31,-35-kickPhase*3,30+kickPhase*34,-34,8);
-}else{
-  segment(0,-31,-10+stride,-13-air*7,9);
-  segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
-  segment(0,-31,11-stride,-13+air*5,9);
-  segment(11-stride,-13+air*5,17-stride,-2+air*5,8);
-}
-
-/* Each strike has a distinct wind-up, extension and recovery pose. */
-const attackProgress=f.attack?f.attack.frame/f.attack.total:0;
-const extension=f.attack?Math.sin(Math.min(1,attackProgress*1.65)*Math.PI/2):0;
-if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
-else if(f.attack){
-  const reach=f.attack.type==='heavy'||f.attack.type==='special'?58:f.attack.type==='combo'?51:45;
-  const lift=f.attack.type==='heavy'||f.attack.type==='special'?-7:f.attack.type==='combo'?-3:0;
-  const handX=20+(reach-20)*extension,handY=-49+lift*extension;
-  segment(0,-54,16,-57,9);segment(16,-57,handX,handY,8);
-  if(f.attack.type==='combo'&&f.attack.frame>13)segment(0,-52,12,-45,7);
-}else{segment(0,-53,17+run*4,-42,8);segment(0,-53,-16-run*4,-41,8)}
-
-/* Solid chest and shoulder armor. */
-ctx.shadowBlur=10;
-line(0,-59,0,-31,edge,18);
-line(0,-59,0,-31,ink,14);
-ctx.fillStyle=f.hitFlash?'#ffffff':palette.light;
-ctx.strokeStyle=edge;
-ctx.lineWidth=1.8;
-ctx.beginPath();
-ctx.moveTo(-7,-56);
-ctx.lineTo(7,-56);
-ctx.lineTo(9,-39);
-ctx.lineTo(0,-32);
-ctx.lineTo(-9,-39);
-ctx.closePath();
-ctx.fill();
-ctx.stroke();
-ctx.fillStyle=palette.edge;
-ctx.fillRect(-3,-49,6,3);
-ctx.shadowBlur=0;
-
-/* The head itself is filled with the fighter's team color. */
-ctx.fillStyle=ink;
-ctx.strokeStyle=edge;
-ctx.lineWidth=3.5;
-ctx.beginPath();
-ctx.arc(0,-76,15,0,Math.PI*2);
-ctx.fill();
-ctx.stroke();
-ctx.fillStyle=f.hitFlash?'#ffffff':palette.light;
-ctx.beginPath();
-ctx.ellipse(-5,-82,4,2.3,-.35,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle='#ffffff';
-ctx.fillRect(4,-80,4,3);
-
-/* Animated strike trail fades naturally through recovery. */
-if(f.attack){
-  const progress=Math.min(1,f.attack.frame/f.attack.total);
-  ctx.strokeStyle='rgba(255,255,255,'+(0.18+Math.sin(progress*Math.PI)*.62)+')';
-  ctx.lineWidth=f.attack.type==='heavy'||f.attack.type==='special'?4:2.5;
-  ctx.beginPath();ctx.arc(39,-49,f.attack.type==='heavy'?34:27,-.82,.68);ctx.stroke();
-}
-
-/* Black sword with a bright white cutting edge during heavy/special strikes. */
-if(f.attack&&(f.attack.type==='heavy'||f.attack.type==='special')){
-  ctx.strokeStyle='#080b10';
-  ctx.lineWidth=9;
+  /* Ground shadow stays flat while the fighter rises and falls. */
+  ctx.save();
+  ctx.globalAlpha=.28*(1-air*.7);
+  ctx.fillStyle='#000';
   ctx.beginPath();
-  ctx.moveTo(25,-45);
-  ctx.lineTo(74,-33);
-  ctx.stroke();
-  ctx.strokeStyle='#f5f7fa';
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.moveTo(29,-47);
-  ctx.lineTo(72,-35);
-  ctx.stroke();
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(74,-33);
-  ctx.lineTo(64,-40);
-  ctx.lineTo(66,-29);
-  ctx.closePath();
+  ctx.ellipse(0,5,22+air*5,5,0,0,Math.PI*2);
   ctx.fill();
-}
-if(f.attack&&f.attack.type==='tornado'){
-  const sweep=tornadoProgress;
-  ctx.strokeStyle='rgba(117,245,255,'+(.24+Math.sin(sweep*Math.PI)*.62)+')';
-  ctx.lineWidth=4;ctx.beginPath();
-  ctx.ellipse(0,-42,57,22,0,-Math.PI/2,-Math.PI/2+sweep*Math.PI*2);
-  ctx.stroke();
-}else if(f.attack&&(f.attack.type==='kick'||f.attack.type==='powerkick')){
-  const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
-  ctx.strokeStyle='rgba(255,255,255,'+(.2+kickPhase*.6)+')';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(66,-34,23,-.48,.48);ctx.stroke();
-}
-if(f.block){
-  ctx.strokeStyle='rgba(255,255,255,.55)';
-  ctx.lineWidth=3;
+  ctx.restore();
+
+  let bodyLean=0;
+  if(tornado)bodyLean=-.13+Math.sin(spinProgress*Math.PI*2)*.17;
+  else if(f.finisher)bodyLean=0;
+  else if(!f.ground)bodyLean=-.07;
+  else if(generalAttack)bodyLean=.09;
+
+  /* The turning body gets a clear front/back change and a little real
+     body rotation; the limbs stay articulated instead of scaling together. */
+  if(tornado){
+    const yaw=Math.cos(spinProgress*Math.PI*2);
+    ctx.translate(0,-54);
+    ctx.rotate(bodyLean);
+    ctx.scale(.48+.52*Math.abs(yaw),1);
+    if(yaw<0)ctx.scale(-1,1);
+    ctx.translate(0,54);
+  }else if(bodyLean){
+    ctx.translate(0,-54);ctx.rotate(bodyLean);ctx.translate(0,54);
+  }
+
+  function strokeLimb(a,b,c,d,width,color){
+    line(a,b,c,d,edge,width+3.2);
+    line(a,b,c,d,color||ink,width);
+    line(a,b,c,d,palette.light,Math.max(1.1,width*.22));
+  }
+  function joint(x,y,r){
+    ctx.fillStyle=edge;ctx.beginPath();ctx.arc(x,y,r+1.7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=palette.light;ctx.beginPath();ctx.arc(x-r*.25,y-r*.3,r*.25,0,Math.PI*2);ctx.fill();
+  }
+  function boot(x,y,dir){
+    ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+    ctx.fillStyle='#09131f';ctx.strokeStyle=edge;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-5,-3);ctx.lineTo(8,-3);ctx.lineTo(14,1);
+    ctx.lineTo(13,5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle=palette.light;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(-2,4);ctx.lineTo(12,4);ctx.stroke();
+    ctx.restore();
+  }
+
+  const hipY=-45+breath*.7,shoulderY=-78+breath*1.1;
+  const hipX=0;
+  let rearKnee, rearAnkle, frontKnee, frontAnkle;
+  let rearArmElbow,rearHand,frontArmElbow,frontHand;
+
+  if(tornado){
+    const orbitAngle=-1.7+spinProgress*Math.PI*2;
+    const legExtend=kickWindow;
+    const sweepRadius=20+legExtend*10;
+    frontKnee={x:hipX+Math.cos(orbitAngle)*sweepRadius,y:hipY+Math.sin(orbitAngle)*sweepRadius};
+    const shinAngle=orbitAngle+Math.sin(frame*.11)*.08;
+    frontAnkle={x:frontKnee.x+Math.cos(shinAngle)*(23+legExtend*12),y:frontKnee.y+Math.sin(shinAngle)*(23+legExtend*12)};
+    rearKnee={x:-7,y:hipY-22+Math.sin(frame*.18)*3};
+    rearAnkle={x:-13,y:rearKnee.y+22};
+    rearArmElbow={x:-19+Math.sin(spinProgress*6.28)*5,y:-70};
+    rearHand={x:-28+Math.sin(spinProgress*6.28)*8,y:-54};
+    frontArmElbow={x:18+Math.cos(spinProgress*6.28)*8,y:-69};
+    frontHand={x:30+Math.cos(spinProgress*6.28)*12,y:-53};
+  }else if(normalKick){
+    const p=Math.min(1,f.attack.frame/25);
+    const kick=Math.sin(p*Math.PI);
+    rearKnee={x:-7,y:hipY-18};rearAnkle={x:-12,y:rearKnee.y+19};
+    frontKnee={x:10+kick*12,y:hipY-21-kick*8};
+    frontAnkle={x:frontKnee.x+kick*25+8,y:frontKnee.y-3-kick*2};
+    rearArmElbow={x:-17,y:-63};rearHand={x:-24,y:-48};
+    frontArmElbow={x:17,y:-64};frontHand={x:26,y:-49};
+  }else{
+    const stride=f.ground?run:0;
+    rearKnee={x:-7-stride*2,y:hipY-20+air*7};
+    rearAnkle={x:-11-stride*4,y:rearKnee.y+20-air*4};
+    frontKnee={x:7+stride*2,y:hipY-20-air*3};
+    frontAnkle={x:11+stride*4,y:frontKnee.y+20+air*6};
+    if(f.block){
+      rearArmElbow={x:-18,y:-67};rearHand={x:-22,y:-51};
+      frontArmElbow={x:17,y:-67};frontHand={x:22,y:-51};
+    }else if(generalAttack){
+      const reach=f.attack.type==='heavy'||f.attack.type==='special'?29:22;
+      const ext=Math.sin(Math.min(1,f.attack.frame/f.attack.total)*Math.PI);
+      rearArmElbow={x:-17,y:-65};rearHand={x:-24,y:-50};
+      frontArmElbow={x:15+ext*7,y:-63-ext*4};
+      frontHand={x:22+ext*reach,y:-52-ext*7};
+    }else{
+      rearArmElbow={x:-17-run*3,y:-61};rearHand={x:-21-run*6,y:-46};
+      frontArmElbow={x:17+run*3,y:-61};frontHand={x:22+run*6,y:-46};
+    }
+  }
+
+  /* Rear limbs first, so the thin waist and front limbs overlap naturally. */
+  strokeLimb(-5,hipY,rearKnee.x,rearKnee.y,5.4,palette.shade);
+  strokeLimb(rearKnee.x,rearKnee.y,rearAnkle.x,rearAnkle.y,5.0,palette.shade);
+  boot(rearAnkle.x,rearAnkle.y,1);
+  strokeLimb(-7,shoulderY,rearArmElbow.x,rearArmElbow.y,4.8,palette.shade);
+  strokeLimb(rearArmElbow.x,rearArmElbow.y,rearHand.x,rearHand.y,4.3,palette.shade);
+  joint(rearArmElbow.x,rearArmElbow.y,3);
+
+  /* Long, narrow torso, with a visible waist and fitted chest plate. */
+  ctx.fillStyle=edge;ctx.strokeStyle=edge;ctx.lineWidth=1.5;
   ctx.beginPath();
-  ctx.arc(12,-48,29,-1.2,1.2);
-  ctx.stroke();
+  ctx.moveTo(-7,shoulderY);ctx.lineTo(7,shoulderY);
+  ctx.lineTo(5,hipY-2);ctx.lineTo(0,hipY+4);ctx.lineTo(-5,hipY-2);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle=ink;
+  ctx.beginPath();
+  ctx.moveTo(-5.4,shoulderY+1);ctx.lineTo(5.4,shoulderY+1);
+  ctx.lineTo(3.8,hipY-3);ctx.lineTo(0,hipY+1);ctx.lineTo(-3.8,hipY-3);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=palette.light;ctx.lineWidth=1.15;
+  ctx.beginPath();ctx.moveTo(-3.4,shoulderY+4);ctx.lineTo(-2,hipY-5);ctx.stroke();
+  ctx.fillStyle='#e7f5ff';ctx.fillRect(-5,hipY-4,10,2.4);
+  ctx.fillStyle=palette.edge;ctx.fillRect(-2,hipY-4,4,2.4);
+
+  /* Neck, helmet and a forward-facing visor make the new fighter readable. */
+  ctx.fillStyle=palette.shade;ctx.fillRect(-2.7,shoulderY-7,5.4,9);
+  ctx.fillStyle=edge;ctx.beginPath();ctx.arc(0,-92,10.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,-92,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=palette.light;ctx.beginPath();ctx.arc(-2.5,-95,3.1,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f4fcff';ctx.beginPath();ctx.roundRect(1,-94,7,3.6,1.5);ctx.fill();
+  ctx.fillStyle=palette.edge;ctx.fillRect(4,-93,2,1.7);
+  ctx.fillStyle=palette.light;ctx.fillRect(-5,-84,10,1.5);
+
+  /* Front arm counterbalances the kick and opens wide during the spin. */
+  strokeLimb(7,shoulderY,frontArmElbow.x,frontArmElbow.y,5.2);
+  strokeLimb(frontArmElbow.x,frontArmElbow.y,frontHand.x,frontHand.y,4.6);
+  joint(frontArmElbow.x,frontArmElbow.y,3);
+  joint(frontHand.x,frontHand.y,3.8);
+
+  /* Front leg is an articulated hip-knee-ankle chain. Its foot traces a
+     full circular orbit for the tornado kick, with extension at impact. */
+  strokeLimb(5,hipY,frontKnee.x,frontKnee.y,6.1);
+  strokeLimb(frontKnee.x,frontKnee.y,frontAnkle.x,frontAnkle.y,5.5);
+  joint(frontKnee.x,frontKnee.y,3.5);
+  if(tornado&&kickWindow>.2){
+    const toeX=frontAnkle.x+Math.cos(orbitAngle)*8;
+    const toeY=frontAnkle.y+Math.sin(orbitAngle)*8;
+    boot(toeX,toeY,1);
+  }else boot(frontAnkle.x,frontAnkle.y,1);
+  joint(5,hipY,3.2);
+
+  /* Motion ribbon follows the spinning leg, not just the whole character. */
+  if(tornado){
+    const alpha=.18+Math.sin(spinProgress*Math.PI)*.55;
+    ctx.strokeStyle='rgba(127,244,255,'+alpha+')';ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.ellipse(0,hipY,48,26,0,-Math.PI/2,-Math.PI/2+spinProgress*Math.PI*2);ctx.stroke();
+    if(kickWindow>.2){
+      ctx.strokeStyle='rgba(245,255,255,'+(.2+kickWindow*.55)+')';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(frontKnee.x,frontKnee.y);ctx.lineTo(frontAnkle.x,frontAnkle.y);ctx.stroke();
+    }
+  }
+  if(f.finisher){
+    ctx.globalAlpha=.9;
+    ctx.strokeStyle=palette.accent;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(0,hipY,17,-.7,.8);ctx.stroke();
+  }
+  ctx.restore();
 }
-ctx.restore();
-}
+function smoothStep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+
 function draw(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-10,-10,W+20,H+20);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#142b3b');bg.addColorStop(1,'#08121c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){const x=W*(i+1)/8;const gl=ctx.createRadialGradient(x,65,1,x,65,95);gl.addColorStop(0,'rgba(77,188,220,.18)');gl.addColorStop(1,'rgba(77,188,220,0)');ctx.fillStyle=gl;ctx.fillRect(x-95,0,190,170)}
 ctx.fillStyle='#122a3b';ctx.fillRect(0,floor+4,W,H-floor);ctx.fillStyle='#34576b';ctx.fillRect(0,floor+2,W,3);ctx.strokeStyle='rgba(119,172,199,.18)';ctx.lineWidth=1;for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,floor+5);ctx.lineTo(x,H);ctx.stroke()}for(let x=0;x<W;x+=90){ctx.beginPath();ctx.moveTo(W/2,floor+5);ctx.lineTo(x,H);ctx.stroke()}
