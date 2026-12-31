@@ -69,6 +69,14 @@ const riftRunnerHasRenderer =
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='campaign_victory'");
 const riftRunnerBundle = read('rift-runner-game/dist/bundle.js');
+const riftRunnerStartCanResumePausedGame = (() => {
+  const sourceCallback = riftRunnerMainSource.split('onStart: () => {')[1]?.split('},\n    onPause:')[0] || '';
+  const bundleCallback = riftRunnerBundle.split('onStart: () => {')[1]?.split('},\n      onPause:')[0] || '';
+  return sourceCallback.includes('phaserGame.resume();') &&
+    sourceCallback.includes('gameScene.startCampaign(save.difficulty)') &&
+    bundleCallback.includes('phaserGame.resume();') &&
+    bundleCallback.includes('gameScene.startCampaign(save.difficulty)');
+})();
 const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('id="game-root"') &&
   riftRunnerHtml.includes('id="canvas-mount"') &&
@@ -83,6 +91,7 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes("window.addEventListener('rift-runner-assets-ready', markAssetsReady)") &&
   riftRunnerHtml.includes("window.parent.postMessage({ type: 'RIFT_RUNNER_PRELOADED', game: 'rift-runner' }, location.origin)") &&
   riftRunnerHtml.includes("window.addEventListener('rift-runner-scene-ready', completeBoot)") &&
+  riftRunnerHtml.includes("window.addEventListener('rift-runner-start-failed'") &&
   riftRunnerMainSource.includes("new URLSearchParams(window.location.search).get('preload') === '1'") &&
   riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-assets-ready'))") &&
   riftRunnerMainSource.includes("onStart: () =>") &&
@@ -437,6 +446,7 @@ if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game ha
 if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
 if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage built-in game collection.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
+if (!riftRunnerStartCanResumePausedGame) errors.push('Rift Runner host start callback must resume a background-paused Phaser loop before starting Level 1.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
 if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
