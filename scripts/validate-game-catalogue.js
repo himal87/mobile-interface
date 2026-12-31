@@ -9,6 +9,13 @@ const catalogueSource = read('game-catalogue.js');
 const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
 const riftRunnerHtml = read('rift-runner.html');
+const riftRunnerPackageHtml = read('rift-runner-game/index.html');
+const riftRunnerPackageMain = read('rift-runner-game/src/main.ts');
+const riftRunnerPackageIntegration = read('rift-runner-game/src/integration.ts');
+const riftRunnerPackageScene = read('rift-runner-game/src/scenes/GameScene.ts');
+const riftRunnerPackageWorlds = read('rift-runner-game/src/worlds.ts');
+const riftRunnerPackageLevels = read('rift-runner-game/src/levels.ts');
+const riftRunnerPackageBundle = read('rift-runner-game/dist/bundle.js');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
@@ -34,8 +41,8 @@ const missing = cardIds.filter((id) => !catalogue[id]);
 const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id));
 const targetTapHasCard =
   indexHtml.includes('data-id="targettap"') &&
-  indexHtml.includes('09 / REFLEX') &&
-  cardIds.indexOf('targettap') === 8;
+  indexHtml.includes('10 / REFLEX') &&
+  cardIds.indexOf('targettap') === 9;
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
   indexHtml.includes("gameDifficulty==='unlimited'") &&
@@ -54,46 +61,74 @@ const targetTapHasPlayableRenderer =
   indexHtml.includes('role="button" tabindex="0"');
 const riftRunnerHasCard =
   indexHtml.includes('data-id="rift"') &&
-  indexHtml.includes('10 / ADVENTURE') &&
-  cardIds.indexOf('rift') === 9;
+  indexHtml.includes('08 / ADVENTURE') &&
+  cardIds.indexOf('rift') === 7 &&
+  cardIds.length === 16;
 const riftRunnerHasRenderer =
-  indexHtml.includes('function renderRiftRunner()') &&
+  indexHtml.includes('function renderRiftRunner(){') &&
   indexHtml.includes('rift:renderRiftRunner') &&
-  indexHtml.includes("frame.src='rift-runner.html?level='+encodeURIComponent(gameDifficulty||'medium')") &&
-  indexHtml.includes("data.channel!=='himal-arcade-rift-runner'");
+  indexHtml.includes("frame.src='rift-runner-game/index.html'") &&
+  indexHtml.includes("data.game!=='rift-runner'") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_STATE'") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'");
 const riftRunnerPageIsComplete =
-  riftRunnerHtml.includes('id="riftCanvas"') &&
-  riftRunnerHtml.includes("const LEVELS=[") &&
-  riftRunnerHtml.includes("title:'LUMEN WOODS'") &&
-  riftRunnerHtml.includes("title:'EMBER FOUNDRY'") &&
-  riftRunnerHtml.includes("title:'THE PALE SKY'") &&
-  riftRunnerHtml.includes("function hurt(") &&
-  riftRunnerHtml.includes("function nextStage(") &&
-  riftRunnerHtml.includes("function finish(") &&
-  riftRunnerHtml.includes("data-control");
+  riftRunnerPackageHtml.includes('id="canvas-mount"') &&
+  riftRunnerPackageHtml.includes('id="screen-menu" class="modal-screen"') &&
+  riftRunnerPackageHtml.includes('id="screen-levels" class="modal-screen hidden"') &&
+  riftRunnerPackageHtml.includes('id="screen-instructions" class="modal-screen hidden"') &&
+  riftRunnerPackageHtml.includes('id="screen-settings" class="modal-screen hidden"') &&
+  riftRunnerPackageHtml.includes('PLAY CAMPAIGN') &&
+  riftRunnerPackageHtml.includes('LEVEL SELECT') &&
+  riftRunnerPackageHtml.includes('href="styles.css"') &&
+  riftRunnerPackageHtml.includes('<script src="dist/bundle.js"></script>') &&
+  riftRunnerPackageMain.includes('new Phaser.Game(') &&
+  riftRunnerPackageScene.includes("this.load.image('bg_world1'") &&
+  riftRunnerPackageScene.includes("this.load.image('bg_world2'") &&
+  riftRunnerPackageScene.includes("this.load.image('bg_world3'") &&
+  riftRunnerPackageWorlds.includes("name: 'THE FORGOTTEN WILDS'") &&
+  riftRunnerPackageWorlds.includes("name: 'THE FRACTURED ABYSS'") &&
+  riftRunnerPackageWorlds.includes("name: 'HIMAL WORLD'") &&
+  riftRunnerPackageLevels.includes('All 15 distinct levels across 3 Worlds') &&
+  riftRunnerPackageLevels.includes('export function getAllLevels(): LevelDef[]') &&
+  riftRunnerPackageLevels.includes('id: 15') &&
+  riftRunnerPackageBundle.includes('HIMAL WORLD') &&
+  fs.existsSync(path.join(root, 'rift-runner-game/assets/backgrounds/bg_world3.png')) &&
+  fs.existsSync(path.join(root, 'rift-runner-game/assets/sprites/player_sheet_4x4.png'));
 const riftRunnerGuideIsComplete =
   Boolean(catalogue.rift && catalogue.rift.guide) &&
-  catalogue.rift.guide.order === 10 &&
+  catalogue.rift.guide.order === 8 &&
   catalogue.rift.guide.anchor === 'rift-runner' &&
-  catalogue.rift.guide.howToPlay.length >= 4;
-const riftRunnerSlotTenOrderIsComplete =
-  cardIds.indexOf('rift') === 9 &&
-  cardIds.indexOf('targettap') === 8 &&
+  catalogue.rift.guide.howToPlay.length >= 6;
+const riftRunnerPositionEightOrderIsComplete =
+  cardIds.indexOf('stickman') === 6 &&
+  cardIds.indexOf('rift') === 7 &&
+  cardIds.indexOf('mines') === 8 &&
+  cardIds.indexOf('targettap') === 9 &&
   cardIds.indexOf('word') === 10 &&
-  catalogue.space.guide.order === 11 &&
-  catalogue['2048'].guide.order === 12 &&
-  catalogue.memory.guide.order === 13 &&
-  catalogue.reaction.guide.order === 14 &&
-  catalogue.simon.guide.order === 15 &&
-  catalogue.stickman.guide.order === 16;
+  cardIds.indexOf('space') === 11 &&
+  cardIds.indexOf('2048') === 12 &&
+  cardIds.indexOf('memory') === 13 &&
+  cardIds.indexOf('reaction') === 14 &&
+  cardIds.indexOf('simon') === 15 &&
+  catalogue.stickman.guide.order === 7 &&
+  catalogue.rift.guide.order === 8 &&
+  catalogue.mines.guide.order === 9 &&
+  catalogue.targettap.guide.order === 10 &&
+  catalogue.word.guide.order === 11 &&
+  catalogue.space.guide.order === 12 &&
+  catalogue['2048'].guide.order === 13 &&
+  catalogue.memory.guide.order === 14 &&
+  catalogue.reaction.guide.order === 15 &&
+  catalogue.simon.guide.order === 16;
 const riftRunnerInputLifecycleIsComplete =
-  riftRunnerHtml.includes("c==='Enter'&&!e.repeat&&state==='between'") &&
-  riftRunnerHtml.includes('runFinished=false') &&
-  riftRunnerHtml.includes("if(runFinished||!['running','between'].includes(state))return;") &&
-  riftRunnerHtml.includes("notify('run-start'") &&
-  indexHtml.includes("data.action==='run-start'") &&
-  indexHtml.includes("resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;");
-
+  riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_STATE'") &&
+  riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_RESULT'") &&
+  riftRunnerPackageMain.includes("integration.postResult('level_complete', state)") &&
+  riftRunnerPackageMain.includes("integration.postResult('game_over', state)") &&
+  riftRunnerPackageMain.includes("integration.postResult('campaign_victory', state)") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_STATE'") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
+  indexHtml.includes("postMessage({type:'pause'},location.origin)");
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
   guideHtml.includes("anchor:'target-tap'") &&
@@ -109,7 +144,7 @@ const homepageGameCountsMatchCards =
   indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
 const targetTapHasAutomaticGuide =
   Boolean(catalogue.targettap && catalogue.targettap.guide) &&
-  catalogue.targettap.guide.order === 9 && cardIds.indexOf('targettap') === 8 &&
+  catalogue.targettap.guide.order === 10 && cardIds.indexOf('targettap') === 9 &&
   catalogue.targettap.guide.anchor === 'target-tap' &&
   guideHtml.includes('Object.entries(catalogue)') &&
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)");
@@ -395,10 +430,10 @@ if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game ha
 if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
 if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage built-in game collection.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
-if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
+if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
-if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
-if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
+if (!riftRunnerPositionEightOrderIsComplete) errors.push('Rift Runner must be game number eight and its guide must follow the same order.');
+if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner original game result bridge is missing level, game-over or campaign outcomes.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
