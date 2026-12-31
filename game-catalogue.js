@@ -337,10 +337,11 @@
    style.id=styleId;
    style.textContent=
     '#midnightMischiefOverlay.immersive-mobile{padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;background:#000!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.orientation-pending .mm-stage{visibility:hidden!important}' +
     '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
     '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
-    '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;transform:none!important;transform-origin:center center!important;box-sizing:border-box!important}' +
-    '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-stage{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;inset:auto!important;width:100dvh!important;height:100dvw!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;overflow:hidden!important;display:grid!important;place-items:center!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;transform:none!important;transform-origin:center center!important;box-sizing:border-box!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-stage{display:grid!important;place-items:center!important;position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;inset:auto!important;width:100vh!important;height:100vw!important;width:100svh!important;height:100svw!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;overflow:hidden!important}' +
     '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:none!important;transform-origin:center center!important;box-sizing:border-box!important}';
    document.head.appendChild(style);
   }
@@ -352,17 +353,6 @@
    if(screenWidth&&screenHeight&&screenWidth!==screenHeight)return screenWidth>screenHeight;
    return window.innerWidth>=window.innerHeight;
   }
-  function syncFallback(){
-   if(isClosed()||!layer.isConnected)return;
-   // The outer layer stays full-screen. In portrait fallback mode the iframe
-   // itself receives landscape dimensions before it is visually rotated, so
-   // the game engine lays out a true horizontal viewport instead of a tall one.
-   layer.classList.toggle('force-landscape',!deviceIsLandscape());
-  }
-  syncFallback();
-  window.addEventListener('resize',syncFallback,{passive:true});
-  window.addEventListener('orientationchange',syncFallback,{passive:true});
-  document.addEventListener('fullscreenchange',syncFallback);
   let fullscreenRequest;
   try{
    if(document.fullscreenElement===layer)fullscreenRequest=Promise.resolve();
@@ -371,21 +361,24 @@
     catch(optionError){fullscreenRequest=layer.requestFullscreen()}
    }else if(typeof layer.webkitRequestFullscreen==='function'){
     layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve();
-   }else fullscreenRequest=Promise.resolve();
+   }else fullscreenRequest=Promise.reject(new Error('Fullscreen is unavailable'));
   }catch(error){fullscreenRequest=Promise.reject(error)}
   Promise.resolve(fullscreenRequest).then(function(){
-   if(isClosed()||!layer.isConnected){
-    try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
-    try{if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function')document.exitFullscreen()}catch(error){}
-    return null;
+   if(isClosed()||!layer.isConnected)return false;
+   if(screen.orientation&&typeof screen.orientation.lock==='function'){
+    return Promise.resolve(screen.orientation.lock('landscape')).then(function(){return true},function(){return false});
    }
-   if(screen.orientation&&typeof screen.orientation.lock==='function')return screen.orientation.lock('landscape');
-   return null;
-  }).then(syncFallback).catch(syncFallback);
+   return false;
+  },function(){return false}).then(function(nativeLandscapeLocked){
+   if(isClosed()||!layer.isConnected)return;
+   // Choose once after fullscreen/orientation settles. Do not re-evaluate on
+   // resize/orientation events: mobile browser chrome emits delayed viewport
+   // changes that can otherwise toggle the rotated layout back and forth.
+   const useCssFallback=!nativeLandscapeLocked&&!deviceIsLandscape();
+   layer.classList.toggle('force-landscape',useCssFallback);
+   layer.classList.remove('orientation-pending');
+  });
   return function(){
-   window.removeEventListener('resize',syncFallback);
-   window.removeEventListener('orientationchange',syncFallback);
-   document.removeEventListener('fullscreenchange',syncFallback);
    try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
    if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function'){
     try{const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(function(){})}catch(error){}
@@ -398,7 +391,7 @@
   const priorOverflow=document.body.style.overflow;
   const layer=document.createElement('section');
   layer.id='midnightMischiefOverlay';
-  layer.className=mobileImmersive?'immersive-mobile':'';
+  layer.className=mobileImmersive?'immersive-mobile orientation-pending':'';
   layer.setAttribute('role','dialog');
   layer.setAttribute('aria-modal','true');
   layer.setAttribute('aria-label','Midnight Mischief game');
