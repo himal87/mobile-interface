@@ -338,7 +338,7 @@
    style.textContent=
     '#midnightMischiefOverlay.immersive-mobile{padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;background:#000!important}' +
     '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
-    '#midnightMischiefOverlay.immersive-mobile .mm-game-frame{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
+    '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
     '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
    document.head.appendChild(style);
   }
