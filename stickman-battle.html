@@ -243,14 +243,19 @@
     if (!window.parent || window.parent === window) return;
     try { window.parent.postMessage(Object.assign({type}, extra || {}), location.origin); } catch (_) {}
   }
-  const resultMenuButton = document.getElementById('btn-result-menu');
-  if (resultMenuButton) {
-    resultMenuButton.addEventListener('click', function(event){
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      send('stickman-battle-main-menu');
-    }, true);
-  }
+  // Intercept the result screen's Main Menu action before the bundled game
+  // handler can reopen its hidden internal title menu.
+  document.addEventListener('click', function(event){
+    const target = event.target;
+    const button = target && typeof target.closest === 'function'
+      ? target.closest('#btn-result-menu')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    send('stickman-battle-main-menu');
+  }, true);
   const bridgeTimer = window.setInterval(function(){
     const game = window.game;
     if (!game || !game.state) return;
