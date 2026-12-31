@@ -4120,6 +4120,7 @@
     };
     window.addEventListener("pointerdown", unlockGameAudio, { once: true, passive: true });
     window.addEventListener("keydown", unlockGameAudio, { once: true });
+    let phaserGame = null;
     const gameScene = new GameScene();
     let sceneReady = false;
     let levelAdvanceTimer = null;
@@ -4180,6 +4181,7 @@
           window.dispatchEvent(new Event("rift-runner-assets-ready"));
           return;
         }
+        phaserGame?.resume();
         gameScene.startCampaign(save.difficulty);
         window.dispatchEvent(new Event("rift-runner-scene-ready"));
       },
@@ -4232,8 +4234,12 @@
       onPause: () => {
         gameScene.pauseGame();
         audio.stopBgm();
+        phaserGame?.pause();
       },
-      onResume: () => gameScene.resumeGame(),
+      onResume: () => {
+        phaserGame?.resume();
+        gameScene.resumeGame();
+      },
       onRestart: () => gameScene.restartCurrentLevel()
     });
     bindAutoSave(() => ({ ...save }));
@@ -4258,6 +4264,7 @@
       },
       scene: [gameScene]
     });
+    phaserGame = game;
     game.canvas?.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
     });
