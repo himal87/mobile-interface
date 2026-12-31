@@ -1792,6 +1792,7 @@ function say(s){message.textContent=s||''}
 let mobileFullscreenHintTimer=null;
 let fullscreenChromeTimer=null,fullscreenSwipeStart=null;
 function isPhoneViewport(){return window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)))}
+function isTouchDeviceViewport(){return window.matchMedia?window.matchMedia('(hover: none) and (pointer: coarse)').matches:('ontouchstart'in window)}
 function showMobileFullscreenHint(copy){
  if(!isPhoneViewport())return;
  const old=gameWindow.querySelector('.mobile-fullscreen-hint');if(old)old.remove();
@@ -1870,7 +1871,7 @@ async function toggleGameFullscreen(){
   try{
    const fullscreenRequest=gameWindow.requestFullscreen();
    await fullscreenRequest;
-   if(isPhoneViewport()&&activeGame==='ludo'&&screen.orientation&&typeof screen.orientation.lock==='function'){try{await screen.orientation.lock('landscape')}catch(error){}}
+   if(isPhoneViewport()&&isTouchDeviceViewport()&&(activeGame==='ludo'||activeGame==='rift')&&screen.orientation&&typeof screen.orientation.lock==='function'){try{await screen.orientation.lock('landscape')}catch(error){}}
    return;
   }catch(error){
    gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';
@@ -1890,7 +1891,7 @@ function ludoCancelMoveAnimation(){ludoMoveSequence++;if(ludoMoveTimer){clearTim
 function cancelAutoRestart(){if(autoRestartTimer){clearTimeout(autoRestartTimer);autoRestartTimer=null}}
 function scheduleAutoRestart(note){cancelAutoRestart();if(!activeGame||!modal.classList.contains('open'))return;say((note?note+' ':'')+'Game finished. Rate your game below or restart when ready.');const panel=$('#gameReviewPanel');if(panel)panel.hidden=false;}
 function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[activeGame].help;$('#gameKeys').innerHTML=(keys||gameInfo[activeGame].keys).map(k=>'<span class="key">'+k+'</span>').join('')}
-function markPlay(){showMobileFullscreenHint();plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
+function markPlay(){if(activeGame!=='rift')showMobileFullscreenHint();plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
 function renderDifficultyPicker(id){
  const isTargetTap=id==='targettap';
  const levels=isTargetTap?[
@@ -4449,6 +4450,7 @@ window.addEventListener('pagehide',function(){if(ludoPartyPeer){try{if(ludoParty
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
 
 function renderRiftRunner(){
+ if(isPhoneViewport()&&isTouchDeviceViewport()&&!gameFullscreenActive&&!gameFullscreenFallback&&document.fullscreenElement!==gameWindow)toggleGameFullscreen();
  content.style.cssText='width:100%;height:min(74vh,720px);min-height:420px;border:0;background:#08121d;padding:0;display:block;overflow:hidden';
  const frame=document.createElement('iframe');
  frame.title='Rift Runner — three-stage platform adventure';
