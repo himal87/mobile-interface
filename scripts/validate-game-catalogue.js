@@ -113,6 +113,7 @@ const riftRunnerLandscapeModeIsEnforced =
   indexHtml.includes('window.visualViewport') &&
   indexHtml.includes('--rift-mobile-width') &&
   indexHtml.includes('--rift-mobile-height') &&
+  indexHtml.includes('position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;') &&
   indexHtml.includes("gameWindow.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen)") &&
   indexHtml.includes("type:'himal-game-viewport'") &&
   indexHtml.includes("data.action==='chrome-reveal'") &&
