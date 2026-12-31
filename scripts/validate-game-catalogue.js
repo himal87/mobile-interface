@@ -12,6 +12,8 @@ const riftRunnerHtml = read('rift-runner.html');
 const riftRunnerProjectHtml = read('rift-runner-project/index.html');
 const riftRunnerProjectCss = read('rift-runner-project/styles.css');
 const riftRunnerHostBridge = read('rift-runner-project/host-bridge.js');
+const riftRunnerGameScene = read('rift-runner-project/src/scenes/GameScene.ts');
+const riftRunnerBundle = read('rift-runner-project/dist/bundle.js');
 const riftRunnerLevels = read('rift-runner-project/src/levels.ts');
 const riftRunnerWorlds = read('rift-runner-project/src/worlds.ts');
 const uploadHtml = read('upload.html');
@@ -100,14 +102,26 @@ const riftRunnerHostBridgeIsComplete =
   riftRunnerHostBridge.includes("post('result'") &&
   riftRunnerHostBridge.includes("channel: 'himal-arcade-navigation'") &&
   riftRunnerHostBridge.includes("action: 'frame-back'") &&
-  riftRunnerHostBridge.includes("data.type !== 'himal-game-fullscreen'");
+  riftRunnerHostBridge.includes("data.type !== 'himal-game-fullscreen'") &&
+  riftRunnerHostBridge.includes("post('chrome-reveal')") &&
+  riftRunnerHostBridge.includes("post('chrome-hide')");
 const riftRunnerLandscapeModeIsEnforced =
   indexHtml.includes("function isTouchDeviceViewport()") &&
   indexHtml.includes("if(isPhoneViewport()&&isTouchDeviceViewport()&&!gameFullscreenActive") &&
   indexHtml.includes("(activeGame==='ludo'||activeGame==='rift')") &&
+  indexHtml.includes('id="rift-runner-landscape-immersive"') &&
+  indexHtml.includes("gameWindow.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen)") &&
+  indexHtml.includes("data.action==='chrome-reveal'") &&
   riftRunnerProjectHtml.includes('id="rift-landscape-guard"') &&
   riftRunnerProjectHtml.includes('(orientation:portrait)') &&
   riftRunnerProjectHtml.includes('Rotate your device sideways to continue playing Rift Runner.');
+const riftRunnerPlayerIsHighlighted =
+  riftRunnerGameScene.includes('private playerGlowSprite!') &&
+  riftRunnerGameScene.includes('.setTintFill(0x42dfff)') &&
+  riftRunnerGameScene.includes('this.playerGlowSprite.setScale(sx * 1.13, sy * 1.13)') &&
+  riftRunnerGameScene.includes('this.playerSprite.setAlpha(1)') &&
+  riftRunnerBundle.includes('this.playerGlowSprite') &&
+  riftRunnerBundle.includes('this.playerGlowSprite.setAlpha');
 const riftRunnerStaticGuideFallbackExists =
   guideHtml.includes('id="rift-runner" data-built-in-guide-id="rift"') &&
   guideHtml.includes('Rift Runner') &&
@@ -436,7 +450,8 @@ if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tent
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing its start/retry/terminal-result host lifecycle.');
 if (!riftRunnerInternalLevelSelectIsRemoved) errors.push('Rift Runner still exposes its duplicate in-game 15-level selection UI.');
 if (!riftRunnerHostBridgeIsComplete) errors.push('Rift Runner is missing its auto-start, website result, fullscreen or exit bridge.');
-if (!riftRunnerLandscapeModeIsEnforced) errors.push('Rift Runner must auto-enter landscape on touch devices and block portrait gameplay.');
+if (!riftRunnerLandscapeModeIsEnforced) errors.push('Rift Runner must auto-enter landscape, fill the mobile viewport and reveal host controls on a swipe.');
+if (!riftRunnerPlayerIsHighlighted) errors.push('Rift Runner player sprite must remain fully opaque and have a visible cyan highlight.');
 if (!riftRunnerStaticGuideFallbackExists) errors.push('Rift Runner is missing its static guide fallback.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
