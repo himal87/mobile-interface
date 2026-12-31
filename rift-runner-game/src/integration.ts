@@ -7,6 +7,7 @@ export interface HostConfig {
 
 export interface HostCallbacks {
   onDifficultyChange?: (diff: Difficulty) => void;
+  onStart?: () => void;
   onPause?: () => void;
   onResume?: () => void;
   onRestart?: () => void;
@@ -58,6 +59,8 @@ export class WebsiteIntegration {
         if (diff && this.callbacks.onDifficultyChange) {
           this.callbacks.onDifficultyChange(diff);
         }
+      } else if (type === 'start') {
+        this.callbacks.onStart?.();
       } else if (type === 'pause') {
         this.callbacks.onPause?.();
       } else if (type === 'resume') {
