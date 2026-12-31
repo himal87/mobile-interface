@@ -245,11 +245,8 @@
     const game = window.game;
     if (!game || !game.state) return;
     const state = game.state;
-    if (!initialized) {
-      const modeButton = document.querySelector('[data-mode="' + requestedMode + '"]');
-      const difficultyButton = document.querySelector('[data-diff="' + requestedDifficulty + '"]');
-      if (modeButton) modeButton.click();
-      if (difficultyButton) difficultyButton.click();
+    if (!initialized && typeof game.startMatch === 'function') {
+      game.startMatch(requestedMode, requestedDifficulty);
       initialized = true;
     }
     if (resultSent && state.screen !== 'gameover') {
