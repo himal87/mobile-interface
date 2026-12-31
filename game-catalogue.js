@@ -340,25 +340,26 @@
   }
   return 'unknown';
  }
- function installPortraitStyles(){
-  if(document.getElementById('midnightMischiefPortraitOnlyStyles'))return;
+ function installLandscapeStyles(){
+  if(document.getElementById('midnightMischiefLandscapeOnlyStyles'))return;
   const style=document.createElement('style');
-  style.id='midnightMischiefPortraitOnlyStyles';
+  style.id='midnightMischiefLandscapeOnlyStyles';
   style.textContent=
    '#midnightMischiefOverlay.immersive-mobile{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;background:#000!important;touch-action:none!important}' +
    '#midnightMischiefOverlay.immersive-mobile.orientation-pending .mm-stage{visibility:hidden!important}' +
+   '@media screen and (orientation:portrait){#midnightMischiefOverlay.immersive-mobile .mm-stage{visibility:hidden!important}}' +
    '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
    '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}';
   document.head.appendChild(style);
  }
- function requestPortraitLock(){
+ function requestLandscapeLock(){
   try{
    if(!screen.orientation||typeof screen.orientation.lock!=='function')return Promise.resolve(false);
-   return Promise.resolve(screen.orientation.lock('portrait')).then(function(){return true},function(){return false});
+   return Promise.resolve(screen.orientation.lock('landscape')).then(function(){return true},function(){return false});
   }catch(error){return Promise.resolve(false)}
  }
- function enterMobilePortrait(layer,closeGame,isClosed){
-  installPortraitStyles();
+ function enterMobileLandscape(layer,closeGame,isClosed){
+  installLandscapeStyles();
   let fullscreenRequest;
   try{
    if(document.fullscreenElement===layer)fullscreenRequest=Promise.resolve();
@@ -369,40 +370,43 @@
     layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve();
    }else fullscreenRequest=Promise.reject(new Error('Fullscreen is unavailable'));
   }catch(error){fullscreenRequest=Promise.reject(error)}
-  // Request portrait orientation from the card-tap gesture; retry after
-  // fullscreen when the browser only permits locking in fullscreen.
-  const firstLockRequest=requestPortraitLock();
+  // Request landscape from the card tap, then retry after fullscreen if required.
+  const firstLockRequest=requestLandscapeLock();
   Promise.resolve(fullscreenRequest).then(function(){
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(!fullscreenActive){
+    closeGame();
+    return false;
+   }
    return Promise.resolve(firstLockRequest).then(function(locked){
-    return locked?true:requestPortraitLock();
+    return locked?true:requestLandscapeLock();
    });
   },function(){
-   return firstLockRequest;
+   closeGame();
+   return false;
   }).then(function(){
    if(isClosed()||!layer.isConnected)return;
-   // Never launch the game while the device is still in landscape.
+   // The game must not appear unless the device is in landscape fullscreen.
    const current=deviceOrientation();
-   if(current!=='portrait'){
+   if(current!=='landscape'){
     closeGame();
     return;
    }
    layer.classList.remove('orientation-pending');
-   let lastOrientation='portrait';
    function handleOrientationChange(){
     if(isClosed()||!layer.isConnected)return;
     const next=deviceOrientation();
-    // A landscape-to-portrait rotation closes the game immediately.
-    if(lastOrientation==='landscape'&&next==='portrait'){
+    // Portrait is unsupported; close immediately if the player rotates into it.
+    if(next==='portrait'){
      closeGame();
      return;
     }
-    if(next!=='unknown')lastOrientation=next;
    }
    window.addEventListener('orientationchange',handleOrientationChange,{passive:true});
    if(screen.orientation&&typeof screen.orientation.addEventListener==='function'){
     screen.orientation.addEventListener('change',handleOrientationChange);
    }
-   layer.__midnightPortraitOrientationCleanup=function(){
+   layer.__midnightLandscapeOrientationCleanup=function(){
     window.removeEventListener('orientationchange',handleOrientationChange);
     if(screen.orientation&&typeof screen.orientation.removeEventListener==='function'){
      screen.orientation.removeEventListener('change',handleOrientationChange);
@@ -410,10 +414,12 @@
    };
   });
   return function(){
-   try{if(layer.__midnightPortraitOrientationCleanup)layer.__midnightPortraitOrientationCleanup()}catch(error){}
+   try{if(layer.__midnightLandscapeOrientationCleanup)layer.__midnightLandscapeOrientationCleanup()}catch(error){}
    try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
    if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function'){
     try{const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(function(){})}catch(error){}
+   }else if(document.webkitFullscreenElement===layer&&typeof document.webkitExitFullscreen==='function'){
+    try{document.webkitExitFullscreen()}catch(error){}
    }
   };
  }
@@ -464,7 +470,7 @@
   document.body.appendChild(layer);document.body.style.overflow='hidden';
   let lastScreen='';let closed=false;let resultStatusUntil=0;
   let orientationCleanup=function(){};
-  if(mobileImmersive)orientationCleanup=enterMobilePortrait(layer,function(){closeLayer(false)},function(){return closed});
+  if(mobileImmersive)orientationCleanup=enterMobileLandscape(layer,function(){closeLayer(false)},function(){return closed});
   const poll=mobileImmersive?0:window.setInterval(function(){
    if(Date.now()<resultStatusUntil)return;
    try{
