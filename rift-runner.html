@@ -307,11 +307,11 @@
     const title = document.getElementById('rift-boot-title');
     const message = document.getElementById('rift-boot-message');
     let finished = false;
-    let sceneReady = false;
+    let sceneAssetsReady = false;
     let bootDeadline = 0;
 
     function showFailure(detail) {
-      if (finished || sceneReady) return;
+      if (finished || sceneAssetsReady) return;
       finished = true;
       status.hidden = false;
       status.classList.add('is-error');
@@ -330,32 +330,38 @@
       });
     }
 
-    function completeBoot() {
-      if (finished || sceneReady) return;
-      sceneReady = true;
+    function markAssetsReady() {
+      if (sceneAssetsReady || finished) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const canvas = document.querySelector('#canvas-mount canvas');
         if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) {
-          sceneReady = false;
-          showFailure('Level 1 started, but its game canvas has no visible size. Reload the page; if this repeats, check the browser console.');
+          showFailure('The game assets loaded, but Phaser did not create a visible game canvas. Reload the page; if this repeats, report this message.');
           return;
         }
-        finished = true;
+        sceneAssetsReady = true;
         status.hidden = true;
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'RIFT_RUNNER_PRELOADED', game: 'rift-runner' }, location.origin);
+        }
       }));
     }
 
-    // The game bundle fires this only after Phaser has loaded its scene,
-    // started Level 1 and switched the runtime into the playing state.
+    function completeBoot() {
+      if (finished) return;
+      markAssetsReady();
+      if (sceneAssetsReady) finished = true;
+    }
+
+    window.addEventListener('rift-runner-assets-ready', markAssetsReady);
     window.addEventListener('rift-runner-scene-ready', completeBoot);
 
     window.addEventListener('error', (event) => {
-      if (!sceneReady && event.error) {
+      if (!sceneAssetsReady && event.error) {
         showFailure('Game startup error: ' + (event.message || event.error.message || 'unknown script error'));
       }
     });
     window.addEventListener('unhandledrejection', (event) => {
-      if (!sceneReady) {
+      if (!sceneAssetsReady) {
         const reason = event.reason;
         showFailure('Game startup error: ' + (reason && reason.message ? reason.message : 'initialization failed'));
       }
@@ -392,9 +398,9 @@
       await loadExternalScript('dist/bundle.js');
 
       const verifyScene = () => {
-        if (sceneReady || finished) return;
+        if (sceneAssetsReady || finished) return;
         if (performance.now() >= bootDeadline) {
-          showFailure('Phaser loaded, but Level 1 never reached the playing state. This usually means a game asset or scene initialization failed. Reload the page; if it repeats, report this message.');
+          showFailure('Phaser loaded, but the game scene and assets never finished initializing. Reload the page; if it repeats, report this message.');
           return;
         }
         requestAnimationFrame(verifyScene);
