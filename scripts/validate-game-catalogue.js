@@ -61,8 +61,8 @@ const targetTapHasPlayableRenderer =
   indexHtml.includes('role="button" tabindex="0"');
 const riftRunnerHasCard =
   indexHtml.includes('data-id="rift"') &&
-  indexHtml.includes('16 / ADVENTURE') &&
-  cardIds.indexOf('rift') === 15 &&
+  indexHtml.includes('08 / ADVENTURE') &&
+  cardIds.indexOf('rift') === 7 &&
   cardIds.length === 16;
 const riftRunnerHasRenderer =
   indexHtml.includes('function renderRiftRunner(){') &&
@@ -96,22 +96,30 @@ const riftRunnerPageIsComplete =
   fs.existsSync(path.join(root, 'rift-runner-game/assets/sprites/player_sheet_4x4.png'));
 const riftRunnerGuideIsComplete =
   Boolean(catalogue.rift && catalogue.rift.guide) &&
-  catalogue.rift.guide.order === 16 &&
+  catalogue.rift.guide.order === 8 &&
   catalogue.rift.guide.anchor === 'rift-runner' &&
   catalogue.rift.guide.howToPlay.length >= 6;
-const riftRunnerFinalSlotOrderIsComplete =
-  cardIds.indexOf('rift') === 15 &&
-  cardIds.indexOf('simon') === 14 &&
+const riftRunnerPositionEightOrderIsComplete =
+  cardIds.indexOf('stickman') === 6 &&
+  cardIds.indexOf('rift') === 7 &&
+  cardIds.indexOf('mines') === 8 &&
+  cardIds.indexOf('targettap') === 9 &&
+  cardIds.indexOf('word') === 10 &&
+  cardIds.indexOf('space') === 11 &&
+  cardIds.indexOf('2048') === 12 &&
+  cardIds.indexOf('memory') === 13 &&
+  cardIds.indexOf('reaction') === 14 &&
+  cardIds.indexOf('simon') === 15 &&
   catalogue.stickman.guide.order === 7 &&
-  catalogue.mines.guide.order === 8 &&
-  catalogue.targettap.guide.order === 9 &&
-  catalogue.word.guide.order === 10 &&
-  catalogue.space.guide.order === 11 &&
-  catalogue['2048'].guide.order === 12 &&
-  catalogue.memory.guide.order === 13 &&
-  catalogue.reaction.guide.order === 14 &&
-  catalogue.simon.guide.order === 15 &&
-  catalogue.rift.guide.order === 16;
+  catalogue.rift.guide.order === 8 &&
+  catalogue.mines.guide.order === 9 &&
+  catalogue.targettap.guide.order === 10 &&
+  catalogue.word.guide.order === 11 &&
+  catalogue.space.guide.order === 12 &&
+  catalogue['2048'].guide.order === 13 &&
+  catalogue.memory.guide.order === 14 &&
+  catalogue.reaction.guide.order === 15 &&
+  catalogue.simon.guide.order === 16;
 const riftRunnerInputLifecycleIsComplete =
   riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_STATE'") &&
   riftRunnerPackageIntegration.includes("this.postToParent('RIFT_RUNNER_RESULT'") &&
@@ -424,7 +432,7 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
-if (!riftRunnerFinalSlotOrderIsComplete) errors.push('Rift Runner must be the final homepage game and final built-in guide.');
+if (!riftRunnerPositionEightOrderIsComplete) errors.push('Rift Runner must be game number eight and its guide must follow the same order.');
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner original game result bridge is missing level, game-over or campaign outcomes.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
