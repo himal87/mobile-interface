@@ -3613,7 +3613,7 @@
       this.elCampaign.classList.add("hidden");
     }
     syncScreen(state, levelName, progressPct, bossName, bossPhase) {
-      const showHud = state.screen === "playing" || state.screen === "paused";
+      const showHud = state.screen === "playing" || state.screen === "paused" || state.screen === "level_complete";
       this.elHud.classList.toggle("hidden", !showHud);
       const showTouch = state.screen === "playing" && (this.touchMode === "on" || this.touchMode === "auto" && this.isCoarsePointer);
       this.elTouchControls.classList.toggle("hidden", !showTouch);
