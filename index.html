@@ -1875,7 +1875,7 @@ let fullscreenChromeTimer=null,fullscreenSwipeStart=null;
 function isPhoneViewport(){return window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)))}
 function isTouchDeviceViewport(){return window.matchMedia?window.matchMedia('(hover: none) and (pointer: coarse)').matches:('ontouchstart'in window)}
 let riftViewportLastSize='';
-function syncRiftMobileViewport(){
+function syncRiftMobileViewport(force){
  if(activeGame!=='rift'||!isTouchDeviceViewport())return;
  const visual=window.visualViewport;
  const width=Math.max(1,Math.round(visual&&visual.width||document.documentElement.clientWidth||window.innerWidth));
@@ -1884,7 +1884,7 @@ function syncRiftMobileViewport(){
  document.documentElement.style.setProperty('--rift-mobile-width',width+'px');
  document.documentElement.style.setProperty('--rift-mobile-height',height+'px');
  const frame=gameWindow.querySelector('.game-content iframe');
- if(frame&&frame.contentWindow&&signature!==riftViewportLastSize){
+ if(frame&&frame.contentWindow&&(force||signature!==riftViewportLastSize)){
   frame.contentWindow.postMessage({type:'himal-game-viewport',width:width,height:height},location.origin);
  }
  riftViewportLastSize=signature;
@@ -4587,7 +4587,7 @@ function renderRiftRunner(){
  if(isPhoneViewport())frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'rift'},location.origin));
  content.replaceChildren(frame);
  syncRiftMobileViewport();
- frame.addEventListener('load',syncRiftMobileViewport,{once:true});
+ frame.addEventListener('load',function(){syncRiftMobileViewport(true)},{once:true});
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
   const data=event.data;if(!data||data.channel!=='himal-arcade-rift-runner')return;
