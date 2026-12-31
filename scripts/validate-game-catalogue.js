@@ -185,7 +185,7 @@ const midnightMischiefMobileFullscreenIsMinimal =
   catalogueSource.includes("screen.orientation.lock('landscape')") &&
   catalogueSource.includes("function deviceIsLandscape()") &&
   catalogueSource.includes(".immersive-mobile .mm-stage{display:grid!important;place-items:center!important") &&
-  catalogueSource.includes(".force-landscape .mm-stage{position:fixed!important") &&
+  catalogueSource.includes(".force-landscape .mm-stage{display:grid!important;place-items:center!important;position:fixed!important") &&
   catalogueSource.includes("100svh!important;height:100svw!important") &&
   catalogueSource.includes(".orientation-pending .mm-stage{visibility:hidden!important}") &&
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
