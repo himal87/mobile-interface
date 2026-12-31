@@ -118,6 +118,8 @@ async function bootstrap(): Promise<void> {
       // The parent website has already collected the player's standard difficulty choice.
       // Start directly in Level 1; never show the imported campaign/title interface.
       gameScene.startCampaign(save.difficulty);
+      // Signal only after Phaser has loaded the scene and Level 1 is running.
+      window.dispatchEvent(new Event('rift-runner-scene-ready'));
     },
     onStateChange: (state) => {
       integration.postState(state);
