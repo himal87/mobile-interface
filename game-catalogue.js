@@ -335,7 +335,11 @@
   if(!document.getElementById(styleId)){
    const style=document.createElement('style');
    style.id=styleId;
-   style.textContent='#midnightMischiefOverlay.force-landscape{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
+   style.textContent=
+    '#midnightMischiefOverlay.immersive-mobile{padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;background:#000!important}' +
+    '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
+    '#midnightMischiefOverlay.immersive-mobile .mm-game-frame{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
    document.head.appendChild(style);
   }
   function syncFallback(){
@@ -349,8 +353,13 @@
   document.addEventListener('fullscreenchange',syncFallback);
   let fullscreenRequest;
   try{
-   fullscreenRequest=document.fullscreenElement===layer?Promise.resolve():
-    (typeof layer.requestFullscreen==='function'?layer.requestFullscreen():Promise.resolve());
+   if(document.fullscreenElement===layer)fullscreenRequest=Promise.resolve();
+   else if(typeof layer.requestFullscreen==='function'){
+    try{fullscreenRequest=layer.requestFullscreen({navigationUI:'hide'})}
+    catch(optionError){fullscreenRequest=layer.requestFullscreen()}
+   }else if(typeof layer.webkitRequestFullscreen==='function'){
+    layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve();
+   }else fullscreenRequest=Promise.resolve();
   }catch(error){fullscreenRequest=Promise.reject(error)}
   Promise.resolve(fullscreenRequest).then(function(){
    if(isClosed()||!layer.isConnected){
@@ -373,15 +382,19 @@
  }
  function openLayer(){
   if(activeLayer)return;
+  const mobileImmersive=isTouchMobileDevice();
   const priorOverflow=document.body.style.overflow;
   const layer=document.createElement('section');
   layer.id='midnightMischiefOverlay';
+  layer.className=mobileImmersive?'immersive-mobile':'';
   layer.setAttribute('role','dialog');
   layer.setAttribute('aria-modal','true');
   layer.setAttribute('aria-label','Midnight Mischief game');
   const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
   const viewportHeight=document.documentElement.clientHeight||window.innerHeight;
-  layer.style.cssText='position:fixed;left:0;top:0;right:auto;bottom:auto;width:'+viewportWidth+'px;height:'+viewportHeight+'px;max-width:'+viewportWidth+'px;z-index:2147482000;background:#0c1020;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif';
+  layer.style.cssText=mobileImmersive
+   ?'position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;z-index:2147482000;background:#000;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif'
+   :'position:fixed;left:0;top:0;right:auto;bottom:auto;width:'+viewportWidth+'px;height:'+viewportHeight+'px;max-width:'+viewportWidth+'px;z-index:2147482000;background:#0c1020;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif';
   const header=document.createElement('header');
   header.style.cssText='min-height:54px;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#111a2e;border-bottom:1px solid rgba(148,163,184,.25);flex:none';
   const title=document.createElement('strong');title.textContent='MIDNIGHT MISCHIEF';title.style.cssText='font-size:13px;letter-spacing:.09em';
@@ -389,15 +402,15 @@
   const spacer=document.createElement('span');spacer.style.cssText='flex:1';
   const close=document.createElement('button');close.type='button';close.textContent='CLOSE ×';close.style.cssText='border:1px solid #64748b;background:#1e293b;color:#fff;border-radius:6px;padding:8px 12px;font:700 11px system-ui;cursor:pointer';
   header.append(title,status,spacer,close);
-  const stage=document.createElement('div');stage.style.cssText='position:relative;flex:1;min-height:0;min-width:0;max-width:100%;display:grid;place-items:center;overflow:hidden';
-  const picker=document.createElement('div');picker.style.cssText='width:min(560px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 20px;background:#121c31;border:1px solid rgba(251,191,36,.25);border-radius:14px;text-align:center';
-  const heading=document.createElement('h2');heading.textContent='Choose your difficulty';heading.style.cssText='margin:0;font-size:24px';
-  const detail=document.createElement('p');detail.textContent='The original game menu and its 50 missions remain unchanged.';detail.style.cssText='margin:0;color:#aebbd0;font-size:13px;line-height:1.5';
-  const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%';
-  const gameFrame=document.createElement('iframe');gameFrame.title='Midnight Mischief — original game';gameFrame.allow='autoplay; fullscreen; gamepad; orientation-lock';gameFrame.allowFullscreen=true;gameFrame.style.cssText='display:none;width:100%;max-width:100%;min-width:0;height:100%;min-height:0;border:0;background:#0c1020';
+  const stage=document.createElement('div');stage.className='mm-stage';stage.style.cssText='position:relative;flex:1;min-height:0;min-width:0;max-width:100%;display:grid;place-items:center;overflow:hidden';
+  const picker=document.createElement('div');picker.style.cssText=mobileImmersive?'width:min(430px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:0;padding:12px;background:#0c1020;text-align:center':'width:min(560px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 20px;background:#121c31;border:1px solid rgba(251,191,36,.25);border-radius:14px;text-align:center';
+  const heading=document.createElement('h2');heading.textContent='Choose your difficulty';heading.style.cssText=mobileImmersive?'display:none;margin:0;font-size:24px':'margin:0;font-size:24px';
+  const detail=document.createElement('p');detail.textContent='The original game menu and its 50 missions remain unchanged.';detail.style.cssText=mobileImmersive?'display:none;margin:0;color:#aebbd0;font-size:13px;line-height:1.5':'margin:0;color:#aebbd0;font-size:13px;line-height:1.5';
+  const choices=document.createElement('div');choices.style.cssText=mobileImmersive?'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(560px,100%)':'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%';
+  const gameFrame=document.createElement('iframe');gameFrame.className='mm-game-frame';gameFrame.title='Midnight Mischief — original game';gameFrame.allow='autoplay; fullscreen; gamepad; orientation-lock';gameFrame.allowFullscreen=true;gameFrame.style.cssText='display:none;width:100%;max-width:100%;min-width:0;height:100%;min-height:0;border:0;background:#000';
   const options=[['easy','EASY'],['medium','MEDIUM'],['hard','HARD']];
   options.forEach(function(option){
-   const button=document.createElement('button');button.type='button';button.textContent=option[1];button.style.cssText='min-height:72px;border:1px solid #52617a;background:#1b2a43;color:#fff;border-radius:8px;font:700 13px system-ui;cursor:pointer';
+   const button=document.createElement('button');button.type='button';button.textContent=option[1];button.style.cssText='min-height:54px;border:1px solid #52617a;background:#1b2a43;color:#fff;border-radius:8px;font:700 13px system-ui;cursor:pointer';
    button.addEventListener('click',function(){
     status.textContent=option[1]+' / LOADING';
     picker.style.display='none';gameFrame.style.display='block';
@@ -405,11 +418,13 @@
    });
    choices.appendChild(button);
   });
-  picker.append(heading,detail,choices);stage.append(picker,gameFrame);layer.append(header,stage);document.body.appendChild(layer);document.body.style.overflow='hidden';
+  picker.append(heading,detail,choices);stage.append(picker,gameFrame);
+  if(mobileImmersive)layer.append(stage);else layer.append(header,stage);
+  document.body.appendChild(layer);document.body.style.overflow='hidden';
   let lastScreen='';let closed=false;let resultStatusUntil=0;
   let landscapeCleanup=function(){};
-  if(isTouchMobileDevice())landscapeCleanup=enableMobileLandscape(layer,function(){return closed});
-  const poll=window.setInterval(function(){
+  if(mobileImmersive)landscapeCleanup=enableMobileLandscape(layer,function(){return closed});
+  const poll=mobileImmersive?0:window.setInterval(function(){
    if(Date.now()<resultStatusUntil)return;
    try{
     const state=gameFrame.contentWindow&&gameFrame.contentWindow.game&&gameFrame.contentWindow.game.state;
@@ -443,7 +458,7 @@
   window.addEventListener('popstate',onPopState);
   close.addEventListener('click',function(){closeLayer(false)});
   layer.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();closeLayer(false)}});
-  activeLayer={close:closeLayer};close.focus();
+  activeLayer={close:closeLayer};if(!mobileImmersive)close.focus();
  }
  function intercept(event){
   const target=event.target&&event.target.closest?event.target.closest('.game-card[data-id="midnightmischief"]'):null;
