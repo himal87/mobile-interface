@@ -186,19 +186,21 @@ const midnightMischiefGuideIsComplete =
   catalogue.midnightmischief.guide.howToPlay.length >= 8 &&
   catalogue.midnightmischief.help.includes('50 stealth missions') &&
   catalogue.midnightmischief.keys.includes('SPACE: HIDE');
-const midnightMischiefPortraitOnly =
-  catalogueSource.includes("screen.orientation.lock('portrait')") &&
+const midnightMischiefLandscapeOnly =
+  catalogueSource.includes("screen.orientation.lock('landscape')") &&
   catalogueSource.includes("layer.requestFullscreen({navigationUI:'hide'})") &&
-  catalogueSource.includes("const firstLockRequest=requestPortraitLock()") &&
+  catalogueSource.includes("const firstLockRequest=requestLandscapeLock()") &&
   catalogueSource.includes("function deviceOrientation()") &&
-  catalogueSource.includes("if(current!=='portrait')") &&
+  catalogueSource.includes("if(current!=='landscape')") &&
+  catalogueSource.includes("const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer") &&
+  catalogueSource.includes("if(next==='portrait')") &&
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
-  catalogueSource.includes("lastOrientation==='landscape'&&next==='portrait'") &&
   catalogueSource.includes("window.addEventListener('orientationchange',handleOrientationChange") &&
   catalogueSource.includes("screen.orientation.addEventListener('change',handleOrientationChange)") &&
   catalogueSource.includes("closeGame();") &&
-  !catalogueSource.includes("screen.orientation.lock('landscape')") &&
-  !catalogueSource.includes("force-landscape") &&
+  !catalogueSource.includes("screen.orientation.lock('portrait')") &&
+  !catalogueSource.includes("enterMobilePortrait") &&
+  !catalogueSource.includes("force-portrait") &&
   !catalogueSource.includes("rotate(90deg)!important") &&
   !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('TRY LANDSCAPE') &&
   !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('Please rotate your device');
