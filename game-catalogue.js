@@ -30,9 +30,10 @@
   score:'SCORE'
  }
 };
+ catalogue.midnightmischief={title:'Midnight Mischief',icon:'MM',sub:'STEALTH / HEIST',help:'Guide Milo through 50 stealth missions across five districts. Avoid guard patrols, dogs, security cameras and sensors; collect the required loot, use hiding places and gadgets, then reach the escape point. The website difficulty selector maps Easy, Medium and Hard to the game’s native Easy, Normal and Hard settings.',keys:['W A S D / ARROWS','SHIFT: RUN','SPACE: HIDE','E: INTERACT','Q: GADGET','F: WHISTLE','R: DASH','TOUCH CONTROLS'],score:'LOOT'};
  const guideData = {
   "2048": {
-    "order": 13,
+    "order": 14,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -125,7 +126,7 @@
     "tips": "Follow one cup at a time instead of trying to track every movement at once. Keep your eyes on its position during each swap and re-establish its location if the movement becomes fast. Start with the low level to learn the motion before increasing the shuffle speed."
   },
   "mines": {
-    "order": 9,
+    "order": 10,
     "anchor": "minefield",
     "category": "LOGIC",
     "tag": "CLICK · RIGHT-CLICK FLAG",
@@ -138,7 +139,7 @@
     "tips": "Read a number together with the covered squares around it. If a one touches exactly one unopened square, that square must contain a mine; mark it. If all mines indicated by a number are already flagged, its other covered neighbours are safe. Avoid guessing when another clue can resolve the area."
   },
   "word": {
-    "order": 11,
+    "order": 12,
     "anchor": "word-scramble",
     "category": "WORD PUZZLE",
     "tag": "TYPE · ENTER · 60 SECONDS",
@@ -151,7 +152,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 12,
+    "order": 13,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -164,7 +165,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 14,
+    "order": 15,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -177,7 +178,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 15,
+    "order": 16,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -190,7 +191,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 16,
+    "order": 17,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -220,7 +221,7 @@
     "tips": "Use short taps when you need quick attacks and charge only when you have enough space to commit to a heavier move. GUARD is context-sensitive: a quick tap dodges, while a full hold blocks. Save energy for a clear Tornado Kick opening; the move costs 45 energy. Avoid repeatedly attacking into an active block, and use jumps and dodges to change your timing."
   },
   "targettap": {
-    "order": 10,
+    "order": 11,
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
@@ -275,6 +276,24 @@
   ];
   guideData.rift.tips='Use the landscape view to see more of the route ahead. Keep the next platform and hazard in view before jumping. Save SLIDE for low barriers and snow slides, use FIRE when enemies block the route, and collect the displayed shard requirement before reaching each portal. Every level grants three lives.';
  }
+ guideData.midnightmischief = {
+  order: 9,
+  anchor: 'midnight-mischief',
+  category: 'STEALTH HEIST',
+  tag: 'WASD · SHIFT · SPACE · E · Q · F · R · TOUCH',
+  objective: 'Guide Milo through five districts and 50 stealth missions. Avoid or distract guards, dogs and security systems, collect each mission’s required loot, and reach the green escape point without being caught. The districts progress from Maplewood Neighborhood and Downtown District through Grand Estates and Industrial Harbor to the Secret Research Facility.',
+  howToPlay: [
+    'Choose a mission from the district and mission selection screens. Early missions introduce movement, hiding, loot and escape; later districts add more cameras, doors, sensors and tougher patrols.',
+    'Move with W, A, S, D or the arrow keys. Use the virtual joystick and on-screen action buttons on touch devices.',
+    'Hold Shift to run. Running covers ground faster but can attract attention; use slower movement when guards are close.',
+    'Press Space to hide in a nearby hiding place. Leave hiding when the patrol route is clear.',
+    'Press E to interact with nearby objects, doors, hiding places and mission items when the prompt appears.',
+    'Use Q for the selected gadget, F to whistle and lure nearby enemies, and R to dash when you need a quick reposition.',
+    'Collect all required mission loot to unlock the green escape point, then reach it to complete the mission. Optional loot can improve the result.',
+    'The website difficulty selector offers Easy, Medium and Hard, mapped to the original game’s Easy, Normal and Hard settings. The native game menu, mission progression, upgrades and save data remain intact.'
+  ],
+  tips: 'Study patrol routes before crossing an exposed area. Use furniture and hiding spaces to break sightlines, and deploy the Wind-Up Mouse or another gadget to draw guards away from a route. Cameras and sensors can expose a direct approach, so look for alternate paths. Sprint and dash are useful for short escapes but can create noise; use them deliberately. Secure the required loot before heading to the green escape point.'
+ };
  Object.keys(guideData).forEach(function(id){
   if(catalogue[id]) catalogue[id].guide=guideData[id];
  });
@@ -282,5 +301,293 @@
  root.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT=6;
  root.ONLINE_GAMES_GUIDE_LIST_LIMIT=16;
  root.ONLINE_GAMES_CATALOGUE=catalogue;
+ /* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */
+(function(){
+ 'use strict';
+ if(typeof document==='undefined')return;
+ const grid=document.querySelector('#gameGrid');
+ if(!grid||grid.querySelector('.game-card[data-id="midnightmischief"]'))return;
+ const card=document.createElement('article');
+ card.className='game-card';
+ card.dataset.id='midnightmischief';
+ card.dataset.category='Stealth';
+ card.dataset.name='Midnight Mischief';
+ card.setAttribute('role','button');
+ card.setAttribute('tabindex','0');
+ card.setAttribute('aria-label','Play Midnight Mischief');
+ card.innerHTML='<div class="game-art" style="background:#101725;position:relative"><span class="art-badge" style="z-index:2;padding:5px 7px;background:rgba(8,12,22,.78);color:#f8fafc">09 / STEALTH</span><img src="https://cdn.creativeclaw.co/u/9335d228/images/b583c658-6ca8-4f48-9a22-06079c8f9f3e.jpg" alt="Midnight Mischief game artwork" style="display:block;width:100%;height:100%;object-fit:cover"><span class="art-play" style="z-index:2;padding:5px 7px;background:rgba(8,12,22,.78);color:#f8fafc">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Midnight Mischief</span><span class="game-type">STEALTH / HEIST</span></div><p class="game-desc">Sneak through five districts and complete 50 heist missions as Milo.</p><div class="game-meta"><span class="difficulty">50 MISSIONS / 5 DISTRICTS</span><span class="launch">PLAY ↗</span></div></div>';
+ const rift=grid.querySelector('.game-card[data-id="rift"]');
+ if(rift)rift.insertAdjacentElement('afterend',card);else grid.appendChild(card);
+ Array.from(grid.querySelectorAll('.game-card[data-id] .art-badge')).forEach(function(badge,index){
+  badge.textContent=badge.textContent.replace(/^\s*\d+/,String(index+1).padStart(2,'0'));
+ });
+ let activeLayer=null;
+ function isTouchMobileDevice(){
+  const coarse=window.matchMedia?window.matchMedia('(pointer: coarse)').matches:('ontouchstart' in window);
+  const width=Number(screen.width)||window.innerWidth||0;
+  const height=Number(screen.height)||window.innerHeight||0;
+  return coarse&&Math.min(width,height)<=1000;
+ }
+ function deviceOrientation(){
+  const type=screen.orientation&&screen.orientation.type;
+  if(type)return type.indexOf('landscape')===0?'landscape':'portrait';
+  const width=Number(screen.width)||0;
+  const height=Number(screen.height)||0;
+  if(width&&height&&width!==height)return width>height?'landscape':'portrait';
+  if(window.matchMedia){
+   if(window.matchMedia('(orientation: landscape)').matches)return 'landscape';
+   if(window.matchMedia('(orientation: portrait)').matches)return 'portrait';
+  }
+  return 'unknown';
+ }
+ function installLandscapeStyles(){
+  if(document.getElementById('midnightMischiefLandscapeOnlyStyles'))return;
+  const style=document.createElement('style');
+  style.id='midnightMischiefLandscapeOnlyStyles';
+  style.textContent=
+   '#midnightMischiefOverlay.immersive-mobile{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;background:#000!important;touch-action:none!important}' +
+   '#midnightMischiefOverlay.immersive-mobile.orientation-pending .mm-stage{visibility:hidden!important}' +
+   '#midnightMischiefOverlay.immersive-mobile.portrait-blocked .mm-stage{visibility:hidden!important}' +
+   '@media screen and (orientation:portrait){#midnightMischiefOverlay.immersive-mobile .mm-stage{visibility:hidden!important}}' +
+   '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
+   '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}';
+  document.head.appendChild(style);
+ }
+ function requestLandscapeLock(){
+  try{
+   if(!screen.orientation||typeof screen.orientation.lock!=='function')return Promise.resolve(false);
+   return Promise.resolve(screen.orientation.lock('landscape')).then(function(){return true},function(){return false});
+  }catch(error){return Promise.resolve(false)}
+ }
+ function enterMobileLandscape(layer,closeGame,isClosed){
+  installLandscapeStyles();
+  let fullscreenRequest;
+  try{
+   if(document.fullscreenElement===layer)fullscreenRequest=Promise.resolve();
+   else if(typeof layer.requestFullscreen==='function'){
+    try{fullscreenRequest=layer.requestFullscreen({navigationUI:'hide'})}
+    catch(optionError){fullscreenRequest=layer.requestFullscreen()}
+   }else if(typeof layer.webkitRequestFullscreen==='function'){
+    layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve();
+   }else fullscreenRequest=Promise.reject(new Error('Fullscreen is unavailable'));
+  }catch(error){fullscreenRequest=Promise.reject(error)}
+  // Request landscape from the card tap, then retry after fullscreen if required.
+  const firstLockRequest=requestLandscapeLock();
+  Promise.resolve(fullscreenRequest).then(function(){
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(!fullscreenActive){
+    closeGame();
+    return false;
+   }
+   return Promise.resolve(firstLockRequest).then(function(locked){
+    return locked?true:requestLandscapeLock();
+   });
+  },function(){
+   closeGame();
+   return false;
+  }).then(function(){
+   if(isClosed()||!layer.isConnected)return;
+   // The game must not appear unless the device is in landscape fullscreen.
+   const current=deviceOrientation();
+   if(current!=='landscape'){
+    closeGame();
+    return;
+   }
+   layer.classList.remove('orientation-pending');
+   function handleOrientationChange(){
+    if(isClosed()||!layer.isConnected)return;
+    const next=deviceOrientation();
+    // Never render the game in portrait. Hide the stage immediately and
+    // reassert the native landscape lock until the device returns to landscape.
+    if(next==='portrait'){
+     layer.classList.add('portrait-blocked');
+     requestLandscapeLock();
+     return;
+    }
+    if(next==='landscape')layer.classList.remove('portrait-blocked');
+   }
+   window.addEventListener('orientationchange',handleOrientationChange,{passive:true});
+   if(screen.orientation&&typeof screen.orientation.addEventListener==='function'){
+    screen.orientation.addEventListener('change',handleOrientationChange);
+   }
+   layer.__midnightLandscapeOrientationCleanup=function(){
+    window.removeEventListener('orientationchange',handleOrientationChange);
+    if(screen.orientation&&typeof screen.orientation.removeEventListener==='function'){
+     screen.orientation.removeEventListener('change',handleOrientationChange);
+    }
+   };
+  });
+  return function(){
+   try{if(layer.__midnightLandscapeOrientationCleanup)layer.__midnightLandscapeOrientationCleanup()}catch(error){}
+   try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
+   if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function'){
+    try{const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(function(){})}catch(error){}
+   }else if(document.webkitFullscreenElement===layer&&typeof document.webkitExitFullscreen==='function'){
+    try{document.webkitExitFullscreen()}catch(error){}
+   }
+  };
+ }
+ function openLayer(){
+  if(activeLayer)return;
+  const mobileImmersive=isTouchMobileDevice();
+  const priorOverflow=document.body.style.overflow;
+  const layer=document.createElement('section');
+  layer.id='midnightMischiefOverlay';
+  layer.className=mobileImmersive?'immersive-mobile orientation-pending':'';
+  layer.setAttribute('role','dialog');
+  layer.setAttribute('aria-modal','true');
+  layer.setAttribute('aria-label','Midnight Mischief game');
+  const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
+  const viewportHeight=document.documentElement.clientHeight||window.innerHeight;
+  layer.style.cssText=mobileImmersive
+   ?'position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;z-index:2147482000;background:#000;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif'
+   :'position:fixed;left:0;top:0;right:auto;bottom:auto;width:'+viewportWidth+'px;height:'+viewportHeight+'px;max-width:'+viewportWidth+'px;z-index:2147482000;background:#0c1020;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif';
+  const header=document.createElement('header');
+  header.style.cssText='min-height:54px;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#111a2e;border-bottom:1px solid rgba(148,163,184,.25);flex:none';
+  const title=document.createElement('strong');title.textContent='MIDNIGHT MISCHIEF';title.style.cssText='font-size:13px;letter-spacing:.09em';
+  const status=document.createElement('span');status.textContent='SELECT DIFFICULTY';status.style.cssText='font-size:10px;color:#94a3b8;letter-spacing:.05em';
+  const spacer=document.createElement('span');spacer.style.cssText='flex:1';
+  const close=document.createElement('button');close.type='button';close.textContent='CLOSE ×';close.style.cssText='border:1px solid #64748b;background:#1e293b;color:#fff;border-radius:6px;padding:8px 12px;font:700 11px system-ui;cursor:pointer';
+  header.append(title,status,spacer,close);
+  const stage=document.createElement('div');stage.className='mm-stage';stage.style.cssText='position:relative;flex:1;min-height:0;min-width:0;max-width:100%;display:grid;place-items:center;overflow:hidden';
+  const picker=document.createElement('div');
+  picker.style.cssText=mobileImmersive
+   ?'width:min(430px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:0;padding:12px;background:#0c1020;text-align:center'
+   :'width:min(560px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 20px;background:#121c31;border:1px solid rgba(251,191,36,.25);border-radius:14px;text-align:center';
+  const heading=document.createElement('h2');heading.textContent='Choose your difficulty';heading.style.cssText=mobileImmersive?'display:none;margin:0;font-size:24px':'margin:0;font-size:24px';
+  const detail=document.createElement('p');detail.textContent='The original game menu and its 50 missions remain unchanged.';detail.style.cssText=mobileImmersive?'display:none;margin:0;color:#aebbd0;font-size:13px;line-height:1.5':'margin:0;color:#aebbd0;font-size:13px;line-height:1.5';
+  const choices=document.createElement('div');choices.style.cssText=mobileImmersive?'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(560px,100%)':'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%';
+  const gameFrame=document.createElement('iframe');gameFrame.className='mm-game-frame';gameFrame.title='Midnight Mischief — original game';gameFrame.allow='autoplay; fullscreen; gamepad; orientation-lock';gameFrame.allowFullscreen=true;gameFrame.style.cssText='display:none;width:100%;max-width:100%;min-width:0;height:100%;min-height:0;border:0;background:#000';
+  const options=[['easy','EASY'],['medium','MEDIUM'],['hard','HARD']];
+  options.forEach(function(option){
+   const button=document.createElement('button');button.type='button';button.textContent=option[1];button.style.cssText='min-height:54px;border:1px solid #52617a;background:#1b2a43;color:#fff;border-radius:8px;font:700 13px system-ui;cursor:pointer';
+   button.addEventListener('click',function(){
+    if(layer.classList.contains('orientation-pending'))return;
+    if(status)status.textContent=option[1]+' / LOADING';
+    picker.style.display='none';gameFrame.style.display='block';
+    gameFrame.src='/midnight-mischief/index.html?difficulty='+option[0];
+   });
+   choices.appendChild(button);
+  });
+  picker.append(heading,detail,choices);stage.append(picker,gameFrame);
+  if(mobileImmersive)layer.append(stage);else layer.append(header,stage);
+  document.body.appendChild(layer);document.body.style.overflow='hidden';
+  let lastScreen='';let closed=false;let resultStatusUntil=0;
+  let orientationCleanup=function(){};
+  if(mobileImmersive)orientationCleanup=enterMobileLandscape(layer,function(){closeLayer(false)},function(){return closed});
+  const poll=mobileImmersive?0:window.setInterval(function(){
+   if(Date.now()<resultStatusUntil)return;
+   try{
+    const state=gameFrame.contentWindow&&gameFrame.contentWindow.game&&gameFrame.contentWindow.game.state;
+    if(!state)return;
+    const mission=Math.max(1,Math.floor(Number(state.missionId)||1));
+    if(state.screen==='playing')status.textContent='MISSION '+mission+' / PLAYING';
+    else if(state.screen==='gameover')status.textContent='MISSION '+mission+' / CAPTURED';
+    else if(lastScreen==='playing'&&state.screen==='title')status.textContent='MISSION '+mission+' / COMPLETE';
+    else status.textContent='READY / MISSION '+mission;
+    lastScreen=String(state.screen||'');
+   }catch(error){}
+  },700);
+  const onMessage=function(event){
+   if(event.origin!==window.location.origin||event.source!==gameFrame.contentWindow||!event.data||event.data.game!=='midnight-mischief'||event.data.type!=='MIDNIGHT_MISCHIEF_RESULT')return;
+   const stats=event.data.stats||{};
+   const mission=Math.max(1,Math.floor(Number(stats.missionId)||1));
+   const loot=Math.max(0,Math.floor(Number(stats.lootCash)||0));
+   if(status)status.textContent=(event.data.won?'MISSION '+mission+' COMPLETE / LOOT ':'MISSION '+mission+' FAILED / LOOT ')+loot;
+   resultStatusUntil=Date.now()+5000;
+  };
+  window.addEventListener('message',onMessage);
+  let historyPushed=false;
+  try{window.history.pushState(Object.assign({},history.state||{},{__midnightMischiefOverlay:true}),'',location.href);historyPushed=true}catch(error){}
+  let exitPromptOpen=false;
+  let ignorePopstateUntil=0;
+  function ensureHistoryGuard(){
+   try{
+    if(!window.history.state||window.history.state.__midnightMischiefOverlay!==true){
+     window.history.pushState(Object.assign({},window.history.state||{},{__midnightMischiefOverlay:true}),'',location.href);
+     historyPushed=true;
+    }
+   }catch(error){}
+  }
+  function restoreLandscapeFullscreen(){
+   if(!mobileImmersive||closed)return;
+   let fullscreenRequest=Promise.resolve();
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(!fullscreenActive){
+    try{
+     if(typeof layer.requestFullscreen==='function')fullscreenRequest=layer.requestFullscreen({navigationUI:'hide'});
+     else if(typeof layer.webkitRequestFullscreen==='function'){layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve()}
+    }catch(error){fullscreenRequest=Promise.reject(error)}
+   }
+   Promise.resolve(fullscreenRequest).then(function(){
+    if(!closed)requestLandscapeLock();
+   },function(){
+    // Keep the game surface hidden if fullscreen cannot be restored.
+   });
+  }
+  function askToExit(source){
+   if(closed||exitPromptOpen)return;
+   if(source==='popstate'&&Date.now()<ignorePopstateUntil){
+    ignorePopstateUntil=0;
+    ensureHistoryGuard();
+    restoreLandscapeFullscreen();
+    return;
+   }
+   exitPromptOpen=true;
+   let accepted=false;
+   try{accepted=window.confirm('Do you want to exit Midnight Mischief?')}catch(error){}
+   exitPromptOpen=false;
+   if(accepted){
+    const historyEntryStillActive=!!(window.history.state&&window.history.state.__midnightMischiefOverlay===true);
+    closeLayer(!historyEntryStillActive);
+   }else{
+    if(source==='fullscreen')ignorePopstateUntil=Date.now()+900;
+    ensureHistoryGuard();
+    restoreLandscapeFullscreen();
+   }
+  }
+  function closeLayer(fromHistory){
+   if(closed)return;closed=true;window.clearInterval(poll);window.removeEventListener('message',onMessage);
+   orientationCleanup();
+   try{gameFrame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
+   gameFrame.src='about:blank';layer.remove();document.body.style.overflow=priorOverflow;activeLayer=null;
+   window.removeEventListener('popstate',onPopState);
+   document.removeEventListener('fullscreenchange',onFullscreenChange);
+   document.removeEventListener('webkitfullscreenchange',onFullscreenChange);
+   layer.removeEventListener('keydown',onLayerKeyDown);
+   if(historyPushed&&!fromHistory)try{window.history.back()}catch(error){}
+  }
+  function onPopState(){askToExit('popstate')}
+  function onFullscreenChange(){
+   if(closed||exitPromptOpen)return;
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(mobileImmersive&&!fullscreenActive)askToExit('fullscreen');
+  }
+  function onLayerKeyDown(event){
+   if(event.key==='Escape'||event.key==='Backspace'){
+    event.preventDefault();
+    askToExit('keyboard');
+   }
+  }
+  window.addEventListener('popstate',onPopState);
+  document.addEventListener('fullscreenchange',onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+  close.addEventListener('click',function(){askToExit('button')});
+  layer.addEventListener('keydown',onLayerKeyDown);
+  activeLayer={close:closeLayer};if(!mobileImmersive)close.focus();
+ }
+ function intercept(event){
+  const target=event.target&&event.target.closest?event.target.closest('.game-card[data-id="midnightmischief"]'):null;
+  if(!target)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();openLayer();
+ }
+ document.addEventListener('click',intercept,true);
+ document.addEventListener('keydown',function(event){
+  if((event.key==='Enter'||event.key===' ')&&event.target&&event.target.closest&&event.target.closest('.game-card[data-id="midnightmischief"]')){
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();openLayer();
+  }
+ },true);
+})();
+ /* end Midnight Mischief site launcher */
  if(typeof module!=='undefined'&&module.exports) module.exports=catalogue;
 })(typeof window!=='undefined'?window:globalThis);
