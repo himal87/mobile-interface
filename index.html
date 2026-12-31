@@ -1105,6 +1105,85 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 }
 </style>
   <link rel="stylesheet" href="/mobile-responsive.css?v=phone-only-20261219">
+<style id="rift-runner-landscape-immersive">
+/* Rift Runner: use the full landscape viewport for the game. Host controls
+   retract completely and become a temporary overlay after a downward swipe. */
+@media (orientation:landscape) and (hover:none) and (pointer:coarse) {
+ #gameModal.rift-landscape-fullscreen{
+  position:fixed!important;inset:0!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+  overflow:hidden!important;background:#050b12!important;z-index:2147483000!important;
+ }
+ .game-window.rift-landscape-fullscreen{
+  position:relative!important;display:block!important;flex:1 1 auto!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;background:#050b12!important;
+  box-shadow:none!important;animation:none!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-window-head{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  z-index:90!important;min-height:46px!important;padding:6px 12px!important;
+  border:0!important;border-bottom:1px solid rgba(132,194,224,.25)!important;
+  background:rgba(4,12,22,.93)!important;color:#f4f8ff!important;
+  transform:translateY(-115%)!important;opacity:0!important;
+  pointer-events:none!important;transition:transform .22s ease,opacity .18s ease!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-window-title h2,
+ .game-window.rift-landscape-fullscreen .game-window-title p{color:#f4f8ff!important}
+ .game-window.rift-landscape-fullscreen .game-window-title .mini-icon{
+  background:#18384d!important;color:#e8faff!important;border:1px solid rgba(96,220,255,.45)!important;
+ }
+ .game-window.rift-landscape-fullscreen .close-game,
+ .game-window.rift-landscape-fullscreen .fullscreen-game{
+  color:#f4f8ff!important;border-color:rgba(170,216,238,.45)!important;
+  background:rgba(18,39,57,.88)!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-window-body{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  padding:0!important;overflow:hidden!important;background:#050b12!important;
+ }
+ .game-window.rift-landscape-fullscreen .play-area{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-hud{
+  position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 52px)!important;
+  left:10px!important;right:10px!important;z-index:85!important;
+  display:flex!important;gap:6px!important;width:auto!important;margin:0!important;
+  transform:translateY(-145%)!important;opacity:0!important;pointer-events:none!important;
+  transition:transform .22s ease,opacity .18s ease!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-hud .hud-box{
+  min-width:0!important;padding:5px 8px!important;
+  border:1px solid rgba(138,198,226,.34)!important;
+  background:rgba(4,13,24,.9)!important;color:#f4f8ff!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-hud .hud-label{color:#b9d5e6!important}
+ .game-window.rift-landscape-fullscreen .game-hud .hud-value{color:#fff!important;margin-top:2px!important}
+ .game-window.rift-landscape-fullscreen .game-content{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;background:#050b12!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-content iframe{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;background:#050b12!important;
+ }
+ .game-window.rift-landscape-fullscreen .game-help{display:none!important}
+ .game-window.rift-landscape-fullscreen.rift-chrome-visible .game-window-head{
+  transform:translateY(0)!important;opacity:1!important;pointer-events:auto!important;
+ }
+ .game-window.rift-landscape-fullscreen.rift-chrome-visible .game-hud{
+  transform:translateY(0)!important;opacity:1!important;pointer-events:auto!important;
+ }
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1810,7 +1889,22 @@ function showMobileFullscreenHint(copy){
 }
 function setFullscreenChromeVisible(visible){
  if(fullscreenChromeTimer){clearTimeout(fullscreenChromeTimer);fullscreenChromeTimer=null;}
- if(!isPhoneViewport()){gameWindow.classList.remove('fullscreen-chrome-hidden');return;}
+ if(!isPhoneViewport()){
+  gameWindow.classList.remove('fullscreen-chrome-hidden','rift-chrome-visible');
+  return;
+ }
+ if(activeGame==='rift'&&gameFullscreenActive&&isTouchDeviceViewport()){
+  gameWindow.classList.toggle('rift-chrome-visible',!!visible);
+  gameWindow.classList.remove('fullscreen-chrome-hidden');
+  if(visible){
+   fullscreenChromeTimer=setTimeout(()=>{
+    if(activeGame==='rift'&&gameFullscreenActive)gameWindow.classList.remove('rift-chrome-visible');
+    fullscreenChromeTimer=null;
+   },3200);
+  }
+  return;
+ }
+ gameWindow.classList.remove('rift-chrome-visible');
  gameWindow.classList.toggle('fullscreen-chrome-hidden',!visible);
  if(visible&&gameFullscreenActive&&(activeGame==='ludo'||activeGame==='tic')){
   fullscreenChromeTimer=setTimeout(()=>{
@@ -1844,8 +1938,17 @@ function syncGameFullscreenButton(){
  if(gameFullscreenActive&&!active){gameFullscreenJustExited=true;setTimeout(()=>{gameFullscreenJustExited=false},450);}
  gameFullscreenActive=active;
  gameWindow.classList.toggle('game-is-fullscreen',isPhoneViewport()&&active);
- if(active&&isPhoneViewport()&&(activeGame==='ludo'||activeGame==='tic'))setFullscreenChromeVisible(true);
- else{if(fullscreenChromeTimer)clearTimeout(fullscreenChromeTimer);fullscreenChromeTimer=null;gameWindow.classList.remove('fullscreen-chrome-hidden');}
+ const riftLandscapeFullscreen=!!(active&&isPhoneViewport()&&isTouchDeviceViewport()&&activeGame==='rift');
+ gameWindow.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen);
+ modal.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen);
+ if(riftLandscapeFullscreen){
+  setFullscreenChromeVisible(false);
+ }else{
+  if(fullscreenChromeTimer)clearTimeout(fullscreenChromeTimer);
+  fullscreenChromeTimer=null;
+  gameWindow.classList.remove('fullscreen-chrome-hidden','rift-chrome-visible');
+  if(active&&isPhoneViewport()&&(activeGame==='ludo'||activeGame==='tic'))setFullscreenChromeVisible(true);
+ }
  const embeddedFrame=gameWindow.querySelector('.game-content iframe');
  if(isPhoneViewport()&&embeddedFrame&&embeddedFrame.contentWindow)embeddedFrame.contentWindow.postMessage({type:'himal-game-fullscreen',active,game:activeGame},location.origin);
  if(!active&&screen.orientation&&typeof screen.orientation.unlock==='function'){try{screen.orientation.unlock()}catch(error){}}
@@ -4462,6 +4565,8 @@ function renderRiftRunner(){
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
   const data=event.data;if(!data||data.channel!=='himal-arcade-rift-runner')return;
+  if(data.action==='chrome-reveal'){if(activeGame==='rift'&&gameFullscreenActive)setFullscreenChromeVisible(true);return;}
+  if(data.action==='chrome-hide'){if(activeGame==='rift'&&gameFullscreenActive)setFullscreenChromeVisible(false);return;}
   if(data.action==='score'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);}
   else if(data.action==='state'){if(data.screen==='paused')setStatus('PAUSED');else if(data.screen==='level_complete')setStatus('LEVEL COMPLETE');else if(data.stage)setStatus('WORLD '+data.stage+' / PLAYING');if(data.level&&data.screen==='playing')say('Entering '+String(data.level)+'. Collect the required rift shards to unlock the portal.');}
   else if(data.action==='run-start'){cancelAutoRestart();resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;setStatus('WORLD 1 / PLAYING');say('New Rift Runner run started. Collect at least five shards to open each portal.');}
