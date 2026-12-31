@@ -116,7 +116,7 @@ const levels={easy:{hardness:60,think:30,aggression:.42,defence:.10,speed:1.05,d
 const phoneViewport=window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)));
 let config=levels[initialLevel],W=900,H=520,dpr=1,floor=430,active=false,ended=false,last=0,raf=0,accumulator=0,shake=0,round=1,score=[0,0],particles=[],keys=Object.create(null),sound=true,audio=null,mouseTargetX=null,introGrace=0,p1,p2;
 levelSel.value=initialLevel;levelSel.addEventListener('change',()=>{config=levels[levelSel.value];roundText.textContent=phoneViewport?'LEVEL UPDATED':'CPU · '+config.hardness+'% HARDNESS'});
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;floor=phoneViewport?(landscapePhone?H-52:H-66):H-66;if(p1&&p1.ground)p1.y=floor;if(p2&&p2.ground)p2.y=floor;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;floor=phoneViewport?(landscapePhone?H-52:H-22):H-66;if(p1&&p1.ground)p1.y=floor;if(p2&&p2.ground)p2.y=floor;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,80));if('ResizeObserver'in window){const arenaResizeObserver=new ResizeObserver(resize);arenaResizeObserver.observe(canvas.parentElement)}resize();
 function audioTone(freq,dur,wave,vol,slide){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=wave||'sine';o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.04,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
 function fx(kind){if(kind==='swing'){audioTone(260,.16,'sawtooth',.055,-180);audioTone(520,.08,'triangle',.035,-260)}else if(kind==='hit'){audioTone(58,.25,'sine',.15,-30);audioTone(118,.18,'square',.08,-75);audioTone(410,.07,'triangle',.04,-260)}else if(kind==='block'){audioTone(170,.16,'square',.09,-100);audioTone(720,.12,'triangle',.05,-360)}else if(kind==='jump'){audioTone(180,.15,'triangle',.05,260)}else if(kind==='special'){audioTone(48,.4,'sawtooth',.14,760);audioTone(95,.35,'sine',.1,-45)}}
@@ -124,7 +124,7 @@ function syncSoundButton(){const button=document.getElementById('sound');button.
 function fighter(x,color,dir,id){return{id:id,color:color,x:x,y:floor,vx:0,vy:0,dir:dir,hp:100,energy:0,ground:true,block:false,parryWindow:0,dodge:0,dodgeCd:0,stun:0,attack:null,attackCd:0,queuedAttack:null,hitFlash:0,aiClock:0,aiWait:0,aiJumpCd:0,specialCd:0,comboStep:0,anim:0,damageFlash:0}}
 function reset(){p1=fighter(W*.27,'#258cff',1,1);p2=fighter(W*.73,'#ff303f',-1,2);particles=[];shake=0;introGrace=phoneViewport?16:90;ended=false;active=true;hpBars.forEach(x=>x.style.width='100%');energyBars.forEach(x=>x.style.width='0%');roundText.textContent='ROUND '+round+' · '+(phoneViewport?(mode==='2p'?'LOCAL MATCH':'CPU MATCH'):(mode==='2p'?'LOCAL TWO PLAYER':'CPU · '+config.hardness+'% HARDNESS'))}
 function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*5;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:18+Math.random()*15,color:color,size:2+Math.random()*3})}}
-function move(f,dir,speed){f.vx+=dir*speed;const cap=phoneViewport?13.8:8;f.vx=Math.max(-cap,Math.min(cap,f.vx))}
+function move(f,dir,speed){f.vx+=dir*speed;const cap=phoneViewport?18:8;f.vx=Math.max(-cap,Math.min(cap,f.vx))}
 function beginAttack(f,type){
   if(!active||ended||f.stun>0)return;
   if(type==='special'){
@@ -159,7 +159,7 @@ function attackHit(f,op){
 }
 function playerInput(){
   const keyboardDir=(keys.d?1:0)-(keys.a?1:0);
-  if(keyboardDir){mouseTargetX=null;move(p1,keyboardDir,phoneViewport?6.2:1.7)}
+  if(keyboardDir){mouseTargetX=null;move(p1,keyboardDir,phoneViewport?10.5:1.7)}
   else if(mouseTargetX!==null){const delta=mouseTargetX-p1.x;if(Math.abs(delta)<(phoneViewport?.8:2)){p1.x=mouseTargetX;mouseTargetX=null;p1.vx=0}else{p1.x+=delta*(phoneViewport?.84:.28);p1.vx=0}}
   setBlock(p1,!!keys.s);
   if(mode==='2p'){if(keys.arrowleft)move(p2,-1,phoneViewport?2.25:1.7);if(keys.arrowright)move(p2,1,phoneViewport?2.25:1.7);setBlock(p2,!!keys.arrowdown)}
@@ -354,7 +354,7 @@ if(f.block){
 }
 ctx.restore();
 }
-function draw(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-10,-10,W+20,H+20);if(phoneViewport&&window.innerHeight>window.innerWidth)ctx.translate(0,H*.16);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#142b3b');bg.addColorStop(1,'#08121c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+function draw(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-10,-10,W+20,H+20);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#142b3b');bg.addColorStop(1,'#08121c');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){const x=W*(i+1)/8;const gl=ctx.createRadialGradient(x,65,1,x,65,95);gl.addColorStop(0,'rgba(77,188,220,.18)');gl.addColorStop(1,'rgba(77,188,220,0)');ctx.fillStyle=gl;ctx.fillRect(x-95,0,190,170)}
 ctx.fillStyle='#122a3b';ctx.fillRect(0,floor+4,W,H-floor);ctx.fillStyle='#34576b';ctx.fillRect(0,floor+2,W,3);ctx.strokeStyle='rgba(119,172,199,.18)';ctx.lineWidth=1;for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,floor+5);ctx.lineTo(x,H);ctx.stroke()}for(let x=0;x<W;x+=90){ctx.beginPath();ctx.moveTo(W/2,floor+5);ctx.lineTo(x,H);ctx.stroke()}
 ctx.strokeStyle='rgba(130,190,215,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,floor);ctx.stroke();drawFighter(p1);drawFighter(p2);
