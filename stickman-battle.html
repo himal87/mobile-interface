@@ -70,7 +70,7 @@
   /* Keep controls below the health bars, leaving the bottom half open for fighters. */
   .centerHud { display:none; }
   .touch-controls {
-    top:50px; bottom:auto; padding:4px 5px 3px;
+    top:auto; bottom:0; padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px));
     gap:5px; align-items:center;
     background:linear-gradient(180deg,rgba(5,12,20,.82),rgba(5,12,20,.52),rgba(5,12,20,0));
   }
@@ -116,7 +116,7 @@ const levels={easy:{hardness:60,think:30,aggression:.42,defence:.10,speed:1.05,d
 const phoneViewport=window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)));
 let config=levels[initialLevel],W=900,H=520,dpr=1,floor=430,active=false,ended=false,last=0,raf=0,accumulator=0,shake=0,round=1,score=[0,0],particles=[],keys=Object.create(null),sound=true,audio=null,mouseTargetX=null,introGrace=0,p1,p2;
 levelSel.value=initialLevel;levelSel.addEventListener('change',()=>{config=levels[levelSel.value];roundText.textContent=phoneViewport?'LEVEL UPDATED':'CPU · '+config.hardness+'% HARDNESS'});
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;floor=phoneViewport?(landscapePhone?H-52:H-22):H-66;if(p1&&p1.ground)p1.y=floor;if(p2&&p2.ground)p2.y=floor;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,phoneViewport?1:2);W=Math.max(320,r.width);H=Math.max(260,r.height);const landscapePhone=phoneViewport&&window.innerWidth>window.innerHeight;floor=phoneViewport?(landscapePhone?H-52:H-48):H-66;if(p1&&p1.ground)p1.y=floor;if(p2&&p2.ground)p2.y=floor;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,80));if('ResizeObserver'in window){const arenaResizeObserver=new ResizeObserver(resize);arenaResizeObserver.observe(canvas.parentElement)}resize();
 function audioTone(freq,dur,wave,vol,slide){if(!sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=wave||'sine';o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.04,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
 function fx(kind){if(kind==='swing'){audioTone(260,.16,'sawtooth',.055,-180);audioTone(520,.08,'triangle',.035,-260)}else if(kind==='hit'){audioTone(58,.25,'sine',.15,-30);audioTone(118,.18,'square',.08,-75);audioTone(410,.07,'triangle',.04,-260)}else if(kind==='block'){audioTone(170,.16,'square',.09,-100);audioTone(720,.12,'triangle',.05,-360)}else if(kind==='jump'){audioTone(180,.15,'triangle',.05,260)}else if(kind==='special'){audioTone(48,.4,'sawtooth',.14,760);audioTone(95,.35,'sine',.1,-45)}}
@@ -134,11 +134,12 @@ function beginAttack(f,type){
   }
   if(f.attack){if(f.id===1&&f.attack.frame>=f.attack.total-10)f.queuedAttack=type;return}
   if(f.attackCd>0)return;
-  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
+  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},roundkick:{total:30,hitFrames:[9,17],damage:9,range:142,knock:5.6,cool:22},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
   f.attack={type:type,frame:0,total:data.total,hitFrames:data.hitFrames,hitIndex:0,damage:data.damage,range:data.range,knock:data.knock};
   f.attackCd=data.cool;f.comboStep++;fx('swing');
 }
 function jump(f){if(f.ground&&active&&!ended&&f.stun<=0){f.vy=-Math.min(16.4,Math.max(15.2,H*.034));f.ground=false;fx('jump')}}
+function roundKick(f){if(!active||ended||f.stun>0)return;if(f.ground)jump(f);beginAttack(f,'roundkick')}
 function setBlock(f,on){if(on&&!f.block)f.parryWindow=9;f.block=on}
 function dodge(f,dir){if(!active||ended||f.stun>0||f.dodgeCd>0)return;f.dodge=13;f.dodgeCd=48;f.block=false;f.parryWindow=0;f.vx=dir*9.2;if(f.ground)f.vy=-2.2;burst(f.x,f.y-20,'#d8f6ff',5)}
 function attackHit(f,op){
@@ -146,7 +147,7 @@ function attackHit(f,op){
   while(a.hitIndex<a.hitFrames.length&&a.frame>a.hitFrames[a.hitIndex]+4)a.hitIndex++;
   if(a.hitIndex>=a.hitFrames.length||a.frame<a.hitFrames[a.hitIndex]||op.dodge>0)return;
   const dx=op.x-f.x,dist=Math.abs(dx);
-  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>(a.type==='kick'?158:112))return;
+  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='roundkick')?178:112))return;
   const blocked=op.block&&op.dir===-f.dir,perfect=blocked&&op.parryWindow>0;
   const dealt=perfect?0:blocked?Math.max(.5,a.damage*.2):a.damage*(f.id===2?config.damage:1);
   op.hp=Math.max(0,op.hp-dealt);op.hitFlash=perfect?7:11;op.impact=1;
@@ -250,7 +251,7 @@ ctx.shadowBlur=15;
 
 /* Thick limbs animate differently for running, jumping and kicking. */
 const stride=run*10;
-if(f.attack&&f.attack.type==='kick'){
+if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick')){
   const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
   segment(0,-31,-10+stride,-13-air*7,9);
   segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
@@ -266,7 +267,7 @@ if(f.attack&&f.attack.type==='kick'){
 /* Each strike has a distinct wind-up, extension and recovery pose. */
 const attackProgress=f.attack?f.attack.frame/f.attack.total:0;
 const extension=f.attack?Math.sin(Math.min(1,attackProgress*1.65)*Math.PI/2):0;
-if(f.block|| (f.attack&&f.attack.type==='kick')){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
+if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
 else if(f.attack){
   const reach=f.attack.type==='heavy'||f.attack.type==='special'?58:f.attack.type==='combo'?51:45;
   const lift=f.attack.type==='heavy'||f.attack.type==='special'?-7:f.attack.type==='combo'?-3:0;
@@ -367,7 +368,7 @@ function keydown(e){
   const k=e.key.toLowerCase();
   if(['a','d','w','s','f','j','k','l','e','shift','arrowleft','arrowright','arrowup','arrowdown','u','i','o','p'].includes(k))e.preventDefault();
   if(keys[k])return;keys[k]=true;
-  if(k==='w')jump(p1);if(k==='f')beginAttack(p1,'kick');if(k==='j')beginAttack(p1,'quick');if(k==='k')beginAttack(p1,'combo');if(k==='l')beginAttack(p1,'heavy');if(k==='e')beginAttack(p1,'special');
+  if(k==='w'){if(keys.f)roundKick(p1);else jump(p1)}if(k==='f'){if(keys.w)roundKick(p1);else beginAttack(p1,'kick')}if(k==='j')beginAttack(p1,'quick');if(k==='k')beginAttack(p1,'combo');if(k==='l')beginAttack(p1,'heavy');if(k==='e')beginAttack(p1,'special');
   if(k==='shift')dodge(p1,(keys.d?1:keys.a?-1:-p1.dir));
   if(mode==='2p'){if(k==='u')beginAttack(p2,'quick');if(k==='i')beginAttack(p2,'combo');if(k==='o')beginAttack(p2,'heavy');if(k==='p')beginAttack(p2,'kick');if(k==='arrowup')jump(p2)}
 }
@@ -390,9 +391,11 @@ function bindTouchAction(id,action){
   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,e=>{if(e)e.preventDefault();button.classList.remove('pressed')}));
 }
 bindTouchHold('touchLeft','a');bindTouchHold('touchRight','d');bindTouchHold('touchBlock','s');
-bindTouchAction('touchJump',()=>jump(p1));
+let touchJumpHeld=false,touchKickHeld=false,roundKickLatched=false;
+function bindJumpKick(id,which){const button=document.getElementById(id);if(!button)return;button.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||ended)return;try{button.setPointerCapture(e.pointerId)}catch(error){}if(which==='jump')touchJumpHeld=true;else touchKickHeld=true;button.classList.add('pressed');if(touchJumpHeld&&touchKickHeld&&!roundKickLatched){roundKickLatched=true;roundKick(p1)}else if(which==='jump')jump(p1);else beginAttack(p1,'kick')});const release=e=>{if(e)e.preventDefault();if(which==='jump')touchJumpHeld=false;else touchKickHeld=false;if(!touchJumpHeld||!touchKickHeld)roundKickLatched=false;button.classList.remove('pressed')};['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release))}
+bindJumpKick('touchJump','jump');
 bindTouchAction('touchQuick',()=>beginAttack(p1,'quick'));
-bindTouchAction('touchKick',()=>beginAttack(p1,'kick'));
+bindJumpKick('touchKick','kick');
 bindTouchAction('touchHeavy',()=>beginAttack(p1,'heavy'));
 bindTouchAction('touchDodge',()=>dodge(p1,keys.a?1:keys.d?-1:-p1.dir));
 bindTouchAction('touchForce',()=>beginAttack(p1,'special'));
