@@ -352,8 +352,23 @@
       if (sceneAssetsReady) finished = true;
     }
 
+    function showStartFailure(detail) {
+      if (finished) return;
+      finished = true;
+      status.hidden = false;
+      status.classList.add('is-error');
+      title.textContent = 'Rift Runner could not start';
+      message.textContent = detail || 'Level 1 did not enter the playing state. Reload the page; if it repeats, report this message.';
+    }
+
     window.addEventListener('rift-runner-assets-ready', markAssetsReady);
     window.addEventListener('rift-runner-scene-ready', completeBoot);
+    window.addEventListener('rift-runner-start-failed', (event) => {
+      const detail = event instanceof CustomEvent && typeof event.detail === 'string'
+        ? event.detail
+        : 'Level 1 did not enter the playing state. Reload the page; if it repeats, report this message.';
+      showStartFailure(detail);
+    });
 
     window.addEventListener('error', (event) => {
       if (!sceneAssetsReady && event.error) {
