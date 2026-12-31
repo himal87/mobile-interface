@@ -496,6 +496,7 @@
   let historyPushed=false;
   try{window.history.pushState(Object.assign({},history.state||{},{__midnightMischiefOverlay:true}),'',location.href);historyPushed=true}catch(error){}
   let exitPromptOpen=false;
+  let ignorePopstateUntil=0;
   function ensureHistoryGuard(){
    try{
     if(!window.history.state||window.history.state.__midnightMischiefOverlay!==true){
@@ -520,8 +521,14 @@
     // Keep the game surface hidden if fullscreen cannot be restored.
    });
   }
-  function askToExit(){
+  function askToExit(source){
    if(closed||exitPromptOpen)return;
+   if(source==='popstate'&&Date.now()<ignorePopstateUntil){
+    ignorePopstateUntil=0;
+    ensureHistoryGuard();
+    restoreLandscapeFullscreen();
+    return;
+   }
    exitPromptOpen=true;
    let accepted=false;
    try{accepted=window.confirm('Do you want to exit Midnight Mischief?')}catch(error){}
@@ -530,6 +537,7 @@
     const historyEntryStillActive=!!(window.history.state&&window.history.state.__midnightMischiefOverlay===true);
     closeLayer(!historyEntryStillActive);
    }else{
+    if(source==='fullscreen')ignorePopstateUntil=Date.now()+900;
     ensureHistoryGuard();
     restoreLandscapeFullscreen();
    }
@@ -545,22 +553,22 @@
    layer.removeEventListener('keydown',onLayerKeyDown);
    if(historyPushed&&!fromHistory)try{window.history.back()}catch(error){}
   }
-  function onPopState(){askToExit()}
+  function onPopState(){askToExit('popstate')}
   function onFullscreenChange(){
    if(closed||exitPromptOpen)return;
    const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
-   if(mobileImmersive&&!fullscreenActive)askToExit();
+   if(mobileImmersive&&!fullscreenActive)askToExit('fullscreen');
   }
   function onLayerKeyDown(event){
    if(event.key==='Escape'||event.key==='Backspace'){
     event.preventDefault();
-    askToExit();
+    askToExit('keyboard');
    }
   }
   window.addEventListener('popstate',onPopState);
   document.addEventListener('fullscreenchange',onFullscreenChange);
   document.addEventListener('webkitfullscreenchange',onFullscreenChange);
-  close.addEventListener('click',askToExit);
+  close.addEventListener('click',function(){askToExit('button')});
   layer.addEventListener('keydown',onLayerKeyDown);
   activeLayer={close:closeLayer};if(!mobileImmersive)close.focus();
  }
