@@ -32,7 +32,7 @@
 };
  const guideData = {
   "2048": {
-    "order": 12,
+    "order": 13,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -125,7 +125,7 @@
     "tips": "Follow one cup at a time instead of trying to track every movement at once. Keep your eyes on its position during each swap and re-establish its location if the movement becomes fast. Start with the low level to learn the motion before increasing the shuffle speed."
   },
   "mines": {
-    "order": 8,
+    "order": 9,
     "anchor": "minefield",
     "category": "LOGIC",
     "tag": "CLICK · RIGHT-CLICK FLAG",
@@ -138,7 +138,7 @@
     "tips": "Read a number together with the covered squares around it. If a one touches exactly one unopened square, that square must contain a mine; mark it. If all mines indicated by a number are already flagged, its other covered neighbours are safe. Avoid guessing when another clue can resolve the area."
   },
   "word": {
-    "order": 10,
+    "order": 11,
     "anchor": "word-scramble",
     "category": "WORD PUZZLE",
     "tag": "TYPE · ENTER · 60 SECONDS",
@@ -151,7 +151,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 11,
+    "order": 12,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -164,7 +164,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 13,
+    "order": 14,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -177,7 +177,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 14,
+    "order": 15,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -190,7 +190,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 15,
+    "order": 16,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -220,7 +220,7 @@
     "tips": "Use short taps when you need quick attacks and charge only when you have enough space to commit to a heavier move. GUARD is context-sensitive: a quick tap dodges, while a full hold blocks. Save energy for a clear Tornado Kick opening; the move costs 45 energy. Avoid repeatedly attacking into an active block, and use jumps and dodges to change your timing."
   },
   "targettap": {
-    "order": 9,
+    "order": 10,
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
@@ -235,7 +235,7 @@
     "tips": "Prioritise safe targets while keeping the red danger symbols in view. In Unlimited, the rising object density and speed become the main challenge; save your two lives by avoiding every danger target. The elapsed clock and hit counter keep running for the entire session."
   },
   "rift": {
-    "order": 16,
+    "order": 8,
     "anchor": "rift-runner",
     "category": "ADVENTURE PLATFORMER",
     "tag": "KEYBOARD · MOUSE · LANDSCAPE TOUCH",
