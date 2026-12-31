@@ -169,10 +169,28 @@ async function bootstrap(): Promise<void> {
       ui.setDifficultyVisual(diff);
     },
     onStart: () => {
-      if (!sceneReady) return;
-      audio.unlock();
-      gameScene.startCampaign(save.difficulty);
-      window.dispatchEvent(new Event('rift-runner-scene-ready'));
+      if (!sceneReady) {
+        window.dispatchEvent(new CustomEvent('rift-runner-start-failed', {
+          detail: 'The Phaser scene was not ready when the website requested Level 1.',
+        }));
+        return;
+      }
+      try {
+        // The website pauses the hidden preloaded iframe to save CPU. Resume
+        // Phaser before starting the campaign, or its render/update loop stays frozen.
+        if (!phaserGame) throw new Error('The Phaser game loop is not available yet.');
+        phaserGame.resume();
+        audio.unlock();
+        gameScene.startCampaign(save.difficulty);
+        const state = gameScene.getRuntimeState();
+        if (state.screen !== 'playing' || state.level !== 1) {
+          throw new Error('Level 1 did not enter the playing state after Phaser resumed.');
+        }
+        window.dispatchEvent(new Event('rift-runner-scene-ready'));
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : 'Level 1 could not be started.';
+        window.dispatchEvent(new CustomEvent('rift-runner-start-failed', { detail }));
+      }
     },
     onPause: () => {
       gameScene.pauseGame();
