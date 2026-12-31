@@ -185,7 +185,7 @@ export class RiftUI {
 
   public syncScreen(state: GameRuntimeState, levelName: string, progressPct: number, bossName?: string, bossPhase?: number): void {
     // HUD visibility
-    const showHud = state.screen === 'playing' || state.screen === 'paused';
+    const showHud = state.screen === 'playing' || state.screen === 'paused' || state.screen === 'level_complete';
     this.elHud.classList.toggle('hidden', !showHud);
 
     const showTouch =
