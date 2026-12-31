@@ -196,8 +196,8 @@ const midnightMischiefLandscapeOnly =
   catalogueSource.includes("rotate(90deg)!important") &&
   !catalogueSource.includes("addEventListener('orientationchange'") &&
   !catalogueSource.includes("addEventListener('resize',sync") &&
-  !catalogueSource.includes('TRY LANDSCAPE') &&
-  !catalogueSource.includes('Please rotate your device');
+  !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('TRY LANDSCAPE') &&
+  !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('Please rotate your device');
 
 const invalid = Object.entries(catalogue)
   .filter(([id, game]) => !game || !game.title || !game.help || !Array.isArray(game.keys))
@@ -446,6 +446,7 @@ const errors = [];
 // This catches syntax errors in the upload and moderation workflows as well as the guide page.
 for (const [file, html] of [
   ['index.html', indexHtml],
+  ['midnight-mischief/index.html', midnightMischiefPage],
   ['game-guides.html', guideHtml],
   ['rift-runner.html', riftRunnerHtml],
   ['upload.html', uploadHtml],
