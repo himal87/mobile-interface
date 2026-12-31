@@ -42,3 +42,44 @@ jobs:
           node-version: 20
       - name: Validate built-in games and guide coverage
         run: node scripts/validate-game-catalogue.js
+
+  # Temporary, isolated source-transfer helper. This runs only on the dedicated
+  # import branch and is removed after the Drive archive has been retrieved.
+  fetch-rift-runner-archive:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/fetch-rift-runner-drive-archive-20261231'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download public Google Drive archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://drive.usercontent.google.com/download?id=1cy5hVhmQYW70xWBEMgDRjhKQzanxaYW8&export=download&confirm=yes' \
+            --output rift-runner-source.zip
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archive = Path("rift-runner-source.zip")
+          if not zipfile.is_zipfile(archive):
+              raise SystemExit("Google Drive response is not a ZIP archive")
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              names = z.namelist()
+              top = {name.split("/")[0] for name in names if name}
+              required = {"assets", "dist", "src", "index.html", "LICENSES.txt", "styles.css"}
+              missing = required - top
+              if missing:
+                  raise SystemExit(f"Archive is missing expected entries: {sorted(missing)}")
+              print(f"Archive verified: {len(names)} entries, {archive.stat().st_size} bytes")
+              print("\\n".join(names[:100]))
+          PY
+      - name: Upload archive as a short-lived GitHub artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rift-runner-drive-source
+          path: rift-runner-source.zip
+          if-no-files-found: error
+          retention-days: 1
