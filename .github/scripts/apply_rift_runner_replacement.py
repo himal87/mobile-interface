@@ -410,6 +410,15 @@ const riftRunnerInputLifecycleIsComplete =
   indexHtml.includes("data.action==='result'");
 const riftRunnerSlotTenOrderIsComplete ='''
 validator = validator[:old_checks.start()] + new_checks + validator[old_checks.end():]
+obsolete_lifecycle = """const riftRunnerInputLifecycleIsComplete =
+  riftRunnerHtml.includes("c==='Enter'&&!e.repeat&&state==='between'") &&
+  riftRunnerHtml.includes('runFinished=false') &&
+  riftRunnerHtml.includes("if(runFinished||!['running','between'].includes(state))return;") &&
+  riftRunnerHtml.includes("notify('run-start'") &&
+  indexHtml.includes("data.action==='run-start'") &&
+  indexHtml.includes("resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;");
+"""
+validator = replace_once(validator, obsolete_lifecycle, "", "obsolete Rift Runner lifecycle validator")
 validator = replace_once(
     validator,
     "if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');",
