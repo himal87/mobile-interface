@@ -102,10 +102,17 @@
   window.addEventListener('message', function (event) {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
     var data = event.data;
-    if (!data || data.type !== 'himal-game-fullscreen') return;
+    if (!data) return;
+    if (data.type === 'himal-game-viewport') {
+      document.documentElement.style.setProperty('--himal-viewport-width', Math.max(1, Number(data.width) || window.innerWidth) + 'px');
+      document.documentElement.style.setProperty('--himal-viewport-height', Math.max(1, Number(data.height) || window.innerHeight) + 'px');
+      window.requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+      return;
+    }
+    if (data.type !== 'himal-game-fullscreen') return;
     document.documentElement.classList.toggle('host-fullscreen', !!data.active);
     document.body.classList.toggle('immersive-game', !!data.active);
-    window.dispatchEvent(new Event('resize'));
+    window.requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
   });
 
   if (embedded) {
