@@ -20,7 +20,7 @@
  reaction:{title:'Reaction Rush',icon:'RR',sub:'REFLEX / SPEED TEST',help:'Press START, wait for the panel to turn green, then click as fast as possible. Five rounds make your average.',keys:['MOUSE / TAP'],score:'BEST TIME'},
  word:{title:'Word Scramble',icon:'WS',sub:'PUZZLE / WORD GAME',help:'Unscramble the letters using the clue. Solve five words before the 60-second timer reaches zero.',keys:['TYPE','ENTER TO SUBMIT'],score:'POINTS'},
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
- stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
+ stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / DOJO DUEL',help:'Fight a best-of-three dojo duel against the CPU or another local player. Mobile: tap HIT or KICK for a quick attack; hold for 0.55 seconds to charge a heavy attack. Tap GUARD to dodge; hold to block. Use the dedicated TORNADO button when your energy is ready. Desktop: A/D move, W jump, J hit, F kick, S block, Shift dodge and K/Space Tornado Kick. Choose Easy, Medium or Hard against the CPU.',keys:['A / D MOVE','W JUMP','J HIT / HOLD HEAVY','F KICK / HOLD HEAVY','S GUARD','SHIFT DODGE','K / SPACE TORNADO','MOBILE TAP / HOLD'],score:'ROUNDS WON'},
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
  targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'},
  rift:{title:'Rift Runner',icon:'RR',sub:'ADVENTURE / PLATFORMER',help:'Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. The original canvas-drawn character is the only player renderer. A short left-click gives a small step left; hold the left mouse button to keep moving left. A short right-click gives a small step right; hold the right mouse button to keep moving right. While one direction is being held, clicking the opposite mouse button triggers an immediate jump without cancelling the held movement. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen to enter the next stage; clicking NEXT WORLD also works. Keyboard and mobile touch controls remain available. The Sound On/Off toggle sits at the top and starts enabled.',keys:['LEFT-CLICK: STEP LEFT / HOLD: MOVE LEFT','RIGHT-CLICK: STEP RIGHT / HOLD: MOVE RIGHT','OPPOSITE CLICK WHILE MOVING: JUMP','ENTER: NEXT WORLD AFTER CLEAR','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','TOUCH CONTROLS','3 WORLDS / 5 SHARDS EACH'],score:'SCORE'}
@@ -201,17 +201,18 @@
     "order": 16,
     "anchor": "stickman-battle",
     "category": "ACTION FIGHTER",
-    "tag": "A / D · MOUSE · KEYBOARD",
-    "objective": "Defeat the CPU opponent in the arena by reducing the opponent's health to zero while protecting your own fighter. Choose a difficulty before the fight begins: Easy (60%), Medium (80%) or Hard (100%).",
+    "tag": "TOUCH · KEYBOARD · CPU / 2P",
+    "objective": "Win a best-of-three dojo duel by defeating the CPU opponent or the other local player. Reduce the opposing fighter's health to zero while protecting your own. CPU matches offer Easy, Medium and Hard difficulties.",
     "howToPlay": [
-      "Press START FIGHT after choosing the CPU difficulty.",
-      "Move with A and D or move the mouse to guide your fighter horizontally.",
-      "Press W to jump and S to block or parry incoming attacks.",
-      "Use F to kick, J or left-click for a quick punch, K or middle-click for a combo, and L or right-click for a heavy strike.",
-      "Press Shift to dodge. Use E or the on-screen lightning button for Force Strike when energy is available.",
-      "Watch both health bars and your energy meter. The round ends when a fighter is defeated."
+      "Choose VS CPU or 2 PLAYERS. In CPU mode, select Easy, Medium or Hard, then press FIGHT.",
+      "On mobile, use LEFT and RIGHT to move and JUMP to leap. The combat controls stay along the bottom edge.",
+      "Tap HIT for a quick punch or hold it for 0.55 seconds to charge a heavy punch. Tap KICK for a normal kick or hold for a heavy kick.",
+      "Tap GUARD to dodge. Hold GUARD for 0.55 seconds to activate a block.",
+      "Build energy through combat. Press TORNADO to perform the jumping, rotating Tornado Kick when at least 45 energy is available.",
+      "On desktop, use A/D to move, W to jump, J to punch, F to kick, S to block, Shift to dodge and K or Space for Tornado Kick. In local two-player mode, Player 2 uses the arrow keys and U/I/O/P.",
+      "Win two rounds to take the match. A final Tornado Kick can trigger the cinematic wall-impact knockout."
     ],
-    "tips": "Avoid standing still in front of the opponent. Use block or dodge to defend, then counter with a quick attack or combo. Save Force Strike for a clear opening and watch the energy meter so you know when it is available."
+    "tips": "Use short taps when you need quick attacks and charge only when you have enough space to commit to a heavier move. GUARD is context-sensitive: a quick tap dodges, while a full hold blocks. Save energy for a clear Tornado Kick opening; the move costs 45 energy. Avoid repeatedly attacking into an active block, and use jumps and dodges to change your timing."
   },
   "targettap": {
     "order": 9,
