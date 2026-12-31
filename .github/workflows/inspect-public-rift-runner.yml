@@ -1,0 +1,86 @@
+name: Inspect public Rift Runner ZIP
+
+on:
+  push:
+    branches:
+      - inspect-rift-runner-drive-archive
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download public Drive archive using several methods
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q gdown requests
+          python - <<'PY'
+          import os, re, sys, zipfile, requests
+          from pathlib import Path
+
+          file_id = "1cy5hVhmQYW70xWBEMgDRjhKQzanxaYW8"
+          out = Path("rift-runner-source.zip")
+          urls = [
+              f"https://drive.google.com/uc?export=download&id={file_id}",
+              f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t",
+              f"https://drive.google.com/uc?export=download&confirm=t&id={file_id}",
+          ]
+          s = requests.Session()
+          s.headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"})
+          errors = []
+          for url in urls:
+              try:
+                  r = s.get(url, stream=True, timeout=90)
+                  token = next((v for k,v in r.cookies.items() if k.startswith("download_warning")), None)
+                  if token:
+                      r.close()
+                      r = s.get("https://drive.google.com/uc", params={"export":"download","id":file_id,"confirm":token}, stream=True, timeout=90)
+                  head = next(r.iter_content(8), b"")
+                  if head.startswith(b"PK"):
+                      with out.open("wb") as f:
+                          f.write(head)
+                          for chunk in r.iter_content(1024*1024):
+                              if chunk: f.write(chunk)
+                      r.close()
+                      break
+                  sample = head + next(r.iter_content(2048), b"")
+                  errors.append(f"{url}: HTTP {r.status_code}, type={r.headers.get('Content-Type')}, body={sample[:300]!r}")
+                  r.close()
+              except Exception as e:
+                  errors.append(f"{url}: {type(e).__name__}: {e}")
+          if not out.exists():
+              try:
+                  import subprocess
+                  subprocess.run([sys.executable, "-m", "gdown", file_id, "-O", str(out), "--retries", "3"], check=True, timeout=240)
+              except Exception as e:
+                  errors.append(f"gdown: {type(e).__name__}: {e}")
+          if not out.exists() or out.stat().st_size < 100:
+              print("\n".join(errors))
+              raise SystemExit("Could not retrieve a valid archive.")
+          if not zipfile.is_zipfile(out):
+              print("Downloaded bytes are not a ZIP:")
+              print(out.read_bytes()[:500])
+              raise SystemExit("Drive response was not a valid ZIP.")
+          with zipfile.ZipFile(out) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt member: {bad}")
+              names = z.namelist()
+          print(f"SUCCESS: downloaded {out.stat().st_size} bytes")
+          print("ARCHIVE CONTENTS:")
+          print("\n".join(names))
+          Path("archive-manifest.txt").write_text("\n".join(names), encoding="utf-8")
+          PY
+      - name: Upload archive for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: rift-runner-public-drive-zip
+          path: |
+            rift-runner-source.zip
+            archive-manifest.txt
+          if-no-files-found: error
+          retention-days: 1
