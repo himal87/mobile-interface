@@ -328,35 +328,37 @@
   const height=Number(screen.height)||window.innerHeight||0;
   return coarse&&Math.min(width,height)<=1000;
  }
- function deviceIsLandscape(){
+ function deviceOrientation(){
   const type=screen.orientation&&screen.orientation.type;
-  if(type)return type.indexOf('landscape')===0;
+  if(type)return type.indexOf('landscape')===0?'landscape':'portrait';
   const width=Number(screen.width)||0;
   const height=Number(screen.height)||0;
-  if(width&&height&&width!==height)return width>height;
-  return !!(window.matchMedia&&window.matchMedia('(orientation: landscape)').matches);
+  if(width&&height&&width!==height)return width>height?'landscape':'portrait';
+  if(window.matchMedia){
+   if(window.matchMedia('(orientation: landscape)').matches)return 'landscape';
+   if(window.matchMedia('(orientation: portrait)').matches)return 'portrait';
+  }
+  return 'unknown';
  }
- function installLandscapeStyles(){
-  if(document.getElementById('midnightMischiefLandscapeOnlyStyles'))return;
+ function installPortraitStyles(){
+  if(document.getElementById('midnightMischiefPortraitOnlyStyles'))return;
   const style=document.createElement('style');
-  style.id='midnightMischiefLandscapeOnlyStyles';
+  style.id='midnightMischiefPortraitOnlyStyles';
   style.textContent=
    '#midnightMischiefOverlay.immersive-mobile{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;background:#000!important;touch-action:none!important}' +
    '#midnightMischiefOverlay.immersive-mobile.orientation-pending .mm-stage{visibility:hidden!important}' +
    '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
-   '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
-   '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-stage{display:grid!important;place-items:center!important;position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;inset:auto!important;width:100vh!important;height:100vw!important;width:100svh!important;height:100svw!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;overflow:hidden!important}' +
-   '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:none!important;transform-origin:center center!important;box-sizing:border-box!important}';
+   '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}';
   document.head.appendChild(style);
  }
- function requestLandscapeLock(){
+ function requestPortraitLock(){
   try{
    if(!screen.orientation||typeof screen.orientation.lock!=='function')return Promise.resolve(false);
-   return Promise.resolve(screen.orientation.lock('landscape')).then(function(){return true},function(){return false});
+   return Promise.resolve(screen.orientation.lock('portrait')).then(function(){return true},function(){return false});
   }catch(error){return Promise.resolve(false)}
  }
- function enterMobileLandscape(layer,isClosed){
-  installLandscapeStyles();
+ function enterMobilePortrait(layer,closeGame,isClosed){
+  installPortraitStyles();
   let fullscreenRequest;
   try{
    if(document.fullscreenElement===layer)fullscreenRequest=Promise.resolve();
@@ -367,24 +369,48 @@
     layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve();
    }else fullscreenRequest=Promise.reject(new Error('Fullscreen is unavailable'));
   }catch(error){fullscreenRequest=Promise.reject(error)}
-  // Ask for orientation in the original card-tap gesture, then retry after
-  // fullscreen completes if the browser required fullscreen before locking.
-  const firstLockRequest=requestLandscapeLock();
+  // Request portrait orientation from the card-tap gesture; retry after
+  // fullscreen when the browser only permits locking in fullscreen.
+  const firstLockRequest=requestPortraitLock();
   Promise.resolve(fullscreenRequest).then(function(){
    return Promise.resolve(firstLockRequest).then(function(locked){
-    return locked?true:requestLandscapeLock();
+    return locked?true:requestPortraitLock();
    });
   },function(){
    return firstLockRequest;
-  }).then(function(nativeLandscapeLocked){
+  }).then(function(){
    if(isClosed()||!layer.isConnected)return;
-   // Choose the presentation once. Browser chrome can emit delayed viewport
-   // resize events; none of those events are allowed to change this mode.
-   const useCssLandscape=!nativeLandscapeLocked&&!deviceIsLandscape();
-   layer.classList.toggle('force-landscape',useCssLandscape);
+   // Never launch the game while the device is still in landscape.
+   const current=deviceOrientation();
+   if(current!=='portrait'){
+    closeGame();
+    return;
+   }
    layer.classList.remove('orientation-pending');
+   let lastOrientation='portrait';
+   function handleOrientationChange(){
+    if(isClosed()||!layer.isConnected)return;
+    const next=deviceOrientation();
+    // A landscape-to-portrait rotation closes the game immediately.
+    if(lastOrientation==='landscape'&&next==='portrait'){
+     closeGame();
+     return;
+    }
+    if(next!=='unknown')lastOrientation=next;
+   }
+   window.addEventListener('orientationchange',handleOrientationChange,{passive:true});
+   if(screen.orientation&&typeof screen.orientation.addEventListener==='function'){
+    screen.orientation.addEventListener('change',handleOrientationChange);
+   }
+   layer.__midnightPortraitOrientationCleanup=function(){
+    window.removeEventListener('orientationchange',handleOrientationChange);
+    if(screen.orientation&&typeof screen.orientation.removeEventListener==='function'){
+     screen.orientation.removeEventListener('change',handleOrientationChange);
+    }
+   };
   });
   return function(){
+   try{if(layer.__midnightPortraitOrientationCleanup)layer.__midnightPortraitOrientationCleanup()}catch(error){}
    try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(error){}
    if(document.fullscreenElement===layer&&typeof document.exitFullscreen==='function'){
     try{const exit=document.exitFullscreen();if(exit&&typeof exit.catch==='function')exit.catch(function(){})}catch(error){}
@@ -437,8 +463,8 @@
   if(mobileImmersive)layer.append(stage);else layer.append(header,stage);
   document.body.appendChild(layer);document.body.style.overflow='hidden';
   let lastScreen='';let closed=false;let resultStatusUntil=0;
-  let landscapeCleanup=function(){};
-  if(mobileImmersive)landscapeCleanup=enterMobileLandscape(layer,function(){return closed});
+  let orientationCleanup=function(){};
+  if(mobileImmersive)orientationCleanup=enterMobilePortrait(layer,function(){closeLayer(false)},function(){return closed});
   const poll=mobileImmersive?0:window.setInterval(function(){
    if(Date.now()<resultStatusUntil)return;
    try{
@@ -465,7 +491,7 @@
   try{window.history.pushState(Object.assign({},history.state||{},{__midnightMischiefOverlay:true}),'',location.href);historyPushed=true}catch(error){}
   function closeLayer(fromHistory){
    if(closed)return;closed=true;window.clearInterval(poll);window.removeEventListener('message',onMessage);
-   landscapeCleanup();
+   orientationCleanup();
    try{gameFrame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
    gameFrame.src='about:blank';layer.remove();document.body.style.overflow=priorOverflow;activeLayer=null;
    window.removeEventListener('popstate',onPopState);
