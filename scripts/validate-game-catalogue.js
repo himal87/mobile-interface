@@ -96,7 +96,7 @@ const riftRunnerInputLifecycleIsComplete =
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='level_complete'") &&
   indexHtml.includes("data.outcome==='campaign_victory'") &&
-  indexHtml.includes("data.outcome==='game_over'") &&
+  indexHtml.includes("data.outcome!=='game_over'") &&
   indexHtml.includes('terminalResultShown=false') &&
   indexHtml.includes('resetGameResult()');
 const riftRunnerLandscapeIsComplete =
