@@ -3965,6 +3965,8 @@
           if (diff && this.callbacks.onDifficultyChange) {
             this.callbacks.onDifficultyChange(diff);
           }
+        } else if (type === "start") {
+          this.callbacks.onStart?.();
         } else if (type === "pause") {
           this.callbacks.onPause?.();
         } else if (type === "resume") {
@@ -4103,6 +4105,7 @@
   }
   async function bootstrap() {
     const integration = new WebsiteIntegration();
+    const preloadOnly = new URLSearchParams(window.location.search).get("preload") === "1";
     const save = await hydrateSave(integration.config.hostDifficulty);
     const audio = new RiftAudio({
       bgmVolume: save.bgmVolume,
@@ -4136,7 +4139,10 @@
         gameScene.setDifficulty(diff);
         void persistSave(save);
       },
-      onPause: () => gameScene.pauseGame(),
+      onPause: () => {
+        gameScene.pauseGame();
+        audio.stopBgm();
+      },
       onResume: () => gameScene.resumeGame(),
       onRestart: () => gameScene.restartCurrentLevel(),
       onNextLevel: () => gameScene.nextLevel(),
@@ -4173,6 +4179,10 @@
       onReady: () => {
         sceneReady = true;
         gameScene.setDifficulty(save.difficulty);
+        if (preloadOnly) {
+          window.dispatchEvent(new Event("rift-runner-assets-ready"));
+          return;
+        }
         gameScene.startCampaign(save.difficulty);
         window.dispatchEvent(new Event("rift-runner-scene-ready"));
       },
@@ -4216,7 +4226,16 @@
         gameScene.setDifficulty(diff);
         ui.setDifficultyVisual(diff);
       },
-      onPause: () => gameScene.pauseGame(),
+      onStart: () => {
+        if (!sceneReady) return;
+        audio.unlock();
+        gameScene.startCampaign(save.difficulty);
+        window.dispatchEvent(new Event("rift-runner-scene-ready"));
+      },
+      onPause: () => {
+        gameScene.pauseGame();
+        audio.stopBgm();
+      },
       onResume: () => gameScene.resumeGame(),
       onRestart: () => gameScene.restartCurrentLevel()
     });
