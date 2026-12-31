@@ -99,10 +99,10 @@
     <button class="touch-btn attack-btn" id="touchQuick" type="button" aria-label="Tap for a quick hit, hold for a heavy hit">HIT</button>
     <button class="touch-btn attack-btn" id="touchKick" type="button" aria-label="Tap for a kick, hold for a powerful kick">KICK</button>
     <button class="touch-btn defence-btn" id="touchGuard" type="button" aria-label="Tap to dodge, hold to block">GUARD</button>
-    <button class="touch-btn force-btn" id="touchRoundKick" type="button" aria-label="Jump and perform a round kick">ROUND KICK</button>
+    <button class="touch-btn force-btn" id="touchTornadoKick" type="button" aria-label="Jump, rotate 360 degrees, kick and land">TORNADO KICK</button>
   </div>
 </div>
-<div class="overlay" id="overlay"><section class="panel"><h1 id="panelTitle">STICKMAN BATTLE</h1><p id="panelText">A real-time arena fighter. Tap HIT or KICK for a quick attack; hold either button for two seconds to charge a powerful strike. GUARD taps to dodge and holds to block. ROUND KICK jumps into a spinning attack.</p><button id="start">START FIGHT</button><div class="small">MOVE: MOUSE / A-D · JUMP: W · KICK: F · QUICK HIT: J / LEFT CLICK · COMBO: K / MIDDLE CLICK · HEAVY HIT: L / RIGHT CLICK · DODGE: SHIFT · FORCE: E</div></section></div>
+<div class="overlay" id="overlay"><section class="panel"><h1 id="panelTitle">STICKMAN BATTLE</h1><p id="panelText">A real-time arena fighter. Tap HIT or KICK for a quick attack; hold either button for two seconds to charge a powerful strike. GUARD taps to dodge and holds to block. TORNADO KICK jumps, rotates a full 360 degrees, strikes the opponent in mid-air and lands.</p><button id="start">START FIGHT</button><div class="small">MOVE: MOUSE / A-D · JUMP: W · KICK: F · QUICK HIT: J / LEFT CLICK · COMBO: K / MIDDLE CLICK · HEAVY HIT: L / RIGHT CLICK · DODGE: SHIFT · FORCE: E</div></section></div>
 </main>
 <script>
 (function(){
@@ -132,12 +132,12 @@ function beginAttack(f,type){
   }
   if(f.attack){if(f.id===1&&f.attack.frame>=f.attack.total-10)f.queuedAttack=type;return}
   if(f.attackCd>0)return;
-  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},roundkick:{total:30,hitFrames:[9,17],damage:9,range:142,knock:5.6,cool:22},powerkick:{total:36,hitFrames:[15],damage:19,range:136,knock:7.4,cool:29},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
+  const data={quick:{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10},combo:{total:28,hitFrames:[8,19],damage:6,range:103,knock:3.7,cool:13},kick:{total:25,hitFrames:[7],damage:11,range:116,knock:4.8,cool:17},tornado:{total:60,hitFrames:[16],damage:17,range:154,knock:7.2,cool:32},powerkick:{total:36,hitFrames:[15],damage:19,range:136,knock:7.4,cool:29},heavy:{total:32,hitFrames:[12],damage:15,range:116,knock:6,cool:21}}[type]||{total:18,hitFrames:[6],damage:7,range:91,knock:2.8,cool:10};
   f.attack={type:type,frame:0,total:data.total,hitFrames:data.hitFrames,hitIndex:0,damage:data.damage,range:data.range,knock:data.knock};
   f.attackCd=data.cool;f.comboStep++;fx('swing');
 }
 function jump(f){if(f.ground&&active&&!ended&&f.stun<=0){f.vy=-Math.min(16.4,Math.max(15.2,H*.034));f.ground=false;fx('jump')}}
-function roundKick(f){if(!active||ended||f.stun>0)return;if(f.ground)jump(f);beginAttack(f,'roundkick')}
+function tornadoKick(f){if(!active||ended||f.stun>0||f.attack||f.attackCd>0)return;if(f.ground)jump(f);else if(f.vy>=0)return;beginAttack(f,'tornado')}
 function setBlock(f,on){if(on&&!f.block)f.parryWindow=9;f.block=on}
 function dodge(f,dir){if(!active||ended||f.stun>0||f.dodgeCd>0)return;f.dodge=13;f.dodgeCd=48;f.block=false;f.parryWindow=0;f.vx=dir*9.2;if(f.ground)f.vy=-2.2;burst(f.x,f.y-20,'#d8f6ff',5)}
 function attackHit(f,op){
@@ -145,7 +145,7 @@ function attackHit(f,op){
   while(a.hitIndex<a.hitFrames.length&&a.frame>a.hitFrames[a.hitIndex]+4)a.hitIndex++;
   if(a.hitIndex>=a.hitFrames.length||a.frame<a.hitFrames[a.hitIndex]||op.dodge>0)return;
   const dx=op.x-f.x,dist=Math.abs(dx);
-  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='roundkick'||a.type==='powerkick')?178:112))return;
+  if(Math.sign(dx)!==f.dir||dist>a.range+22||Math.abs(op.y-f.y)>((a.type==='kick'||a.type==='tornado'||a.type==='powerkick')?220:112))return;
   const blocked=op.block&&op.dir===-f.dir,perfect=blocked&&op.parryWindow>0;
   const dealt=perfect?0:blocked?Math.max(.5,a.damage*.2):a.damage*(f.id===2?config.damage:1);
   op.hp=Math.max(0,op.hp-dealt);op.hitFlash=perfect?7:11;op.impact=1;
@@ -238,6 +238,15 @@ ctx.beginPath();
 ctx.ellipse(0,4,26,7,0,0,Math.PI*2);
 ctx.fill();
 ctx.globalAlpha=1;
+const tornadoActive=!!(f.attack&&f.attack.type==='tornado');
+const tornadoProgress=tornadoActive?Math.min(1,f.attack.frame/48):0;
+if(tornadoActive){
+  /* Turn around the vertical axis: the body narrows edge-on, faces away,
+     then completes the full 360-degree turn while staying upright. */
+  const yawScale=Math.cos(tornadoProgress*Math.PI*2);
+  const visibleScale=Math.sign(yawScale||1)*Math.max(.18,Math.abs(yawScale));
+  ctx.translate(0,-49);ctx.scale(visibleScale,1);ctx.translate(0,49);
+}
 
 function segment(x1,y1,x2,y2,width){
   line(x1,y1,x2,y2,edge,width+4);
@@ -249,8 +258,8 @@ ctx.shadowBlur=15;
 
 /* Thick limbs animate differently for running, jumping and kicking. */
 const stride=run*10;
-if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick')){
-  const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
+if(f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick')){
+  const kickPhase=f.attack.type==='tornado'?Math.sin(Math.min(1,f.attack.frame/32)*Math.PI):Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
   segment(0,-31,-10+stride,-13-air*7,9);
   segment(-10+stride,-13-air*7,-15+stride,-2-air*7,8);
   segment(0,-31,17+kickPhase*31,-35-kickPhase*3,10);
@@ -265,7 +274,7 @@ if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type
 /* Each strike has a distinct wind-up, extension and recovery pose. */
 const attackProgress=f.attack?f.attack.frame/f.attack.total:0;
 const extension=f.attack?Math.sin(Math.min(1,attackProgress*1.65)*Math.PI/2):0;
-if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
+if(f.block|| (f.attack&&(f.attack.type==='kick'||f.attack.type==='tornado'||f.attack.type==='powerkick'))){segment(0,-54,17,-72,8);segment(17,-72,27,-55,7)}
 else if(f.attack){
   const reach=f.attack.type==='heavy'||f.attack.type==='special'?58:f.attack.type==='combo'?51:45;
   const lift=f.attack.type==='heavy'||f.attack.type==='special'?-7:f.attack.type==='combo'?-3:0;
@@ -339,7 +348,13 @@ if(f.attack&&(f.attack.type==='heavy'||f.attack.type==='special')){
   ctx.closePath();
   ctx.fill();
 }
-if(f.attack&&(f.attack.type==='kick'||f.attack.type==='roundkick'||f.attack.type==='powerkick')){
+if(f.attack&&f.attack.type==='tornado'){
+  const sweep=tornadoProgress;
+  ctx.strokeStyle='rgba(117,245,255,'+(.24+Math.sin(sweep*Math.PI)*.62)+')';
+  ctx.lineWidth=4;ctx.beginPath();
+  ctx.ellipse(0,-42,57,22,0,-Math.PI/2,-Math.PI/2+sweep*Math.PI*2);
+  ctx.stroke();
+}else if(f.attack&&(f.attack.type==='kick'||f.attack.type==='powerkick')){
   const kickPhase=Math.sin(Math.min(1,f.attack.frame/16)*Math.PI);
   ctx.strokeStyle='rgba(255,255,255,'+(.2+kickPhase*.6)+')';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(66,-34,23,-.48,.48);ctx.stroke();
@@ -366,7 +381,7 @@ function keydown(e){
   const k=e.key.toLowerCase();
   if(['a','d','w','s','f','j','k','l','e','shift','arrowleft','arrowright','arrowup','arrowdown','u','i','o','p'].includes(k))e.preventDefault();
   if(keys[k])return;keys[k]=true;
-  if(k==='w'){if(keys.f)roundKick(p1);else jump(p1)}if(k==='f'){if(keys.w)roundKick(p1);else beginAttack(p1,'kick')}if(k==='j')beginAttack(p1,'quick');if(k==='k')beginAttack(p1,'combo');if(k==='l')beginAttack(p1,'heavy');if(k==='e')beginAttack(p1,'special');
+  if(k==='w'){if(keys.f)tornadoKick(p1);else jump(p1)}if(k==='f'){if(keys.w)tornadoKick(p1);else beginAttack(p1,'kick')}if(k==='j')beginAttack(p1,'quick');if(k==='k')beginAttack(p1,'combo');if(k==='l')beginAttack(p1,'heavy');if(k==='e')beginAttack(p1,'special');
   if(k==='shift')dodge(p1,(keys.d?1:keys.a?-1:-p1.dir));
   if(mode==='2p'){if(k==='u')beginAttack(p2,'quick');if(k==='i')beginAttack(p2,'combo');if(k==='o')beginAttack(p2,'heavy');if(k==='p')beginAttack(p2,'kick');if(k==='arrowup')jump(p2)}
 }
@@ -447,7 +462,7 @@ function bindGuardAction(id){
 bindChargeAction('touchQuick','quick','heavy');
 bindChargeAction('touchKick','kick','powerkick');
 bindGuardAction('touchGuard');
-bindTouchAction('touchRoundKick',()=>roundKick(p1));
+bindTouchAction('touchTornadoKick',()=>tornadoKick(p1));
 window.addEventListener('blur',()=>{keys.a=keys.d=keys.s=false});
 
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const data=event.data;if(!data||data.type!=='himal-game-fullscreen')return;document.body.classList.toggle('immersive-game',!!data.active);requestAnimationFrame(resize)});
