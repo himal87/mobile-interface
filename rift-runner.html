@@ -11,6 +11,8 @@
     /* Rift Runner uses the host website's shared difficulty picker and toolbar. */
     #screen-menu, #screen-levels, #screen-instructions, #screen-settings,
     #screen-victory, #screen-gameover, #screen-campaign { display: none !important; }
+    /* Restart and exit are provided by the standard website toolbar. */
+    #screen-pause #btn-pause-sound, #screen-pause #btn-pause-menu { display: none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
 </head>
