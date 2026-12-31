@@ -186,16 +186,20 @@ const midnightMischiefGuideIsComplete =
   catalogue.midnightmischief.guide.howToPlay.length >= 8 &&
   catalogue.midnightmischief.help.includes('50 stealth missions') &&
   catalogue.midnightmischief.keys.includes('SPACE: HIDE');
-const midnightMischiefLandscapeOnly =
-  catalogueSource.includes("screen.orientation.lock('landscape')") &&
+const midnightMischiefPortraitOnly =
+  catalogueSource.includes("screen.orientation.lock('portrait')") &&
   catalogueSource.includes("layer.requestFullscreen({navigationUI:'hide'})") &&
-  catalogueSource.includes("const firstLockRequest=requestLandscapeLock()") &&
+  catalogueSource.includes("const firstLockRequest=requestPortraitLock()") &&
+  catalogueSource.includes("function deviceOrientation()") &&
+  catalogueSource.includes("if(current!=='portrait')") &&
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
-  catalogueSource.includes("const useCssLandscape=!nativeLandscapeLocked&&!deviceIsLandscape()") &&
-  catalogueSource.includes("width:100svh!important;height:100svw!important") &&
-  catalogueSource.includes("rotate(90deg)!important") &&
-  !catalogueSource.includes("addEventListener('orientationchange'") &&
-  !catalogueSource.includes("addEventListener('resize',sync") &&
+  catalogueSource.includes("lastOrientation==='landscape'&&next==='portrait'") &&
+  catalogueSource.includes("window.addEventListener('orientationchange',handleOrientationChange") &&
+  catalogueSource.includes("screen.orientation.addEventListener('change',handleOrientationChange)") &&
+  catalogueSource.includes("closeGame();") &&
+  !catalogueSource.includes("screen.orientation.lock('landscape')") &&
+  !catalogueSource.includes("force-landscape") &&
+  !catalogueSource.includes("rotate(90deg)!important") &&
   !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('TRY LANDSCAPE') &&
   !catalogueSource.slice(catalogueSource.indexOf('/* MIDNIGHT_MISCHIEF_SITE_LAUNCHER */')).includes('Please rotate your device');
 
@@ -484,7 +488,7 @@ if (!midnightMischiefHasCard) errors.push('Midnight Mischief must use the suppli
 if (!midnightMischiefHasRenderer) errors.push('Midnight Mischief difficulty launcher, iframe and mission result bridge are missing.');
 if (!midnightMischiefPackageIsComplete) errors.push('Midnight Mischief original archive loader or source-package reference is incomplete.');
 if (!midnightMischiefGuideIsComplete) errors.push('Midnight Mischief shared game-guide metadata is missing or incomplete.');
-if (!midnightMischiefLandscapeOnly) errors.push('Midnight Mischief mobile mode must request fullscreen landscape and hold one stable landscape layout without a portrait prompt.');
+if (!midnightMischiefPortraitOnly) errors.push('Midnight Mischief mobile mode must launch in portrait, request portrait orientation and close after a landscape-to-portrait rotation.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
