@@ -396,10 +396,10 @@
    function handleOrientationChange(){
     if(isClosed()||!layer.isConnected)return;
     const next=deviceOrientation();
-    // Portrait is unsupported; close immediately if the player rotates into it.
+    // Never render the game in portrait. Reassert the native landscape lock;
+    // the portrait CSS guard keeps the game surface hidden until landscape returns.
     if(next==='portrait'){
-     closeGame();
-     return;
+     requestLandscapeLock();
     }
    }
    window.addEventListener('orientationchange',handleOrientationChange,{passive:true});
@@ -495,18 +495,73 @@
   window.addEventListener('message',onMessage);
   let historyPushed=false;
   try{window.history.pushState(Object.assign({},history.state||{},{__midnightMischiefOverlay:true}),'',location.href);historyPushed=true}catch(error){}
+  let exitPromptOpen=false;
+  function ensureHistoryGuard(){
+   try{
+    if(!window.history.state||window.history.state.__midnightMischiefOverlay!==true){
+     window.history.pushState(Object.assign({},window.history.state||{},{__midnightMischiefOverlay:true}),'',location.href);
+     historyPushed=true;
+    }
+   }catch(error){}
+  }
+  function restoreLandscapeFullscreen(){
+   if(!mobileImmersive||closed)return;
+   let fullscreenRequest=Promise.resolve();
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(!fullscreenActive){
+    try{
+     if(typeof layer.requestFullscreen==='function')fullscreenRequest=layer.requestFullscreen({navigationUI:'hide'});
+     else if(typeof layer.webkitRequestFullscreen==='function'){layer.webkitRequestFullscreen();fullscreenRequest=Promise.resolve()}
+    }catch(error){fullscreenRequest=Promise.reject(error)}
+   }
+   Promise.resolve(fullscreenRequest).then(function(){
+    if(!closed)requestLandscapeLock();
+   },function(){
+    // Keep the game surface hidden if fullscreen cannot be restored.
+   });
+  }
+  function askToExit(){
+   if(closed||exitPromptOpen)return;
+   exitPromptOpen=true;
+   let accepted=false;
+   try{accepted=window.confirm('Do you want to exit Midnight Mischief?')}catch(error){}
+   exitPromptOpen=false;
+   if(accepted){
+    const historyEntryStillActive=!!(window.history.state&&window.history.state.__midnightMischiefOverlay===true);
+    closeLayer(!historyEntryStillActive);
+   }else{
+    ensureHistoryGuard();
+    restoreLandscapeFullscreen();
+   }
+  }
   function closeLayer(fromHistory){
    if(closed)return;closed=true;window.clearInterval(poll);window.removeEventListener('message',onMessage);
    orientationCleanup();
    try{gameFrame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
    gameFrame.src='about:blank';layer.remove();document.body.style.overflow=priorOverflow;activeLayer=null;
    window.removeEventListener('popstate',onPopState);
+   document.removeEventListener('fullscreenchange',onFullscreenChange);
+   document.removeEventListener('webkitfullscreenchange',onFullscreenChange);
+   layer.removeEventListener('keydown',onLayerKeyDown);
    if(historyPushed&&!fromHistory)try{window.history.back()}catch(error){}
   }
-  function onPopState(){closeLayer(true)}
+  function onPopState(){askToExit()}
+  function onFullscreenChange(){
+   if(closed||exitPromptOpen)return;
+   const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer;
+   if(mobileImmersive&&!fullscreenActive)askToExit();
+  }
+  function onLayerKeyDown(event){
+   if(event.key==='Escape'||event.key==='Backspace'){
+    event.preventDefault();
+    askToExit();
+   }
+  }
   window.addEventListener('popstate',onPopState);
-  close.addEventListener('click',function(){closeLayer(false)});
-  layer.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();closeLayer(false)}});
+  document.addEventListener('fullscreenchange',onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+  close.addEventListener('click',askToExit);
+  layer.addEventListener('keydown',onLayerKeyDown);
   activeLayer={close:closeLayer};if(!mobileImmersive)close.focus();
  }
  function intercept(event){
