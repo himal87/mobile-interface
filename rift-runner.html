@@ -11,10 +11,23 @@
     /* Rift Runner uses the host website's shared difficulty picker and toolbar. */
     #screen-menu, #screen-levels, #screen-instructions, #screen-settings,
     #screen-victory, #screen-gameover, #screen-campaign { display: none !important; }
+    #rift-boot-status {
+      position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+      padding: 24px; background: #090d16; color: #f2f7ff;
+      font: 700 14px/1.6 system-ui, sans-serif; text-align: center;
+    }
+    #rift-boot-status[hidden] { display: none !important; }
+    #rift-boot-status .boot-card {
+      width: min(440px, 100%); padding: 26px; border: 1px solid #39566d;
+      border-radius: 16px; background: #111b2b; box-shadow: 0 16px 44px #0008;
+    }
+    #rift-boot-status h2 { margin: 0 0 10px; color: #73e1bd; font-size: 22px; }
+    #rift-boot-status p { margin: 0; color: #b9c8d8; font-weight: 500; }
+    #rift-boot-status.is-error h2 { color: #ff8d91; }
     /* Restart and exit are provided by the standard website toolbar. */
     #screen-pause #btn-pause-sound, #screen-pause #btn-pause-menu { display: none !important; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+  
 </head>
 <body>
   <div id="game-root">
@@ -281,7 +294,103 @@
     </div>
   </div>
 
-  <script src="dist/bundle.js"></script>
+  <div id="rift-boot-status" role="status" aria-live="polite">
+    <div class="boot-card">
+      <h2 id="rift-boot-title">Loading Rift Runner</h2>
+      <p id="rift-boot-message">Starting the game engine…</p>
+    </div>
+  </div>
+  <script id="rift-engine-loader">
+  (() => {
+    'use strict';
+    const status = document.getElementById('rift-boot-status');
+    const title = document.getElementById('rift-boot-title');
+    const message = document.getElementById('rift-boot-message');
+    let finished = false;
+
+    function showFailure(detail) {
+      if (finished) return;
+      finished = true;
+      status.hidden = false;
+      status.classList.add('is-error');
+      title.textContent = 'Rift Runner could not start';
+      message.textContent = detail || 'The game engine failed to load. Check the connection and reload this page.';
+    }
+
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.crossOrigin = 'anonymous';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Could not load ' + src));
+        document.head.appendChild(script);
+      });
+    }
+
+    window.addEventListener('error', (event) => {
+      if (!window.game && event.error) {
+        showFailure('Game startup error: ' + (event.message || event.error.message || 'unknown script error'));
+      }
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      if (!window.game) {
+        const reason = event.reason;
+        showFailure('Game startup error: ' + (reason && reason.message ? reason.message : 'initialization failed'));
+      }
+    });
+
+    async function startGame() {
+      const engineSources = [
+        'https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/phaser/4.2.1/phaser.min.js',
+        'https://unpkg.com/phaser@4.2.1/dist/phaser.min.js'
+      ];
+      let engineLoaded = false;
+      let lastError = null;
+
+      for (const source of engineSources) {
+        try {
+          await loadExternalScript(source);
+          if (window.Phaser && typeof window.Phaser.Game === 'function') {
+            engineLoaded = true;
+            break;
+          }
+          throw new Error('The Phaser script loaded without exposing its browser API.');
+        } catch (error) {
+          lastError = error;
+        }
+      }
+
+      if (!engineLoaded) {
+        throw lastError || new Error('No Phaser source could be loaded.');
+      }
+
+      message.textContent = 'Loading game files…';
+      await loadExternalScript('dist/bundle.js');
+
+      const deadline = performance.now() + 12000;
+      const verifyGame = () => {
+        const canvas = document.querySelector('#canvas-mount canvas');
+        if (window.game && canvas) {
+          finished = true;
+          status.hidden = true;
+          return;
+        }
+        if (performance.now() >= deadline) {
+          showFailure('The engine loaded, but the game scene did not initialize. Reload the page; if it repeats, the browser console will show the startup error.');
+          return;
+        }
+        requestAnimationFrame(verifyGame);
+      };
+      requestAnimationFrame(verifyGame);
+    }
+
+    startGame().catch((error) => {
+      showFailure(error && error.message ? error.message : 'The game engine or game bundle could not be loaded.');
+    });
+  })();
+  </script>
   <div id="orientation-prompt" class="orientation-prompt" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-hidden="false">
     <div class="orientation-card">
       <div class="orientation-kicker">RIFT RUNNER · MOBILE MODE</div>
