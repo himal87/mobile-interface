@@ -1732,6 +1732,12 @@ window.addEventListener('message',event=>{
  if(!frame||event.source!==frame.contentWindow)return;
  const data=event.data;
  if(!data||typeof data!=='object')return;
+ if(activeGame==='stickman'&&event.origin===location.origin&&data.type==='stickman-battle-reset'){
+  resetGameResult();
+  const stickmanReview=$('#gameReviewPanel');
+  if(stickmanReview)stickmanReview.hidden=true;
+  return;
+ }
  if(activeGame==='stickman'&&event.origin===location.origin&&data.type==='stickman-battle-result'&&(data.outcome==='win'||data.outcome==='lose')){
   showGameResult(data.outcome,{title:data.outcome==='win'?'YOU WIN!':'YOU LOSE'});
   revealStickmanRatingPanel();
