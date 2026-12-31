@@ -77,10 +77,7 @@ async function bootstrap(): Promise<void> {
       gameScene.setDifficulty(diff);
       void persistSave(save);
     },
-    onPause: () => {
-      gameScene.pauseGame();
-      audio.stopBgm();
-    },
+    onPause: () => gameScene.pauseGame(),
     onResume: () => gameScene.resumeGame(),
     onRestart: () => gameScene.restartCurrentLevel(),
     onNextLevel: () => gameScene.nextLevel(),
