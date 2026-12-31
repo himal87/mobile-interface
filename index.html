@@ -726,6 +726,11 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  #gameModal #ludoDicePanel{padding:6px 3px!important}
  #gameModal #ludoDicePanel .ludo-dice-scene{width:66px!important;height:66px!important}
 }
+
+/* Landscape only: pull the roll/dice panel closer to the board; the board itself is unchanged. */
+@media (orientation:landscape) and (pointer:coarse) {
+ #gameModal #ludoDicePanel{transform:translateX(-30px)!important}
+}
 </style>
 <style id="cupshuffle-single-screen-layout">
 /* Keep the Cup Shuffle setup and play screen inside the area below its title bar. */
