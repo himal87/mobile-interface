@@ -57,6 +57,7 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
   window.addEventListener('keydown', unlockGameAudio, { once: true });
 
+  let phaserGame: Phaser.Game | null = null;
   const gameScene = new GameScene();
   let sceneReady = false;
   let levelAdvanceTimer: number | null = null;
@@ -121,6 +122,7 @@ async function bootstrap(): Promise<void> {
         window.dispatchEvent(new Event('rift-runner-assets-ready'));
         return;
       }
+      phaserGame?.resume();
       gameScene.startCampaign(save.difficulty);
       window.dispatchEvent(new Event('rift-runner-scene-ready'));
     },
@@ -175,8 +177,12 @@ async function bootstrap(): Promise<void> {
     onPause: () => {
       gameScene.pauseGame();
       audio.stopBgm();
+      phaserGame?.pause();
     },
-    onResume: () => gameScene.resumeGame(),
+    onResume: () => {
+      phaserGame?.resume();
+      gameScene.resumeGame();
+    },
     onRestart: () => gameScene.restartCurrentLevel(),
   });
 
@@ -203,6 +209,8 @@ async function bootstrap(): Promise<void> {
     },
     scene: [gameScene],
   });
+
+  phaserGame = game;
 
   // Handle WebGL context loss gracefully
   game.canvas?.addEventListener('webglcontextlost', (e) => {
