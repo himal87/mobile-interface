@@ -47,8 +47,18 @@ async function bootstrap(): Promise<void> {
   });
   void audio.preload();
 
+  // Unlock game audio on the first interaction inside the game frame.
+  const unlockGameAudio = () => {
+    audio.unlock();
+    window.removeEventListener('pointerdown', unlockGameAudio);
+    window.removeEventListener('keydown', unlockGameAudio);
+  };
+  window.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
+  window.addEventListener('keydown', unlockGameAudio, { once: true });
+
   const gameScene = new GameScene();
   let sceneReady = false;
+  let levelAdvanceTimer: number | null = null;
 
   const ui = new RiftUI({
     onPlayCampaign: () => {
@@ -105,6 +115,9 @@ async function bootstrap(): Promise<void> {
     onReady: () => {
       sceneReady = true;
       gameScene.setDifficulty(save.difficulty);
+      // The parent website has already collected the player's standard difficulty choice.
+      // Start directly in Level 1; never show the imported campaign/title interface.
+      gameScene.startCampaign(save.difficulty);
     },
     onStateChange: (state) => {
       integration.postState(state);
@@ -118,6 +131,15 @@ async function bootstrap(): Promise<void> {
       save.bestLevelScores[levelId] = Math.max(save.bestLevelScores[levelId] || 0, score);
       void persistSave(save);
       integration.postResult('level_complete', state);
+      // Continue the campaign automatically after a brief completion pause.
+      if (levelAdvanceTimer !== null) window.clearTimeout(levelAdvanceTimer);
+      levelAdvanceTimer = window.setTimeout(() => {
+        levelAdvanceTimer = null;
+        const current = gameScene.getRuntimeState();
+        if (current.screen === 'level_complete' && current.level === levelId) {
+          gameScene.nextLevel();
+        }
+      }, 1500); 
     },
     onGameOver: (state) => {
       save.highScore = Math.max(save.highScore, state.score);
