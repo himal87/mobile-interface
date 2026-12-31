@@ -9,6 +9,7 @@ const catalogueSource = read('game-catalogue.js');
 const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
 const riftRunnerHtml = read('rift-runner.html');
+const riftRunnerMainSource = read('rift-runner-game/src/main.ts');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
@@ -66,9 +67,10 @@ const riftRunnerHasRenderer =
 const riftRunnerBundle = read('rift-runner-game/dist/bundle.js');
 const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('id="game-root"') &&
-  riftRunnerHtml.includes('id="btn-levels"') &&
-  riftRunnerHtml.includes('id="btn-campaign-replay"') &&
-  riftRunnerHtml.includes('id="btn-retry"') &&
+  riftRunnerHtml.includes('id="canvas-mount"') &&
+  riftRunnerHtml.includes('id="standard-website-launch-ui"') &&
+  riftRunnerHtml.includes('#screen-menu, #screen-levels') &&
+  riftRunnerHtml.includes('class="modal-screen hidden" aria-hidden="true"') &&
   riftRunnerHtml.includes('<base href="/rift-runner-game/">') &&
   riftRunnerHtml.includes('href="styles.css"') &&
   riftRunnerHtml.includes('src="dist/bundle.js"') &&
@@ -92,8 +94,12 @@ const riftRunnerSlotTenOrderIsComplete =
   catalogue.simon.guide.order === 15 &&
   catalogue.stickman.guide.order === 16;
 const riftRunnerInputLifecycleIsComplete =
-  riftRunnerHtml.includes('id="btn-campaign-replay"') &&
-  riftRunnerHtml.includes('id="btn-retry"') &&
+  riftRunnerMainSource.includes('gameScene.startCampaign(save.difficulty)') &&
+  riftRunnerMainSource.includes('gameScene.nextLevel()') &&
+  riftRunnerMainSource.includes('current.screen === \'level_complete\'') &&
+  riftRunnerBundle.includes('gameScene.startCampaign(save.difficulty)') &&
+  riftRunnerBundle.includes('gameScene.nextLevel()') &&
+  indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
   indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
   indexHtml.includes("data.outcome==='level_complete'") &&
   indexHtml.includes("data.outcome==='campaign_victory'") &&
