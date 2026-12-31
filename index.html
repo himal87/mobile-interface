@@ -4495,7 +4495,7 @@ function renderRiftRunner(){
  frame.loading='eager';
  frame.referrerPolicy='same-origin';
  frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;background:#090d16';
- frame.src='rift-runner-game/index.html?difficulty='+encodeURIComponent(gameDifficulty||'medium');
+ frame.src='rift-runner-game/index.html';
  content.replaceChildren(frame);
 
  let lastScreen='';
@@ -4515,7 +4515,7 @@ function renderRiftRunner(){
    const level=Math.max(1,Math.floor(Number(data.level)||1));
    const world=Math.max(1,Math.floor(Number(data.world)||1));
    if(data.screen==='playing'){
-    if(lastScreen==='game_over'||lastScreen==='campaign_victory'){
+    if(lastScreen==='gameover'||lastScreen==='campaign_victory'){
      cancelAutoRestart();
      resetGameResult();
      const reviewPanel=$('#gameReviewPanel');
@@ -4526,7 +4526,7 @@ function renderRiftRunner(){
     setStatus('PAUSED');
    }else if(data.screen==='level_complete'){
     setStatus('LEVEL '+level+' COMPLETE');
-   }else if(data.screen==='game_over'){
+   }else if(data.screen==='gameover'){
     setStatus('GAME OVER');
    }else if(data.screen==='campaign_victory'){
     setStatus('CAMPAIGN COMPLETE');
