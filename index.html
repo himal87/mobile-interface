@@ -1108,16 +1108,18 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 <style id="rift-runner-landscape-immersive">
 /* Rift Runner: use the full landscape viewport for the game. Host controls
    retract completely and become a temporary overlay after a downward swipe. */
-@media (orientation:landscape) and (hover:none) and (pointer:coarse) {
+@media (hover:none) and (pointer:coarse) {
  #gameModal.rift-landscape-fullscreen{
-  position:fixed!important;inset:0!important;padding:0!important;margin:0!important;
+  position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;
+  width:var(--rift-mobile-width,100vw)!important;height:var(--rift-mobile-height,100dvh)!important;
+  inset:auto!important;padding:0!important;margin:0!important;
   display:flex!important;align-items:stretch!important;justify-content:stretch!important;
   overflow:hidden!important;background:#050b12!important;z-index:2147483000!important;
  }
  .game-window.rift-landscape-fullscreen{
   position:relative!important;display:block!important;flex:1 1 auto!important;
-  width:100vw!important;height:100vh!important;height:100dvh!important;
-  max-width:none!important;max-height:none!important;min-height:0!important;
+  width:var(--rift-mobile-width,100vw)!important;height:var(--rift-mobile-height,100dvh)!important;
+  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
   margin:0!important;padding:0!important;overflow:hidden!important;
   border:0!important;border-radius:0!important;background:#050b12!important;
   box-shadow:none!important;animation:none!important;
@@ -1872,6 +1874,27 @@ let mobileFullscreenHintTimer=null;
 let fullscreenChromeTimer=null,fullscreenSwipeStart=null;
 function isPhoneViewport(){return window.matchMedia?window.matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none) and (pointer: coarse)').matches:(window.innerWidth<=760||(window.innerHeight<=500&&('ontouchstart'in window)))}
 function isTouchDeviceViewport(){return window.matchMedia?window.matchMedia('(hover: none) and (pointer: coarse)').matches:('ontouchstart'in window)}
+let riftViewportLastSize='';
+function syncRiftMobileViewport(){
+ if(activeGame!=='rift'||!isTouchDeviceViewport())return;
+ const visual=window.visualViewport;
+ const width=Math.max(1,Math.round(visual&&visual.width||document.documentElement.clientWidth||window.innerWidth));
+ const height=Math.max(1,Math.round(visual&&visual.height||document.documentElement.clientHeight||window.innerHeight));
+ const signature=width+'x'+height;
+ document.documentElement.style.setProperty('--rift-mobile-width',width+'px');
+ document.documentElement.style.setProperty('--rift-mobile-height',height+'px');
+ const frame=gameWindow.querySelector('.game-content iframe');
+ if(frame&&frame.contentWindow&&signature!==riftViewportLastSize){
+  frame.contentWindow.postMessage({type:'himal-game-viewport',width:width,height:height},location.origin);
+ }
+ riftViewportLastSize=signature;
+}
+window.addEventListener('resize',syncRiftMobileViewport,{passive:true});
+window.addEventListener('orientationchange',syncRiftMobileViewport,{passive:true});
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',syncRiftMobileViewport,{passive:true});
+ window.visualViewport.addEventListener('scroll',syncRiftMobileViewport,{passive:true});
+}
 function showMobileFullscreenHint(copy){
  if(!isPhoneViewport())return;
  const old=gameWindow.querySelector('.mobile-fullscreen-hint');if(old)old.remove();
@@ -1942,6 +1965,7 @@ function syncGameFullscreenButton(){
  gameWindow.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen);
  modal.classList.toggle('rift-landscape-fullscreen',riftLandscapeFullscreen);
  if(riftLandscapeFullscreen){
+  syncRiftMobileViewport();
   setFullscreenChromeVisible(false);
  }else{
   if(fullscreenChromeTimer)clearTimeout(fullscreenChromeTimer);
@@ -4562,6 +4586,8 @@ function renderRiftRunner(){
  frame.src='rift-runner-project/index.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')+'&autostart=1';
  if(isPhoneViewport())frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'rift'},location.origin));
  content.replaceChildren(frame);
+ syncRiftMobileViewport();
+ frame.addEventListener('load',syncRiftMobileViewport,{once:true});
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
   const data=event.data;if(!data||data.channel!=='himal-arcade-rift-runner')return;
