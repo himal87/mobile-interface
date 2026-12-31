@@ -198,13 +198,16 @@ const midnightMischiefLandscapeOnly =
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
   catalogueSource.includes("window.addEventListener('orientationchange',handleOrientationChange") &&
   catalogueSource.includes("screen.orientation.addEventListener('change',handleOrientationChange)") &&
-  catalogueSource.includes("function askToExit()") &&
+  catalogueSource.includes("function askToExit(source)") &&
   catalogueSource.includes("window.confirm('Do you want to exit Midnight Mischief?')") &&
   catalogueSource.includes("function ensureHistoryGuard()") &&
   catalogueSource.includes("function restoreLandscapeFullscreen()") &&
-  catalogueSource.includes("function onPopState(){askToExit()}") &&
+  catalogueSource.includes("function onPopState(){askToExit('popstate')}") &&
   catalogueSource.includes("function onFullscreenChange()") &&
-  catalogueSource.includes("close.addEventListener('click',askToExit)") &&
+  catalogueSource.includes("askToExit('fullscreen')") &&
+  catalogueSource.includes("let ignorePopstateUntil=0") &&
+  catalogueSource.includes("Date.now()+900") &&
+  catalogueSource.includes("close.addEventListener('click',function(){askToExit('button')})") &&
   catalogueSource.includes("event.key==='Escape'||event.key==='Backspace'") &&
   !catalogueSource.includes("screen.orientation.lock('portrait')") &&
   !catalogueSource.includes("enterMobilePortrait") &&
