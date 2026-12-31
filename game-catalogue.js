@@ -332,7 +332,9 @@
   layer.setAttribute('role','dialog');
   layer.setAttribute('aria-modal','true');
   layer.setAttribute('aria-label','Midnight Mischief game');
-  layer.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#0c1020;color:#f8fafc;display:flex;flex-direction:column;font-family:system-ui,sans-serif';
+  const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
+  const viewportHeight=document.documentElement.clientHeight||window.innerHeight;
+  layer.style.cssText='position:fixed;left:0;top:0;right:auto;bottom:auto;width:'+viewportWidth+'px;height:'+viewportHeight+'px;max-width:'+viewportWidth+'px;z-index:2147482000;background:#0c1020;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif';
   const header=document.createElement('header');
   header.style.cssText='min-height:54px;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#111a2e;border-bottom:1px solid rgba(148,163,184,.25);flex:none';
   const title=document.createElement('strong');title.textContent='MIDNIGHT MISCHIEF';title.style.cssText='font-size:13px;letter-spacing:.09em';
@@ -340,12 +342,12 @@
   const spacer=document.createElement('span');spacer.style.cssText='flex:1';
   const close=document.createElement('button');close.type='button';close.textContent='CLOSE ×';close.style.cssText='border:1px solid #64748b;background:#1e293b;color:#fff;border-radius:6px;padding:8px 12px;font:700 11px system-ui;cursor:pointer';
   header.append(title,status,spacer,close);
-  const stage=document.createElement('div');stage.style.cssText='position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden';
+  const stage=document.createElement('div');stage.style.cssText='position:relative;flex:1;min-height:0;min-width:0;max-width:100%;display:grid;place-items:center;overflow:hidden';
   const picker=document.createElement('div');picker.style.cssText='width:min(560px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 20px;background:#121c31;border:1px solid rgba(251,191,36,.25);border-radius:14px;text-align:center';
   const heading=document.createElement('h2');heading.textContent='Choose your difficulty';heading.style.cssText='margin:0;font-size:24px';
   const detail=document.createElement('p');detail.textContent='The original game menu and its 50 missions remain unchanged.';detail.style.cssText='margin:0;color:#aebbd0;font-size:13px;line-height:1.5';
   const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%';
-  const gameFrame=document.createElement('iframe');gameFrame.title='Midnight Mischief — original game';gameFrame.allow='autoplay; fullscreen; gamepad; orientation-lock';gameFrame.allowFullscreen=true;gameFrame.style.cssText='display:none;width:100%;height:100%;min-height:0;border:0;background:#0c1020';
+  const gameFrame=document.createElement('iframe');gameFrame.title='Midnight Mischief — original game';gameFrame.allow='autoplay; fullscreen; gamepad; orientation-lock';gameFrame.allowFullscreen=true;gameFrame.style.cssText='display:none;width:100%;max-width:100%;min-width:0;height:100%;min-height:0;border:0;background:#0c1020';
   const options=[['easy','EASY'],['medium','MEDIUM'],['hard','HARD']];
   options.forEach(function(option){
    const button=document.createElement('button');button.type='button';button.textContent=option[1];button.style.cssText='min-height:72px;border:1px solid #52617a;background:#1b2a43;color:#fff;border-radius:8px;font:700 13px system-ui;cursor:pointer';
@@ -357,8 +359,9 @@
    choices.appendChild(button);
   });
   picker.append(heading,detail,choices);stage.append(picker,gameFrame);layer.append(header,stage);document.body.appendChild(layer);document.body.style.overflow='hidden';
-  let lastScreen='';let closed=false;
+  let lastScreen='';let closed=false;let resultStatusUntil=0;
   const poll=window.setInterval(function(){
+   if(Date.now()<resultStatusUntil)return;
    try{
     const state=gameFrame.contentWindow&&gameFrame.contentWindow.game&&gameFrame.contentWindow.game.state;
     if(!state)return;
@@ -374,6 +377,7 @@
    if(event.origin!==window.location.origin||event.source!==gameFrame.contentWindow||!event.data||event.data.game!=='midnight-mischief'||event.data.type!=='MIDNIGHT_MISCHIEF_RESULT')return;
    const stats=event.data.stats||{};const mission=Math.max(1,Math.floor(Number(stats.missionId)||1));const loot=Math.max(0,Math.floor(Number(stats.lootCash)||0));
    status.textContent=event.data.won?'MISSION '+mission+' COMPLETE / LOOT $'+loot:'MISSION '+mission+' FAILED / LOOT $'+loot;
+   resultStatusUntil=Date.now()+5000;
   };
   window.addEventListener('message',onMessage);
   let historyPushed=false;
