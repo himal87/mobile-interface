@@ -4174,6 +4174,7 @@
         sceneReady = true;
         gameScene.setDifficulty(save.difficulty);
         gameScene.startCampaign(save.difficulty);
+        window.dispatchEvent(new Event("rift-runner-scene-ready"));
       },
       onStateChange: (state) => {
         integration.postState(state);
