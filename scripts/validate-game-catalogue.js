@@ -57,20 +57,24 @@ const riftRunnerHasCard =
   indexHtml.includes('10 / ADVENTURE') &&
   cardIds.indexOf('rift') === 9;
 const riftRunnerHasRenderer =
-  indexHtml.includes('function renderRiftRunner()') &&
+  indexHtml.includes('function renderRiftRunner(){') &&
   indexHtml.includes('rift:renderRiftRunner') &&
-  indexHtml.includes("frame.src='rift-runner.html?level='+encodeURIComponent(gameDifficulty||'medium')") &&
-  indexHtml.includes("data.channel!=='himal-arcade-rift-runner'");
+  indexHtml.includes("frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_STATE'") &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
+  indexHtml.includes("data.outcome==='campaign_victory'");
+const riftRunnerBundle = read('rift-runner-game/dist/bundle.js');
 const riftRunnerPageIsComplete =
-  riftRunnerHtml.includes('id="riftCanvas"') &&
-  riftRunnerHtml.includes("const LEVELS=[") &&
-  riftRunnerHtml.includes("title:'LUMEN WOODS'") &&
-  riftRunnerHtml.includes("title:'EMBER FOUNDRY'") &&
-  riftRunnerHtml.includes("title:'THE PALE SKY'") &&
-  riftRunnerHtml.includes("function hurt(") &&
-  riftRunnerHtml.includes("function nextStage(") &&
-  riftRunnerHtml.includes("function finish(") &&
-  riftRunnerHtml.includes("data-control");
+  riftRunnerHtml.includes('id="game-root"') &&
+  riftRunnerHtml.includes('id="btn-levels"') &&
+  riftRunnerHtml.includes('id="btn-campaign-replay"') &&
+  riftRunnerHtml.includes('id="btn-retry"') &&
+  riftRunnerHtml.includes('href="rift-runner-game/styles.css"') &&
+  riftRunnerHtml.includes('src="rift-runner-game/dist/bundle.js"') &&
+  riftRunnerBundle.includes('THE FORGOTTEN WILDS') &&
+  riftRunnerBundle.includes('THE FRACTURED ABYSS') &&
+  riftRunnerBundle.includes('HIMAL WORLD') &&
+  fs.existsSync(path.join(root, 'rift-runner-game/assets/backgrounds/bg_world3.png'));
 const riftRunnerGuideIsComplete =
   Boolean(catalogue.rift && catalogue.rift.guide) &&
   catalogue.rift.guide.order === 10 &&
@@ -87,13 +91,20 @@ const riftRunnerSlotTenOrderIsComplete =
   catalogue.simon.guide.order === 15 &&
   catalogue.stickman.guide.order === 16;
 const riftRunnerInputLifecycleIsComplete =
-  riftRunnerHtml.includes("c==='Enter'&&!e.repeat&&state==='between'") &&
-  riftRunnerHtml.includes('runFinished=false') &&
-  riftRunnerHtml.includes("if(runFinished||!['running','between'].includes(state))return;") &&
-  riftRunnerHtml.includes("notify('run-start'") &&
-  indexHtml.includes("data.action==='run-start'") &&
-  indexHtml.includes("resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;");
-
+  riftRunnerHtml.includes('id="btn-campaign-replay"') &&
+  riftRunnerHtml.includes('id="btn-retry"') &&
+  indexHtml.includes("data.type==='RIFT_RUNNER_RESULT'") &&
+  indexHtml.includes("data.outcome==='level_complete'") &&
+  indexHtml.includes("data.outcome==='campaign_victory'") &&
+  indexHtml.includes("data.outcome==='game_over'") &&
+  indexHtml.includes('terminalResultShown=false') &&
+  indexHtml.includes('resetGameResult()');
+const riftRunnerLandscapeIsComplete =
+  riftRunnerHtml.includes('id="orientation-prompt"') &&
+  riftRunnerHtml.includes("screen.orientation.lock('landscape')") &&
+  riftRunnerHtml.includes('TRY LANDSCAPE') &&
+  read('rift-runner-game/styles.css').includes('@media (orientation: portrait) and (pointer: coarse)') &&
+  indexHtml.includes('frame.allowFullscreen=true');
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
   guideHtml.includes("anchor:'target-tap'") &&
@@ -398,7 +409,8 @@ if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone g
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
 if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
-if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
+if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing campaign replay, per-level completion and fresh-run result handling.');
+if (!riftRunnerLandscapeIsComplete) errors.push('Rift Runner is missing the mobile landscape lock attempt or portrait rotation fallback.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
