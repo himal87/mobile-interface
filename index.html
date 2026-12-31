@@ -1718,6 +1718,16 @@ window.addEventListener('message',event=>{
  if(!frame||event.source!==frame.contentWindow)return;
  const data=event.data;
  if(!data||typeof data!=='object')return;
+ if(activeGame==='stickman'&&event.origin===location.origin&&data.type==='stickman-battle-main-menu'){
+  cancelAutoRestart();
+  cleanupGame();cleanupGame=function(){};
+  resetGameResult();
+  const stickmanReview=$('#gameReviewPanel');
+  if(stickmanReview)stickmanReview.remove();
+  gameDifficulty=null;
+  renderMultiplayerModePicker('stickman');
+  return;
+ }
  if(activeGame==='stickman'&&event.origin===location.origin&&data.type==='stickman-battle-reset'){
   resetGameResult();
   const stickmanReview=$('#gameReviewPanel');
