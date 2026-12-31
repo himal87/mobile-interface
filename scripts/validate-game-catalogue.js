@@ -195,6 +195,9 @@ const midnightMischiefLandscapeOnly =
   catalogueSource.includes("const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer") &&
   catalogueSource.includes("if(next==='portrait')") &&
   catalogueSource.includes("requestLandscapeLock();") &&
+  catalogueSource.includes("layer.classList.add('portrait-blocked')") &&
+  catalogueSource.includes("layer.classList.remove('portrait-blocked')") &&
+  catalogueSource.includes(".portrait-blocked .mm-stage{visibility:hidden!important}") &&
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
   catalogueSource.includes("window.addEventListener('orientationchange',handleOrientationChange") &&
   catalogueSource.includes("screen.orientation.addEventListener('change',handleOrientationChange)") &&
