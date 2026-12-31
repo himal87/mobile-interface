@@ -180,6 +180,14 @@ const midnightMischiefPackageIsComplete =
   midnightMischiefPage.includes("window.parent.postMessage(event.data,location.origin)") &&
   midnightMischiefPage.includes("Object.defineProperty(window,'game'") &&
   fs.existsSync(path.join(root,'midnight-mischief/README.md'));
+const midnightMischiefMobileFullscreenIsMinimal =
+  catalogueSource.includes("layer.requestFullscreen({navigationUI:'hide'})") &&
+  catalogueSource.includes("screen.orientation.lock('landscape')") &&
+  catalogueSource.includes("if(mobileImmersive)layer.append(stage);else layer.append(header,stage);") &&
+  catalogueSource.includes("const poll=mobileImmersive?0:window.setInterval") &&
+  midnightMischiefPage.includes('compactControlsPatch') &&
+  midnightMischiefPage.includes('cleanPhaser()') &&
+  midnightMischiefPage.includes('controlPattern.test(label)');
 const midnightMischiefGuideIsComplete =
   Boolean(catalogue.midnightmischief && catalogue.midnightmischief.guide) &&
   catalogue.midnightmischief.guide.order === 9 &&
@@ -472,6 +480,7 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!midnightMischiefHasCard) errors.push('Midnight Mischief must use the supplied card artwork at homepage position nine.');
 if (!midnightMischiefHasRenderer) errors.push('Midnight Mischief iframe renderer, selected difficulty mapping or mission result bridge is missing.');
 if (!midnightMischiefPackageIsComplete) errors.push('Midnight Mischief original archive loader, native runtime bridge or source-package reference is incomplete.');
+if (!midnightMischiefMobileFullscreenIsMinimal) errors.push('Midnight Mischief mobile mode must enter fullscreen landscape, hide the outer header/status and remove mobile sound/pause controls.');
 if (!midnightMischiefGuideIsComplete) errors.push('Midnight Mischief shared guide metadata is missing or incomplete.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
