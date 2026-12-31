@@ -76,6 +76,10 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes('href="styles.css"') &&
   riftRunnerHtml.includes('id="rift-boot-status"') &&
   riftRunnerHtml.includes("await loadExternalScript('dist/bundle.js')") &&
+  riftRunnerHtml.includes("window.addEventListener('rift-runner-scene-ready', completeBoot)") &&
+  riftRunnerHtml.includes('Phaser loaded, but Level 1 never reached the playing state') &&
+  riftRunnerMainSource.includes("window.dispatchEvent(new Event('rift-runner-scene-ready'))") &&
+  riftRunnerBundle.includes('window.dispatchEvent(new Event("rift-runner-scene-ready"))') &&
   riftRunnerHtml.includes('https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js') &&
   riftRunnerHtml.includes('https://cdnjs.cloudflare.com/ajax/libs/phaser/4.2.1/phaser.min.js') &&
   riftRunnerHtml.includes('https://unpkg.com/phaser@4.2.1/dist/phaser.min.js') &&
