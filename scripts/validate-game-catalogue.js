@@ -186,12 +186,17 @@ const midnightMischiefMobileFullscreenIsMinimal =
   catalogueSource.includes("function deviceIsLandscape()") &&
   catalogueSource.includes(".immersive-mobile .mm-stage{display:grid!important;place-items:center!important") &&
   catalogueSource.includes(".force-landscape .mm-stage{position:fixed!important") &&
-  catalogueSource.includes("width:100dvh!important;height:100dvw!important") &&
+  catalogueSource.includes("100svh!important;height:100svw!important") &&
+  catalogueSource.includes(".orientation-pending .mm-stage{visibility:hidden!important}") &&
+  catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
+  catalogueSource.includes("const useCssFallback=!nativeLandscapeLocked&&!deviceIsLandscape()") &&
+  !catalogueSource.includes("syncFallback") &&
   catalogueSource.includes("rotate(90deg)!important") &&
   catalogueSource.includes(".force-landscape .mm-game-frame[src]{position:absolute!important;inset:0!important") &&
 
 
 
+  catalogueSource.includes("layer.className=mobileImmersive?'immersive-mobile orientation-pending':'';") &&
   catalogueSource.includes("if(mobileImmersive)layer.append(stage);else layer.append(header,stage);") &&
   catalogueSource.includes("const poll=mobileImmersive?0:window.setInterval") &&
   midnightMischiefPage.includes('compactControlsPatch') &&
