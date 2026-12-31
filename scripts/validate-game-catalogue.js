@@ -41,8 +41,8 @@ const missing = cardIds.filter((id) => !catalogue[id]);
 const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id));
 const targetTapHasCard =
   indexHtml.includes('data-id="targettap"') &&
-  indexHtml.includes('09 / REFLEX') &&
-  cardIds.indexOf('targettap') === 8;
+  indexHtml.includes('10 / REFLEX') &&
+  cardIds.indexOf('targettap') === 9;
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
   indexHtml.includes("gameDifficulty==='unlimited'") &&
@@ -144,7 +144,7 @@ const homepageGameCountsMatchCards =
   indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
 const targetTapHasAutomaticGuide =
   Boolean(catalogue.targettap && catalogue.targettap.guide) &&
-  catalogue.targettap.guide.order === 9 && cardIds.indexOf('targettap') === 8 &&
+  catalogue.targettap.guide.order === 10 && cardIds.indexOf('targettap') === 9 &&
   catalogue.targettap.guide.anchor === 'target-tap' &&
   guideHtml.includes('Object.entries(catalogue)') &&
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)");
