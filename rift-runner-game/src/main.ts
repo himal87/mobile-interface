@@ -38,6 +38,7 @@ function enableTileSpriteHardwareRepeat(game: Phaser.Game): void {
 
 async function bootstrap(): Promise<void> {
   const integration = new WebsiteIntegration();
+  const preloadOnly = new URLSearchParams(window.location.search).get('preload') === '1';
   const save: SaveData = await hydrateSave(integration.config.hostDifficulty);
 
   const audio = new RiftAudio({
@@ -76,7 +77,10 @@ async function bootstrap(): Promise<void> {
       gameScene.setDifficulty(diff);
       void persistSave(save);
     },
-    onPause: () => gameScene.pauseGame(),
+    onPause: () => {
+      gameScene.pauseGame();
+      audio.stopBgm();
+    },
     onResume: () => gameScene.resumeGame(),
     onRestart: () => gameScene.restartCurrentLevel(),
     onNextLevel: () => gameScene.nextLevel(),
@@ -115,10 +119,12 @@ async function bootstrap(): Promise<void> {
     onReady: () => {
       sceneReady = true;
       gameScene.setDifficulty(save.difficulty);
-      // The parent website has already collected the player's standard difficulty choice.
-      // Start directly in Level 1; never show the imported campaign/title interface.
+      // Background preload: prepare Phaser and assets without starting the campaign.
+      if (preloadOnly) {
+        window.dispatchEvent(new Event('rift-runner-assets-ready'));
+        return;
+      }
       gameScene.startCampaign(save.difficulty);
-      // Signal only after Phaser has loaded the scene and Level 1 is running.
       window.dispatchEvent(new Event('rift-runner-scene-ready'));
     },
     onStateChange: (state) => {
@@ -163,7 +169,16 @@ async function bootstrap(): Promise<void> {
       gameScene.setDifficulty(diff);
       ui.setDifficultyVisual(diff);
     },
-    onPause: () => gameScene.pauseGame(),
+    onStart: () => {
+      if (!sceneReady) return;
+      audio.unlock();
+      gameScene.startCampaign(save.difficulty);
+      window.dispatchEvent(new Event('rift-runner-scene-ready'));
+    },
+    onPause: () => {
+      gameScene.pauseGame();
+      audio.stopBgm();
+    },
     onResume: () => gameScene.resumeGame(),
     onRestart: () => gameScene.restartCurrentLevel(),
   });
