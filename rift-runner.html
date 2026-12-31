@@ -307,9 +307,11 @@
     const title = document.getElementById('rift-boot-title');
     const message = document.getElementById('rift-boot-message');
     let finished = false;
+    let sceneReady = false;
+    let bootDeadline = 0;
 
     function showFailure(detail) {
-      if (finished) return;
+      if (finished || sceneReady) return;
       finished = true;
       status.hidden = false;
       status.classList.add('is-error');
@@ -328,13 +330,32 @@
       });
     }
 
+    function completeBoot() {
+      if (finished || sceneReady) return;
+      sceneReady = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const canvas = document.querySelector('#canvas-mount canvas');
+        if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) {
+          sceneReady = false;
+          showFailure('Level 1 started, but its game canvas has no visible size. Reload the page; if this repeats, check the browser console.');
+          return;
+        }
+        finished = true;
+        status.hidden = true;
+      }));
+    }
+
+    // The game bundle fires this only after Phaser has loaded its scene,
+    // started Level 1 and switched the runtime into the playing state.
+    window.addEventListener('rift-runner-scene-ready', completeBoot);
+
     window.addEventListener('error', (event) => {
-      if (!window.game && event.error) {
+      if (!sceneReady && event.error) {
         showFailure('Game startup error: ' + (event.message || event.error.message || 'unknown script error'));
       }
     });
     window.addEventListener('unhandledrejection', (event) => {
-      if (!window.game) {
+      if (!sceneReady) {
         const reason = event.reason;
         showFailure('Game startup error: ' + (reason && reason.message ? reason.message : 'initialization failed'));
       }
@@ -367,23 +388,18 @@
       }
 
       message.textContent = 'Loading game files…';
+      bootDeadline = performance.now() + 25000;
       await loadExternalScript('dist/bundle.js');
 
-      const deadline = performance.now() + 12000;
-      const verifyGame = () => {
-        const canvas = document.querySelector('#canvas-mount canvas');
-        if (window.game && canvas) {
-          finished = true;
-          status.hidden = true;
+      const verifyScene = () => {
+        if (sceneReady || finished) return;
+        if (performance.now() >= bootDeadline) {
+          showFailure('Phaser loaded, but Level 1 never reached the playing state. This usually means a game asset or scene initialization failed. Reload the page; if it repeats, report this message.');
           return;
         }
-        if (performance.now() >= deadline) {
-          showFailure('The engine loaded, but the game scene did not initialize. Reload the page; if it repeats, the browser console will show the startup error.');
-          return;
-        }
-        requestAnimationFrame(verifyGame);
+        requestAnimationFrame(verifyScene);
       };
-      requestAnimationFrame(verifyGame);
+      requestAnimationFrame(verifyScene);
     }
 
     startGame().catch((error) => {
