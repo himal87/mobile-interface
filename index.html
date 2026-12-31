@@ -4485,17 +4485,62 @@ $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').a
 window.addEventListener('pagehide',function(){if(ludoPartyPeer){try{if(ludoPartyGuestConn)ludoPartyGuestConn.close();ludoPartyConnections.forEach(conn=>conn.close());ludoPartyPeer.destroy()}catch(e){}}if(roomPeer){try{if(roomConn)roomConn.close();roomPeer.destroy()}catch(e){}}});
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
 
+let riftRunnerPreloadFrame=null;
+let riftRunnerPreloadDock=null;
+let riftRunnerPreloadReady=false;
+let riftRunnerFrameActive=false;
+let riftRunnerStartSent=false;
+function createRiftRunnerPreloadDock(){
+ if(riftRunnerPreloadDock)return riftRunnerPreloadDock;
+ const dock=document.createElement('div');
+ dock.id='rift-runner-preload-dock';dock.setAttribute('aria-hidden','true');dock.inert=true;
+ dock.style.cssText='position:fixed;left:-10000px;top:0;width:min(100vw,1200px);height:min(82vh,820px);min-height:min(360px,70vh);overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
+ document.body.appendChild(dock);riftRunnerPreloadDock=dock;return dock;
+}
+function getRiftRunnerPreloadFrame(){
+ if(riftRunnerPreloadFrame)return riftRunnerPreloadFrame;
+ const dock=createRiftRunnerPreloadDock(),frame=document.createElement('iframe');
+ frame.title='Rift Runner — background preload';frame.allow='autoplay; fullscreen; gamepad; orientation-lock';
+ frame.allowFullscreen=true;frame.loading='eager';frame.referrerPolicy='same-origin';frame.tabIndex=-1;
+ frame.setAttribute('aria-hidden','true');
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;background:#090d16';
+ frame.src='rift-runner.html?difficulty=medium&preload=1';dock.appendChild(frame);
+ riftRunnerPreloadFrame=frame;return frame;
+}
+function startPreparedRiftRunner(){
+ const frame=riftRunnerPreloadFrame;
+ if(!frame||!riftRunnerFrameActive||!riftRunnerPreloadReady||riftRunnerStartSent)return;
+ riftRunnerStartSent=true;setStatus('STARTING RIFT RUNNER…');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!riftRunnerFrameActive||!frame.isConnected||!frame.contentWindow)return;
+  frame.contentWindow.postMessage({type:'difficulty',difficulty:gameDifficulty||'medium'},location.origin);
+  frame.contentWindow.postMessage({type:'start'},location.origin);
+  if(isPhoneViewport()&&gameFullscreenActive)frame.contentWindow.postMessage({type:'fullscreen'},location.origin);
+ }));
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!riftRunnerPreloadFrame||event.source!==riftRunnerPreloadFrame.contentWindow)return;
+ const data=event.data;
+ if(!data||data.game!=='rift-runner'||data.type!=='RIFT_RUNNER_PRELOADED')return;
+ riftRunnerPreloadReady=true;if(riftRunnerFrameActive)startPreparedRiftRunner();
+});
+function scheduleRiftRunnerPreload(){
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ if(connection&&(connection.saveData||['slow-2g','2g'].includes(connection.effectiveType)))return;
+ const begin=()=>{if(!document.hidden)getRiftRunnerPreloadFrame()};
+ if('requestIdleCallback' in window)window.requestIdleCallback(begin,{timeout:4500});
+ else window.setTimeout(begin,1400);
+ if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)begin();},{once:true});
+}
+
 function renderRiftRunner(){
  content.style.cssText='width:100%;height:min(82vh,820px);min-height:min(360px,70vh);border:0;background:#090d16;padding:0;display:block;overflow:hidden';
- const frame=document.createElement('iframe');
+ const frame=getRiftRunnerPreloadFrame();
  frame.title='Rift Runner — 15-level adventure across three worlds';
- frame.allow='autoplay; fullscreen; gamepad; orientation-lock';
- frame.allowFullscreen=true;
- frame.loading='eager';frame.referrerPolicy='same-origin';
+ frame.tabIndex=0;frame.removeAttribute('aria-hidden');
  frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;background:#090d16';
- frame.src='rift-runner.html?difficulty='+encodeURIComponent(gameDifficulty||'medium');
- if(isPhoneViewport()&&gameFullscreenActive)frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'fullscreen'},location.origin));
- content.replaceChildren(frame);
+ riftRunnerFrameActive=true;riftRunnerStartSent=false;content.replaceChildren(frame);
+ if(riftRunnerPreloadReady)startPreparedRiftRunner();else setStatus('LOADING GAME ENGINE / ASSETS…');
  let terminalResultShown=false;
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
@@ -4540,7 +4585,15 @@ function renderRiftRunner(){
   }
  };
  window.addEventListener('message',handleRiftMessage);
- cleanupGame=function(){window.removeEventListener('message',handleRiftMessage);frame.src='about:blank';content.removeAttribute('style');};
+ cleanupGame=function(){
+   window.removeEventListener('message',handleRiftMessage);
+   riftRunnerFrameActive=false;riftRunnerStartSent=false;
+   try{frame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
+   const dock=createRiftRunnerPreloadDock();
+   frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+   frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;background:#090d16';
+   dock.appendChild(frame);content.removeAttribute('style');
+  };
 }
 
 /* Unified Back navigation for game sessions and site overlays. */
@@ -4695,6 +4748,7 @@ window.addEventListener('popstate',event=>{
  syncSectionNavigationFromUrl();
 });
 syncSectionNavigationFromUrl();
+ scheduleRiftRunnerPreload();
 
 })();
 </script>
