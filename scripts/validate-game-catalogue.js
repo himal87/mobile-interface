@@ -108,7 +108,8 @@ const riftRunnerHostBridgeIsComplete =
 const riftRunnerLandscapeModeIsEnforced =
   indexHtml.includes("function isTouchDeviceViewport()") &&
   indexHtml.includes("if(isPhoneViewport()&&isTouchDeviceViewport()&&!gameFullscreenActive") &&
-  indexHtml.includes("(activeGame==='ludo'||activeGame==='rift')") &&
+  indexHtml.includes("(activeGame==='ludo'||activeGame==='stickman')") &&
+  indexHtml.includes("isTouchDeviceViewport()&&activeGame==='rift'") &&
   indexHtml.includes('id="rift-runner-landscape-immersive"') &&
   indexHtml.includes('window.visualViewport') &&
   indexHtml.includes('--rift-mobile-width') &&
