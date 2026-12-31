@@ -4452,18 +4452,18 @@ function renderRiftRunner(){
  content.style.cssText='width:100%;height:min(74vh,720px);min-height:420px;border:0;background:#08121d;padding:0;display:block;overflow:hidden';
  const frame=document.createElement('iframe');
  frame.title='Rift Runner — three-stage platform adventure';
- frame.allow='autoplay';frame.loading='eager';frame.referrerPolicy='same-origin';
+ frame.allow='autoplay; fullscreen';frame.setAttribute('allowfullscreen','');frame.loading='eager';frame.referrerPolicy='same-origin';
  frame.style.cssText='display:block;width:100%;height:100%;min-height:420px;border:0;background:#08121d';
- frame.src='rift-runner.html?level='+encodeURIComponent(gameDifficulty||'medium');
+ frame.src='rift-runner-project/index.html?difficulty='+encodeURIComponent(gameDifficulty||'medium')+'&autostart=1';
  if(isPhoneViewport())frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'himal-game-fullscreen',active:gameFullscreenActive,game:'rift'},location.origin));
  content.replaceChildren(frame);
  const handleRiftMessage=function(event){
   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
   const data=event.data;if(!data||data.channel!=='himal-arcade-rift-runner')return;
   if(data.action==='score'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);}
-  else if(data.action==='state'){if(data.stage)setStatus('WORLD '+data.stage+' / PLAYING');if(data.level)say('Entering '+String(data.level)+'. Collect five rift shards to unlock the portal.');}
+  else if(data.action==='state'){if(data.screen==='paused')setStatus('PAUSED');else if(data.screen==='level_complete')setStatus('LEVEL COMPLETE');else if(data.stage)setStatus('WORLD '+data.stage+' / PLAYING');if(data.level&&data.screen==='playing')say('Entering '+String(data.level)+'. Collect the required rift shards to unlock the portal.');}
   else if(data.action==='run-start'){cancelAutoRestart();resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;setStatus('WORLD 1 / PLAYING');say('New Rift Runner run started. Collect at least five shards to open each portal.');}
-  else if(data.action==='result'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);const won=data.outcome==='win';setStatus(won?'YOU WIN':'YOU LOSE');say(won?'All three Rift Runner worlds cleared. Final score: '+value+'.':'Rift Runner ended in World '+(Number(data.stage)||1)+'. Final score: '+value+'.');scheduleAutoRestart();}
+  else if(data.action==='result'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);const won=data.outcome==='win';setStatus(won?'YOU WIN':'YOU LOSE');say(won?'All 15 Rift Runner levels cleared, including Himal World. Final score: '+value+'.':'Rift Runner ended in World '+(Number(data.stage)||1)+', Level '+(Number(data.level)||1)+'. Final score: '+value+'.');scheduleAutoRestart();}
  };
  window.addEventListener('message',handleRiftMessage);
  cleanupGame=function(){window.removeEventListener('message',handleRiftMessage);frame.src='about:blank';content.removeAttribute('style');};
