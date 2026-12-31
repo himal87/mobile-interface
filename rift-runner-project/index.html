@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="landscape">
+  <style id="rift-landscape-enforcement">
+    #rift-landscape-guard{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:24px;background:#08121d;color:#f5f8ff;text-align:center;font-family:system-ui,Arial,sans-serif}
+    #rift-landscape-guard .guard-card{width:min(100%,460px);padding:28px 24px;border:1px solid rgba(174,205,230,.24);border-radius:18px;background:#102238;box-shadow:0 18px 60px rgba(0,0,0,.38)}
+    #rift-landscape-guard .guard-mark{display:block;margin:0 auto 14px;font-size:34px;line-height:1}
+    #rift-landscape-guard h1{margin:0 0 10px;font-size:clamp(20px,5vw,28px);letter-spacing:.06em}
+    #rift-landscape-guard p{margin:0;color:#c8d6e5;font-size:15px;line-height:1.6}
+    @media (orientation:portrait) and (hover:none) and (pointer:coarse){
+      #game-root{visibility:hidden!important;pointer-events:none!important}
+      #rift-landscape-guard{display:flex}
+    }
+  </style>
+  <title>RIFT RUNNER</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="canvas-mount"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="overlay hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-cluster hud-left">
+          <div class="hud-pill lives-pill" title="Lives (Always 3 per level)">
+            <span class="hud-label">LIVES</span>
+            <div id="hud-lives" class="hearts-row"></div>
+          </div>
+          <div class="hud-pill shards-pill">
+            <span class="shard-icon" aria-hidden="true">◆</span>
+            <span id="hud-shards" class="hud-value">0 / 4</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-center">
+          <div class="hud-pill stage-pill">
+            <span id="hud-world" class="world-tag">WORLD 1</span>
+            <span id="hud-level" class="level-tag">LVL 1 · THE FORGOTTEN WILDS</span>
+          </div>
+          <div class="progress-wrap" title="Level progress">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <div class="hud-pill score-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <button id="btn-mute-hud" class="hud-icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-pause-hud" class="hud-icon-btn" type="button" aria-label="Pause Game">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Contextual Banner (Portal Unlocked / Himal Tip / Hazard Warning) -->
+      <div id="hud-banner" class="hud-banner hidden"></div>
+
+      <!-- Boss Bar -->
+      <div id="boss-bar" class="boss-bar hidden">
+        <div class="boss-bar-header">
+          <span id="boss-name">ANCIENT GUARDIAN</span>
+          <span id="boss-phase">PHASE 1</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="boss-bar-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Landscape Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-left-pad">
+          <button id="tc-left" class="tc-btn tc-move" type="button" aria-label="Move Left">◀</button>
+          <button id="tc-right" class="tc-btn tc-move" type="button" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-right-pad">
+          <div class="touch-secondary-row">
+            <button id="tc-crouch" class="tc-btn tc-sub" type="button" aria-label="Crouch or Slide">SLIDE</button>
+            <button id="tc-attack" class="tc-btn tc-atk" type="button" aria-label="Fire Gun">FIRE</button>
+          </div>
+          <button id="tc-jump" class="tc-btn tc-jump" type="button" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="screen-menu" class="modal-screen">
+      <div class="menu-card">
+        <div class="title-badge">THREE FRACTURED WORLDS · 15 LEVELS</div>
+        <h1 class="game-title">RIFT RUNNER</h1>
+        <p class="game-subtitle">Traverse the Forgotten Wilds, survive the Fractured Abyss, and conquer Himal World.</p>
+
+        <div id="difficulty-row" class="difficulty-selector" role="radiogroup" aria-label="Difficulty">
+          <button class="diff-btn" data-diff="easy" type="button">
+            <span class="diff-name">EASY</span>
+            <span class="diff-meta">3 Lives · Forgiving</span>
+          </button>
+          <button class="diff-btn active" data-diff="medium" type="button">
+            <span class="diff-name">MEDIUM</span>
+            <span class="diff-meta">3 Lives · Balanced</span>
+          </button>
+          <button class="diff-btn" data-diff="hard" type="button">
+            <span class="diff-name">HARD</span>
+            <span class="diff-meta">3 Lives · Intense</span>
+          </button>
+        </div>
+        <div id="host-diff-badge" class="host-diff-badge hidden"></div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn-primary" type="button">PLAY CAMPAIGN</button>
+          <div class="menu-sub-actions">
+            <button id="btn-levels" class="btn-secondary" type="button">LEVEL SELECT</button>
+            <button id="btn-instructions" class="btn-secondary" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn-secondary" type="button">SOUND</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Modal -->
+    <div id="screen-levels" class="modal-screen hidden">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <h2>LEVEL SELECT</h2>
+          <button id="btn-levels-close" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="level-grid-container" class="worlds-grid"></div>
+      </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="screen-instructions" class="modal-screen hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>HOW TO PLAY</h2>
+          <button id="btn-instructions-close" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="instructions-body">
+          <div class="inst-block">
+            <h3>OBJECTIVE</h3>
+            <p>Collect the required <strong>Rift Shards</strong> in each level to unlock the Rift Portal, defeat world bosses at Levels 5, 10, and 15, and reach the summit of <strong>Himal World</strong>. Every difficulty grants strictly <strong>3 Lives</strong> per level.</p>
+          </div>
+          <div class="inst-block">
+            <h3>CONTROLS</h3>
+            <ul id="controls-list" class="controls-list">
+              <li><strong>Move:</strong> Tap A / D or Left / Right Arrows to step, hold to run</li>
+              <li><strong>Jump:</strong> Space / Up Arrow / W (hold for higher jump)</li>
+              <li><strong>Crouch / Slide:</strong> S / Down Arrow (pass under Himal hazards &amp; gunfire!)</li>
+              <li><strong>Fire Gun:</strong> Left Click / Enter / J / F</li>
+              <li><strong>Pause:</strong> Esc</li>
+            </ul>
+          </div>
+          <div class="inst-block">
+            <h3>HIMAL WORLD SURVIVAL</h3>
+            <p>Watch for aiming lasers from Himal Marksmen (shots travel strictly horizontally or vertically after a warning delay) and crouch-slide beneath low overhangs and sweeping snow slides!</p>
+          </div>
+        </div>
+        <button id="btn-instructions-ok" class="btn-primary" type="button">GOT IT</button>
+      </div>
+    </div>
+
+    <!-- Sound Settings Modal -->
+    <div id="screen-settings" class="modal-screen hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>SOUND SETTINGS</h2>
+          <button id="btn-settings-close" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-body">
+          <label class="setting-row">
+            <span>Master Mute</span>
+            <input id="opt-mute" type="checkbox">
+          </label>
+          <label class="setting-row">
+            <span>Music Volume</span>
+            <input id="opt-bgm" type="range" min="0" max="100" value="45">
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <input id="opt-sfx" type="range" min="0" max="100" value="75">
+          </label>
+          <label class="setting-row">
+            <span>Touch Controls</span>
+            <select id="opt-touch">
+              <option value="auto">Auto (Touch Devices)</option>
+              <option value="on">Always On</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+        </div>
+        <button id="btn-settings-ok" class="btn-primary" type="button">DONE</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="screen-pause" class="modal-screen hidden">
+      <div class="panel-card panel-compact">
+        <h2>PAUSED</h2>
+        <p id="pause-subtitle" class="panel-sub">World 1 · Level 1</p>
+        <div class="stack-actions">
+          <button id="btn-resume" class="btn-primary" type="button">RESUME</button>
+          <button id="btn-restart" class="btn-secondary" type="button">RESTART LEVEL</button>
+          <button id="btn-pause-sound" class="btn-secondary" type="button">SOUND SETTINGS</button>
+          <button id="btn-pause-menu" class="btn-danger" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div id="screen-victory" class="modal-screen hidden">
+      <div class="panel-card panel-compact">
+        <div class="result-kicker">RIFT STABILIZED</div>
+        <h2 id="victory-title">LEVEL COMPLETE</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-lbl">SCORE</span>
+            <span id="victory-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl">SHARDS</span>
+            <span id="victory-shards" class="stat-val">0 / 0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl">LIVES LEFT</span>
+            <span id="victory-lives" class="stat-val">3 / 3</span>
+          </div>
+        </div>
+        <div class="stack-actions">
+          <button id="btn-next-level" class="btn-primary" type="button">NEXT LEVEL</button>
+          <button id="btn-replay-level" class="btn-secondary" type="button">REPLAY LEVEL</button>
+          <button id="btn-victory-menu" class="btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="screen-gameover" class="modal-screen hidden">
+      <div class="panel-card panel-compact">
+        <div class="result-kicker danger-kicker">ALL 3 LIVES LOST</div>
+        <h2>DEFEATED</h2>
+        <p id="gameover-reason" class="panel-sub">The rift overwhelmed you. Try again!</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-lbl">FINAL SCORE</span>
+            <span id="gameover-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl">SHARDS</span>
+            <span id="gameover-shards" class="stat-val">0 / 0</span>
+          </div>
+        </div>
+        <div class="stack-actions">
+          <button id="btn-retry" class="btn-primary" type="button">RETRY LEVEL</button>
+          <button id="btn-gameover-menu" class="btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign Victory Modal -->
+    <div id="screen-campaign" class="modal-screen hidden">
+      <div class="panel-card panel-compact">
+        <div class="result-kicker gold-kicker">HIMAL WORLD CONQUERED</div>
+        <h2>CAMPAIGN VICTORY</h2>
+        <p class="panel-sub">You defeated the Himal Rift Titan and restored balance across all three fractured worlds!</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-lbl">TOTAL SCORE</span>
+            <span id="campaign-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl">DIFFICULTY</span>
+            <span id="campaign-diff" class="stat-val">MEDIUM</span>
+          </div>
+        </div>
+        <div class="stack-actions">
+          <button id="btn-campaign-replay" class="btn-primary" type="button">PLAY AGAIN</button>
+          <button id="btn-campaign-menu" class="btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rift-landscape-guard" role="status" aria-live="polite">
+    <div class="guard-card">
+      <span class="guard-mark" aria-hidden="true">↻</span>
+      <h1>LANDSCAPE MODE REQUIRED</h1>
+      <p>Rotate your device sideways to continue playing Rift Runner.</p>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+  <script src="host-bridge.js"></script>
+</body>
+</html>
