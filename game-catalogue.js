@@ -339,13 +339,25 @@
     '#midnightMischiefOverlay.immersive-mobile{padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;background:#000!important}' +
     '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
     '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}' +
-    '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;transform:none!important;transform-origin:center center!important;box-sizing:border-box!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important}' +
+    '#midnightMischiefOverlay.immersive-mobile.force-landscape .mm-game-frame[src]{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;inset:auto!important;width:100dvh!important;height:100dvw!important;max-width:none!important;min-width:0!important;min-height:0!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important;box-sizing:border-box!important}';
    document.head.appendChild(style);
+  }
+  function deviceIsLandscape(){
+   const type=screen.orientation&&screen.orientation.type;
+   if(type)return type.indexOf('landscape')===0;
+   const screenWidth=Number(screen.width)||0;
+   const screenHeight=Number(screen.height)||0;
+   if(screenWidth&&screenHeight&&screenWidth!==screenHeight)return screenWidth>screenHeight;
+   return window.innerWidth>=window.innerHeight;
   }
   function syncFallback(){
    if(isClosed()||!layer.isConnected)return;
-   const portrait=window.matchMedia?window.matchMedia('(orientation: portrait)').matches:(window.innerHeight>window.innerWidth);
-   layer.classList.toggle('force-landscape',portrait);
+   // The outer layer stays full-screen. In portrait fallback mode the iframe
+   // itself receives landscape dimensions before it is visually rotated, so
+   // the game engine lays out a true horizontal viewport instead of a tall one.
+   layer.classList.toggle('force-landscape',!deviceIsLandscape());
   }
   syncFallback();
   window.addEventListener('resize',syncFallback,{passive:true});
