@@ -347,6 +347,7 @@
   style.textContent=
    '#midnightMischiefOverlay.immersive-mobile{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;background:#000!important;touch-action:none!important}' +
    '#midnightMischiefOverlay.immersive-mobile.orientation-pending .mm-stage{visibility:hidden!important}' +
+   '#midnightMischiefOverlay.immersive-mobile.portrait-blocked .mm-stage{visibility:hidden!important}' +
    '@media screen and (orientation:portrait){#midnightMischiefOverlay.immersive-mobile .mm-stage{visibility:hidden!important}}' +
    '#midnightMischiefOverlay.immersive-mobile .mm-stage{display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;overflow:hidden!important}' +
    '#midnightMischiefOverlay.immersive-mobile .mm-game-frame[src]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;border:0!important}';
@@ -396,11 +397,14 @@
    function handleOrientationChange(){
     if(isClosed()||!layer.isConnected)return;
     const next=deviceOrientation();
-    // Never render the game in portrait. Reassert the native landscape lock;
-    // the portrait CSS guard keeps the game surface hidden until landscape returns.
+    // Never render the game in portrait. Hide the stage immediately and
+    // reassert the native landscape lock until the device returns to landscape.
     if(next==='portrait'){
+     layer.classList.add('portrait-blocked');
      requestLandscapeLock();
+     return;
     }
+    if(next==='landscape')layer.classList.remove('portrait-blocked');
    }
    window.addEventListener('orientationchange',handleOrientationChange,{passive:true});
    if(screen.orientation&&typeof screen.orientation.addEventListener==='function'){
