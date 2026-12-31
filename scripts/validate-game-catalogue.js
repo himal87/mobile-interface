@@ -194,10 +194,18 @@ const midnightMischiefLandscapeOnly =
   catalogueSource.includes("if(current!=='landscape')") &&
   catalogueSource.includes("const fullscreenActive=document.fullscreenElement===layer||document.webkitFullscreenElement===layer") &&
   catalogueSource.includes("if(next==='portrait')") &&
+  catalogueSource.includes("requestLandscapeLock();") &&
   catalogueSource.includes("layer.classList.remove('orientation-pending')") &&
   catalogueSource.includes("window.addEventListener('orientationchange',handleOrientationChange") &&
   catalogueSource.includes("screen.orientation.addEventListener('change',handleOrientationChange)") &&
-  catalogueSource.includes("closeGame();") &&
+  catalogueSource.includes("function askToExit()") &&
+  catalogueSource.includes("window.confirm('Do you want to exit Midnight Mischief?')") &&
+  catalogueSource.includes("function ensureHistoryGuard()") &&
+  catalogueSource.includes("function restoreLandscapeFullscreen()") &&
+  catalogueSource.includes("function onPopState(){askToExit()}") &&
+  catalogueSource.includes("function onFullscreenChange()") &&
+  catalogueSource.includes("close.addEventListener('click',askToExit)") &&
+  catalogueSource.includes("event.key==='Escape'||event.key==='Backspace'") &&
   !catalogueSource.includes("screen.orientation.lock('portrait')") &&
   !catalogueSource.includes("enterMobilePortrait") &&
   !catalogueSource.includes("force-portrait") &&
@@ -490,7 +498,7 @@ if (!midnightMischiefHasCard) errors.push('Midnight Mischief must use the suppli
 if (!midnightMischiefHasRenderer) errors.push('Midnight Mischief difficulty launcher, iframe and mission result bridge are missing.');
 if (!midnightMischiefPackageIsComplete) errors.push('Midnight Mischief original archive loader or source-package reference is incomplete.');
 if (!midnightMischiefGuideIsComplete) errors.push('Midnight Mischief shared game-guide metadata is missing or incomplete.');
-if (!midnightMischiefLandscapeOnly) errors.push('Midnight Mischief mobile mode must require landscape fullscreen, request landscape orientation and close if the player rotates into portrait.');
+if (!midnightMischiefLandscapeOnly) errors.push('Midnight Mischief must stay hidden in portrait, reassert landscape lock, and ask before exiting from Back, Escape or fullscreen exit.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner original game package must retain its menu, level selector, world data, gameplay bundle and assets.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
