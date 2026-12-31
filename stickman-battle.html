@@ -476,7 +476,7 @@ function bindTouchAction(id,action){
 }
 bindTouchHold('touchLeft','a');bindTouchHold('touchRight','d');
 bindTouchAction('touchJump',()=>jump(p1));
-const HOLD_CHARGE_MS=1100;
+const HOLD_CHARGE_MS=550;
 function bindProgressHold(id,onTap,onCharge,onRelease){
   const button=document.getElementById(id);if(!button)return;
   const fill=button.querySelector('.hold-fill');
