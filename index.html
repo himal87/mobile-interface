@@ -4522,7 +4522,9 @@ window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!riftRunnerPreloadFrame||event.source!==riftRunnerPreloadFrame.contentWindow)return;
  const data=event.data;
  if(!data||data.game!=='rift-runner'||data.type!=='RIFT_RUNNER_PRELOADED')return;
- riftRunnerPreloadReady=true;if(riftRunnerFrameActive)startPreparedRiftRunner();
+ riftRunnerPreloadReady=true;
+ try{riftRunnerPreloadFrame.contentWindow.postMessage({type:'pause'},location.origin)}catch(error){}
+ if(riftRunnerFrameActive)startPreparedRiftRunner();
 });
 function scheduleRiftRunnerPreload(){
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
